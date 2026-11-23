@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 export default function Sidebar({ currentView, onViewChange }) {
+  const [mobileOpen, setMobileOpen] = useState(false);
+
   const navItems = [
     {
       id: 'overview',
@@ -79,7 +81,7 @@ export default function Sidebar({ currentView, onViewChange }) {
   ];
 
   return (
-    <aside className="sidebar">
+    <header className={`topnav ${mobileOpen ? 'open' : ''}`}>
       <div className="brand">
         <svg className="i" viewBox="0 0 24 24">
           <rect x="2" y="7" width="20" height="14" rx="2" />
@@ -97,7 +99,10 @@ export default function Sidebar({ currentView, onViewChange }) {
               key={item.id}
               className="nav-item"
               aria-current={isActive ? 'page' : undefined}
-              onClick={() => onViewChange(item.id)}
+              onClick={() => {
+                onViewChange(item.id);
+                setMobileOpen(false);
+              }}
             >
               {item.icon}
               <span>{item.label}</span>
@@ -105,6 +110,32 @@ export default function Sidebar({ currentView, onViewChange }) {
           );
         })}
       </nav>
-    </aside>
+
+      <button
+        className="hamburger"
+        onClick={() => setMobileOpen(!mobileOpen)}
+        aria-label="Toggle navigation"
+        aria-expanded={mobileOpen}
+      >
+        <svg viewBox="0 0 24 24">
+          {mobileOpen ? (
+            <>
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </>
+          ) : (
+            <>
+              <path d="M4 6h16" />
+              <path d="M4 12h16" />
+              <path d="M4 18h16" />
+            </>
+          )}
+        </svg>
+      </button>
+    </header>
   );
+}
+
+if (typeof window !== 'undefined') {
+  window.Sidebar = Sidebar;
 }
