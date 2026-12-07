@@ -30,8 +30,15 @@ Prepared file: `project2/data/prepared/salary_training_data.csv`. Produced by
 `salary_min`, `salary_max`, `currency`, `salary_text`, `description`, `cleaned_description`
 (prose can state the salary), `tags`, `source_url`.
 
-## Known weaknesses of the current 300 rows
-- `work_mode`: 276 of 300 are `unknown`, so it carries almost no signal.
-- `skills`: 186 of 300 rows have zero extracted skills; vocabulary is only 20 distinct skills.
-- `experience`: missing for all 120 non-Pakistani rows (source-dependent).
-- `country`/`experience` missingness follows `source`, so a model can learn the source instead of the job.
+## Known weaknesses of the current prepared data (Rozee, 110 usable rows)
+Data: Rozee.pk export dated 2026-12-07, keyword "sales" only, published salaries only (PKR per month).
+- `work_mode`: 100% missing for this source. Drop it from the feature list.
+- `category` (from Rozee `industry`): 27% missing. `city`: 8% missing, and it includes values such as "Multiple Cities".
+- `employment_type`: mixes contract types with shift labels ("Full Time/Permanent", "First Shift (Day)").
+- `skills`: canonical names, mean 5.9 per row, only 28 distinct (18 appear in >= 5 rows). "Sales" is in all 110 rows
+  (the search keyword) and carries no signal.
+- `experience_years`: parseable for all rows (mean 2.7 years).
+- `source` and `country` are constant (one source, Pakistan), so there is no source leakage here, but also no diversity.
+- Scope: sales / business-development style roles only; 21 test rows; one outlier at 1,000,000 PKR/month.
+- Hidden Rozee salaries (`isHidden`, `hiddenMin/hiddenMax`) are never used.
+The earlier 300-row Project 1 dataset had 0 reliable salary rows; see `data_audit.md`. The Rozee audit is `data_audit_rozee.md`.
