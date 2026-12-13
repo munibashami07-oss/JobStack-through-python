@@ -14,3 +14,4 @@ data/raw/*
 data/jobstack_final.db
 .ipynb_checkpoints/
 .venv/
+node_modules/
