@@ -1,7 +1,13 @@
 # Lean install for the hosted API: only what deploy/build_database.py and the backend need.
 # (The root requirements.txt also installs Jupyter, matplotlib, scipy ... which a web host does not need
 #  and which make the build much slower.)
-pandas>=2.2
+pandas>=3.0,<4
+numpy>=2.0,<3
 pydantic>=2.6
 fastapi>=0.110
 uvicorn[standard]>=0.29
+# salary prediction (/api/salary/*): loads project2/models/salary/ridge_final.joblib.
+# scikit-learn must match the version the model was saved with (see backend/requirements.txt).
+scikit-learn==1.8.0
+scipy>=1.13
+joblib>=1.4
