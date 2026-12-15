@@ -1,9 +1,9 @@
 from datetime import datetime
-from typing import Literal, Optional
-
+from typing import Literal, Optional #  li8teral restrcits values to specific choices only  , OPTIONAL allows field or "none "
+#field_validator  Validates individual fields ,  model _ validator  validates the relationship between fields 
 from pydantic import BaseModel, field_validator, model_validator
 
-
+#defines how every job record should look like 
 class JobPosting(BaseModel):
     posting_id: str
     source: Literal["remotive", "arbeitnow", "kaggle_pk"]
@@ -25,7 +25,7 @@ class JobPosting(BaseModel):
     salary_text: Optional[str] = None
     posted_at: Optional[datetime] = None
     language: Optional[Literal["en", "de"]] = None
-
+#@ = decorator; attaches validation behavior to a method.
     @field_validator("title", "description")
     @classmethod
     def not_blank(cls, v: str) -> str:
@@ -40,7 +40,7 @@ class JobPosting(BaseModel):
         if v is not None and v < 0:
             raise ValueError("salary must not be negative")
         return v
-
+# prevents negative salaries 
     @field_validator("posted_at")
     @classmethod
     def not_in_future(cls, v):
@@ -50,10 +50,10 @@ class JobPosting(BaseModel):
         if v > now:
             raise ValueError("posted_at is in the future")
         return v
-
-    @model_validator(mode="after")
+#prevents date time to be in future 
+    @model_validator(mode="after") #mode="after" = validates after the model's fields have been processed.
     def salary_order(self):
         if self.salary_min is not None and self.salary_max is not None:
             if self.salary_min > self.salary_max:
                 raise ValueError("salary_min is greater than salary_max")
-        return self
+        return self #prevents min to exceeed max,  
