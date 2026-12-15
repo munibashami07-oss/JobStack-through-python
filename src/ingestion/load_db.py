@@ -1,7 +1,7 @@
 import json #read and convert python obj into json 
 import pathlib #handles files and folders path
 import sqlite3  #creates and interacts with SQLite database 
-#we are using SQLite database bcz 
+#we are using SQLite database bcz python supports , also its easy searching and has no server needed ,  also it is a relational database
 
 import pandas as pd  # oragnizes them the data into a dataframe and then inserts it into a DATABASE 
 
