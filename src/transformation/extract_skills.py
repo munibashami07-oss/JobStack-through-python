@@ -15,10 +15,7 @@ from typing import Optional
 
 import pandas as pd
 
-
-# ==============================================================================
 # 1. Skill Dictionary
-# ==============================================================================
 
 # Canonical skill name -> search keywords / variations (all matched as whole words,
 # case-insensitive). Only concrete skills/tools are listed: generic role words such as
@@ -167,9 +164,9 @@ _COMPILED = [
 ]
 
 
-# ==============================================================================
+
 # 2. Skill Extraction Functions
-# ==============================================================================
+
 
 def extract_skills_from_text(text: Optional[str]) -> list[str]:
     """Search for skills from SKILL_DICTIONARY in a text string.
@@ -223,9 +220,8 @@ def extract_skills_with_evidence(fields: dict) -> list[dict]:
     return [evidence[k] for k in sorted(evidence)]
 
 
-# ==============================================================================
 # 3. DataFrame Pipeline
-# ==============================================================================
+
 
 def _row_fields(row: pd.Series, description_col: str) -> dict:
     """Fields searched for one posting: title first (strongest), then tags, then description."""
@@ -270,9 +266,7 @@ def add_extracted_skills_column(
     return df
 
 
-# ==============================================================================
 # 4. File I/O Helpers
-# ==============================================================================
 
 def load_cleaned_dataset(filepath: Optional[str] = None) -> pd.DataFrame:
     """Load the cleaned dataset produced in Step 1.
