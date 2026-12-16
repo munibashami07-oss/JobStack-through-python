@@ -1,15 +1,14 @@
--- JobStack Project 1 | Person 3 | 04_queries.sql
 -- Core metrics. Each query starts with a "-- name:" line (used by run_queries.py).
-
--- name: jobs_by_city (top 10)
+--These queries turn collected job data into useful insights, such as which cities have the most jobs, which skills are most demanded, and which skills employers commonly request together
+-- name: jobs_by_city Find the top 10 cities with the most job postings.
 SELECT l.city, COUNT(*) AS n_postings
 FROM postings p
 JOIN locations l ON l.location_id = p.location_id
 GROUP BY l.city
-ORDER BY n_postings DESC, l.city
+ORDER BY n_postings DESC, l.city --DESC sorts highest to lowest.
 LIMIT 10;
 
--- name: jobs_by_role (top 10 standardized titles)
+-- name: jobs_by_role Find the 10 most common job titles.
 SELECT standardized_title, COUNT(*) AS n_postings
 FROM postings
 GROUP BY standardized_title
