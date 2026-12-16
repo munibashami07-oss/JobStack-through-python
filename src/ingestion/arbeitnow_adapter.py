@@ -22,8 +22,8 @@ def to_record(raw: dict) -> dict:
         mode = "unknown"
     ts = raw.get("created_at")
     #datetime.fromtimestamp() converts Unix( 00:00:00) timestamp into a datetime , ts	Original timestamp , timezone.utc->Uses UTC timezone , .isoformat()	Converts datetime into ISO 8601 string(text representation of a date, time, or duration)
-#e.g 2026-12-09T10:30:00+00:00
-if ts else None	If timestamp is missing or zero, return None
+    #e.g 2026-12-09T10:30:00+00:00
+    if ts else None	If timestamp is missing or zero, return None
     posted = datetime.fromtimestamp(ts, tz=timezone.utc).isoformat() if ts else None
     return {
         "posting_id": raw["slug"], #Unique job identifier , raw["slug"] , here .get() is not used bcz raises a KeyError if "slug" is missing.
