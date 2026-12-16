@@ -1,0 +1,18 @@
+{
+  "seed": 42,
+  "train_frac": 0.7,
+  "val_frac": 0.15,
+  "test_frac": 0.15,
+  "source_file": "C:\\Users\\munib\\JobStack-through-python\\data\\transformed\\jobs_final.csv",
+  "source_sha256": "a78198db6c820c4b06e8f629bfcaf12a327602a2b10cc8452c7f7e76fd7735be",
+  "split_counts": {
+    "train": 210,
+    "test": 46,
+    "val": 44
+  },
+  "group_leakage_check": {
+    "train_val_named_overlap": [],
+    "train_test_named_overlap": [],
+    "val_test_named_overlap": []
+  }
+}
