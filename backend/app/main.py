@@ -13,7 +13,7 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from .api.routes import analytics, jobs, locations, skills
+from .api.routes import analytics, jobs, locations, salary, skills
 
 app = FastAPI(title="JobStack API", version="0.1.0")
 
@@ -25,7 +25,7 @@ origins = [o.strip() for o in os.environ.get("CORS_ORIGINS", _default_origins).s
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
-    allow_methods=["GET"],
+    allow_methods=["GET", "POST"],  # POST is needed by /api/salary/predict
     allow_headers=["*"],
 )
 
@@ -33,6 +33,7 @@ app.include_router(jobs.router, prefix="/jobs", tags=["jobs"])
 app.include_router(locations.router, prefix="/locations", tags=["locations"])
 app.include_router(skills.router, prefix="/skills", tags=["skills"])
 app.include_router(analytics.router, prefix="/analytics", tags=["analytics"])
+app.include_router(salary.router, prefix="/api/salary", tags=["salary"])
 
 
 @app.get("/health", tags=["meta"])
