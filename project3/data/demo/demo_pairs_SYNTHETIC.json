@@ -1,0 +1,325 @@
+[
+  {
+    "pair_id": "strong_01",
+    "job_id": "demo_job_strong_01",
+    "candidate_id": "SYNTHETIC_strong_01",
+    "job_title": "Python Data Engineer",
+    "job_skills": [
+      "Git",
+      "JavaScript",
+      "Python",
+      "SQL"
+    ],
+    "job_exp_years": 3.0,
+    "job_work_mode": "remote",
+    "job_category": "Software Development",
+    "candidate_skills": [
+      "Git",
+      "JavaScript",
+      "Python",
+      "React",
+      "SQL"
+    ],
+    "candidate_exp_years": 4.0,
+    "overlap_required": 1.0,
+    "n_missing_required": 0,
+    "n_matched": 4,
+    "matched_skills": [
+      "Git",
+      "JavaScript",
+      "Python",
+      "SQL"
+    ],
+    "missing_skills": [],
+    "exp_compat": 1.0,
+    "label": 1,
+    "label_source": "synthetic_demo",
+    "split": "unassigned",
+    "is_synthetic": true
+  },
+  {
+    "pair_id": "strong_02",
+    "job_id": "demo_job_strong_02",
+    "candidate_id": "SYNTHETIC_strong_02",
+    "job_title": "Frontend Developer",
+    "job_skills": [
+      "JavaScript",
+      "React",
+      "TypeScript"
+    ],
+    "job_exp_years": 2.0,
+    "job_work_mode": "remote",
+    "job_category": "Software Development",
+    "candidate_skills": [
+      "Communication",
+      "Git",
+      "JavaScript",
+      "React",
+      "TypeScript"
+    ],
+    "candidate_exp_years": 3.0,
+    "overlap_required": 1.0,
+    "n_missing_required": 0,
+    "n_matched": 3,
+    "matched_skills": [
+      "JavaScript",
+      "React",
+      "TypeScript"
+    ],
+    "missing_skills": [],
+    "exp_compat": 1.0,
+    "label": 1,
+    "label_source": "synthetic_demo",
+    "split": "unassigned",
+    "is_synthetic": true
+  },
+  {
+    "pair_id": "strong_03",
+    "job_id": "demo_job_strong_03",
+    "candidate_id": "SYNTHETIC_strong_03",
+    "job_title": "DevOps Engineer",
+    "job_skills": [
+      "AWS",
+      "Git",
+      "Python",
+      "TypeScript"
+    ],
+    "job_exp_years": 4.0,
+    "job_work_mode": "remote",
+    "job_category": "Software Development",
+    "candidate_skills": [
+      "AWS",
+      "Git",
+      "Python",
+      "SQL",
+      "TypeScript"
+    ],
+    "candidate_exp_years": 5.0,
+    "overlap_required": 1.0,
+    "n_missing_required": 0,
+    "n_matched": 4,
+    "matched_skills": [
+      "AWS",
+      "Git",
+      "Python",
+      "TypeScript"
+    ],
+    "missing_skills": [],
+    "exp_compat": 1.0,
+    "label": 1,
+    "label_source": "synthetic_demo",
+    "split": "unassigned",
+    "is_synthetic": true
+  },
+  {
+    "pair_id": "partial_01",
+    "job_id": "demo_job_partial_01",
+    "candidate_id": "SYNTHETIC_partial_01",
+    "job_title": "Full Stack Developer",
+    "job_skills": [
+      "JavaScript",
+      "Node.js",
+      "React",
+      "SQL"
+    ],
+    "job_exp_years": 3.0,
+    "job_work_mode": "remote",
+    "job_category": "Software Development",
+    "candidate_skills": [
+      "JavaScript",
+      "React"
+    ],
+    "candidate_exp_years": 2.0,
+    "overlap_required": 0.5,
+    "n_missing_required": 2,
+    "n_matched": 2,
+    "matched_skills": [
+      "JavaScript",
+      "React"
+    ],
+    "missing_skills": [
+      "Node.js",
+      "SQL"
+    ],
+    "exp_compat": -1.0,
+    "label": 0,
+    "label_source": "synthetic_demo",
+    "split": "unassigned",
+    "is_synthetic": true
+  },
+  {
+    "pair_id": "partial_02",
+    "job_id": "demo_job_partial_02",
+    "candidate_id": "SYNTHETIC_partial_02",
+    "job_title": "Data Analyst",
+    "job_skills": [
+      "Excel",
+      "Pandas",
+      "Python",
+      "SQL"
+    ],
+    "job_exp_years": 2.0,
+    "job_work_mode": "remote",
+    "job_category": "Software Development",
+    "candidate_skills": [
+      "Excel",
+      "SQL"
+    ],
+    "candidate_exp_years": 2.5,
+    "overlap_required": 0.5,
+    "n_missing_required": 2,
+    "n_matched": 2,
+    "matched_skills": [
+      "Excel",
+      "SQL"
+    ],
+    "missing_skills": [
+      "Pandas",
+      "Python"
+    ],
+    "exp_compat": 0.5,
+    "label": 0,
+    "label_source": "synthetic_demo",
+    "split": "unassigned",
+    "is_synthetic": true
+  },
+  {
+    "pair_id": "partial_03",
+    "job_id": "demo_job_partial_03",
+    "candidate_id": "SYNTHETIC_partial_03",
+    "job_title": "Backend Engineer",
+    "job_skills": [
+      "Django",
+      "Docker",
+      "Python",
+      "SQL"
+    ],
+    "job_exp_years": 3.0,
+    "job_work_mode": "remote",
+    "job_category": "Software Development",
+    "candidate_skills": [
+      "Python",
+      "SQL"
+    ],
+    "candidate_exp_years": 1.5,
+    "overlap_required": 0.5,
+    "n_missing_required": 2,
+    "n_matched": 2,
+    "matched_skills": [
+      "Python",
+      "SQL"
+    ],
+    "missing_skills": [
+      "Django",
+      "Docker"
+    ],
+    "exp_compat": -1.5,
+    "label": 0,
+    "label_source": "synthetic_demo",
+    "split": "unassigned",
+    "is_synthetic": true
+  },
+  {
+    "pair_id": "weak_01",
+    "job_id": "demo_job_weak_01",
+    "candidate_id": "SYNTHETIC_weak_01",
+    "job_title": "Machine Learning Engineer",
+    "job_skills": [
+      "AWS",
+      "Docker",
+      "Pandas",
+      "Python",
+      "SQL"
+    ],
+    "job_exp_years": 5.0,
+    "job_work_mode": "remote",
+    "job_category": "Software Development",
+    "candidate_skills": [
+      "Communication",
+      "Excel"
+    ],
+    "candidate_exp_years": 1.0,
+    "overlap_required": 0.0,
+    "n_missing_required": 5,
+    "n_matched": 0,
+    "matched_skills": [],
+    "missing_skills": [
+      "AWS",
+      "Docker",
+      "Pandas",
+      "Python",
+      "SQL"
+    ],
+    "exp_compat": -4.0,
+    "label": 0,
+    "label_source": "synthetic_demo",
+    "split": "unassigned",
+    "is_synthetic": true
+  },
+  {
+    "pair_id": "weak_02",
+    "job_id": "demo_job_weak_02",
+    "candidate_id": "SYNTHETIC_weak_02",
+    "job_title": "Cloud Architect",
+    "job_skills": [
+      "AWS",
+      "Docker",
+      "Linux",
+      "Python"
+    ],
+    "job_exp_years": 6.0,
+    "job_work_mode": "remote",
+    "job_category": "Software Development",
+    "candidate_skills": [
+      "Communication"
+    ],
+    "candidate_exp_years": 0.5,
+    "overlap_required": 0.0,
+    "n_missing_required": 4,
+    "n_matched": 0,
+    "matched_skills": [],
+    "missing_skills": [
+      "AWS",
+      "Docker",
+      "Linux",
+      "Python"
+    ],
+    "exp_compat": -5.5,
+    "label": 0,
+    "label_source": "synthetic_demo",
+    "split": "unassigned",
+    "is_synthetic": true
+  },
+  {
+    "pair_id": "weak_03",
+    "job_id": "demo_job_weak_03",
+    "candidate_id": "SYNTHETIC_weak_03",
+    "job_title": "TypeScript Developer",
+    "job_skills": [
+      "Node.js",
+      "React",
+      "TypeScript"
+    ],
+    "job_exp_years": 2.0,
+    "job_work_mode": "remote",
+    "job_category": "Software Development",
+    "candidate_skills": [
+      "Problem Solving"
+    ],
+    "candidate_exp_years": null,
+    "overlap_required": 0.0,
+    "n_missing_required": 3,
+    "n_matched": 0,
+    "matched_skills": [],
+    "missing_skills": [
+      "Node.js",
+      "React",
+      "TypeScript"
+    ],
+    "exp_compat": null,
+    "label": 0,
+    "label_source": "synthetic_demo",
+    "split": "unassigned",
+    "is_synthetic": true
+  }
+]
