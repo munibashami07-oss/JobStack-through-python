@@ -1,4 +1,3 @@
--- JobStack Project 1 | Person 3 | 02_indexes.sql
 -- Indexes speed up JOINs and GROUP BY. PRIMARY KEY and UNIQUE columns already have indexes.
 CREATE INDEX idx_postings_company       ON postings (company_id);
 CREATE INDEX idx_postings_location      ON postings (location_id);
