@@ -37,15 +37,16 @@ def main():
         raw_jobs = loader(path)
         seen, dupes, ok, bad = set(), 0, 0, 0
         for raw in raw_jobs:
-            rid = raw.get(id_field)
-            if rid in seen:
-                dupes += 1
-                continue
-            seen.add(rid)
+            rid = None
             try:
+                rid = raw.get(id_field)
+                if rid in seen:
+                    dupes += 1
+                    continue
+                seen.add(rid)
                 valid.append(JobPosting(**adapter(raw)).model_dump(mode="json"))
                 ok += 1
-            except (ValidationError, KeyError, TypeError, ValueError) as e:
+            except (ValidationError, KeyError, TypeError, ValueError, AttributeError) as e:
                 rejected.append({"source": name, "raw_id": rid, "error": str(e)[:300]})
                 bad += 1
         print(f"{name}: file={path.name} total={len(raw_jobs)} duplicates={dupes} valid={ok} rejected={bad}")
