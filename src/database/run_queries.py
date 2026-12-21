@@ -1,10 +1,9 @@
 """Run every query in sql/04_queries.sql and print the results (handy for screenshots and the demo).
-
-Run from the repository root:
-    python -m src.database.run_queries
+running analytical SQL queries on JobStack SQLite database and displaying their results.
+executes SQL queries on that database and displays the results.
 """
 
-import argparse
+import argparse #	Accept database path from terminal
 import pathlib
 import sqlite3
 
@@ -24,8 +23,8 @@ def load_queries(path=QUERY_FILE):
                 queries.append((name, "\n".join(lines).strip()))
             name, lines = line[len("-- name:"):].strip(), []
         elif name:
-            lines.append(line)
-    if name:
+            lines.append(line) #If the current line isn't a marker and a query has started, add that line to the current query.
+    if name:#if a previous query exists, it saves :name and complete sql statment
         queries.append((name, "\n".join(lines).strip()))
     return queries
 
@@ -39,7 +38,10 @@ def main():
     try:
         for name, sql in load_queries():
             print(f"\n=== {name} ===")
-            print(pd.read_sql_query(sql, con).to_string(index=False))
+            print(pd.read_sql_query(sql, con).to_string(index=False)) 
+            #- Takes the SQL query.,Executes it using the SQLite connection. , Returns the result as a Pandas DataFrame.
+    #.to_string Converts the DataFrame into readable terminal output. 
+    #index=False hides Pandas' default row numbering
     finally:
         con.close()
 

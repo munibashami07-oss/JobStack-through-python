@@ -29,7 +29,6 @@ def run(cmd: list[str]) -> int:
     print(f"\n$ {' '.join(cmd)}")
     return subprocess.run(cmd, cwd=ROOT).returncode
 
-
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--db", default=str(DEFAULT_DB), help="output SQLite file (default: data/jobstack_final.db)")

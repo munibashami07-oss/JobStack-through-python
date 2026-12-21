@@ -1,7 +1,8 @@
--- JobStack Project 1 | Person 3 | 05_qa_checks.sql
--- Manual QA you can run in any SQLite tool. Every "problem" query should return 0.
 
--- Row counts per table
+-- Manual QA you can run in any SQLite tool. Every "problem" query should return 0.
+--To ensure database maintains referential integrity and that stored job data is reliable.
+
+-- Counts records in every database table.
 SELECT 'companies' AS tbl, COUNT(*) AS n FROM companies
 UNION ALL SELECT 'locations', COUNT(*) FROM locations
 UNION ALL SELECT 'skills', COUNT(*) FROM skills
@@ -9,7 +10,7 @@ UNION ALL SELECT 'postings', COUNT(*) FROM postings
 UNION ALL SELECT 'posting_skills', COUNT(*) FROM posting_skills
 UNION ALL SELECT 'salary_observations', COUNT(*) FROM salary_observations;
 
--- Orphans: posting_skills rows pointing to a missing posting or skill (must be 0)
+--An orphan is a record that references something that doesn't exist.
 SELECT COUNT(*) AS orphan_posting_links
 FROM posting_skills ps LEFT JOIN postings p ON p.posting_pk = ps.posting_pk
 WHERE p.posting_pk IS NULL;

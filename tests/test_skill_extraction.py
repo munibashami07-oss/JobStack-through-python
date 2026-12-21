@@ -95,3 +95,64 @@ def test_add_extracted_skills_column():
     assert "extracted_skills" in df_out.columns
     assert df_out["extracted_skills"].iloc[0] == ["Docker", "Python"]
     assert df_out["extracted_skills"].iloc[1] == []
+
+
+# ---------------------------------------------------------------------------
+# Tests for the extended dictionary, title/tags search and evidence
+# ---------------------------------------------------------------------------
+
+from src.transformation.extract_skills import extract_skills_with_evidence
+
+
+def test_node_and_react_js_do_not_trigger_javascript():
+    """'js' alias must not match inside Node.js / React.js."""
+    result = extract_skills_from_text("Node.js and React.js developer")
+    assert "Node.js" in result and "React" in result
+    assert "JavaScript" not in result
+    assert "JavaScript" in extract_skills_from_text("Strong JS skills")
+
+
+def test_excel_verb_is_not_the_skill():
+    """'excel in this role' is a verb, 'Excel' the tool."""
+    assert "Excel" not in extract_skills_from_text("We want people who excel in this role.")
+    assert "Excel" in extract_skills_from_text("Advanced Excel required.")
+
+
+def test_business_and_frontend_skills_found():
+    assert extract_skills_from_text("HTML, CSS and Angular") == ["Angular", "CSS", "HTML"]
+    assert "Customer Service" in extract_skills_from_text("Customer service representative")
+    assert "SEO" in extract_skills_from_text("SEO expert wanted")
+
+
+def test_generic_words_are_not_skills():
+    assert extract_skills_from_text("Office Clerical Assistant, general office duties") == []
+
+
+def test_title_and_tags_are_searched_when_description_is_short():
+    df = pd.DataFrame([{
+        "posting_id": "1",
+        "title": "Frontend Developer (React)",
+        "tags": "['html', 'css']",
+        "cleaned_description": "Join our team.",
+    }])
+    out = add_extracted_skills_column(df)
+    assert out["extracted_skills"].iloc[0] == ["CSS", "HTML", "React"]
+
+
+def test_evidence_records_field_matched_keyword_and_confidence():
+    ev = extract_skills_with_evidence({
+        "title": "Python Developer",
+        "description": "We use Python and Docker daily.",
+    })
+    by_skill = {e["skill"]: e for e in ev}
+    assert by_skill["Python"]["field"] == "title"
+    assert by_skill["Python"]["confidence"] == "high"
+    assert by_skill["Docker"]["field"] == "description"
+    assert by_skill["Docker"]["confidence"] == "medium"
+    assert by_skill["Docker"]["matched"] == "docker"
+
+
+def test_evidence_column_is_optional():
+    df = pd.DataFrame([{"title": "x", "cleaned_description": "Python"}])
+    assert "skill_evidence" not in add_extracted_skills_column(df).columns
+    assert "skill_evidence" in add_extracted_skills_column(df, include_evidence=True).columns

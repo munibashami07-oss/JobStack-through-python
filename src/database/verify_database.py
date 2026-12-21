@@ -1,13 +1,8 @@
 """Verify the generated SQLite database and write a verification report.
-
-JobStack - Person 3 (SQL Database Engineering).
-
 Checks: tables/views exist, row counts, source-vs-database reconciliation, foreign keys,
 SQLite integrity, orphans, duplicates, NULL/zero rules; then runs every query in sql/04_queries.sql
 and writes everything to reports/database/database_verification_report.md.
 
-Run from the repository root (after python -m src.database.load_database):
-    python -m src.database.verify_database
 Exit code is 0 when every check passes, 1 otherwise.
 """
 
@@ -33,6 +28,7 @@ def md_table(df):
     """DataFrame -> markdown table text (no extra library needed)."""
     if df.empty:
         return "_(no rows)_"
+        #Converts each DataFrame row into a Markdown row
     head = "| " + " | ".join(str(c) for c in df.columns) + " |"
     sep = "|" + "|".join("---" for _ in df.columns) + "|"
     rows = ["| " + " | ".join(str(v) for v in row) + " |" for row in df.itertuples(index=False)]
@@ -45,14 +41,16 @@ def scalar(con, sql):
 
 def collect_checks(con, df):
     """Return [(section, check name, ok, detail)] for every verification check."""
-    checks = []
+    checks = [] 
+    #checks structure
+    #sqlite master It's a special SQLite system table that contains information about database objects, including tables, indexes and views.
     names = {r[0]: r[1] for r in con.execute("SELECT name, type FROM sqlite_master")}
     for t in EXPECTED_TABLES:
         checks.append(("Structure", f"table `{t}` exists", names.get(t) == "table", ""))
     for v in EXPECTED_VIEWS:
         checks.append(("Structure", f"view `{v}` exists", names.get(v) == "view", ""))
-
-    for name, ok, detail in run_qa(con, df):
+#checks database and source 
+    for name, ok, detail in run_qa(con, df):#run_qa checks row counts, foreign keys and salary values.
         checks.append(("Source vs database", name, ok, detail))
 
     integrity = scalar(con, "PRAGMA integrity_check")

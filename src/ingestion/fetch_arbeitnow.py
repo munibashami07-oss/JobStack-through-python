@@ -1,8 +1,10 @@
+#datetime and time is imported for making specific filenames
 import datetime
 import json
+#pathlib is used to create and work with files and foldres( crud) operations
 import pathlib
 import time
-
+#requests is imported , cuz it allows http requests to websites and apu (here its used to fetch data from api ) 
 import requests
 
 URL = "https://www.arbeitnow.com/api/job-board-api"
@@ -71,7 +73,5 @@ def main():
     print(f"Saved {len(jobs)} jobs to {path}")
     if jobs:
         print(json.dumps(jobs[0], indent=2)[:1200])
-
-
 if __name__ == "__main__":
     main()

@@ -1,7 +1,7 @@
 """Step 1: Basic Data Cleaning and Standardization.
 
 JobStack - Person 2 (Data Transformation and Skill Intelligence).
-This module performs beginner-friendly data cleaning using Python and Pandas:
+This module performs data cleaning using Python and Pandas:
 1. Strips unnecessary whitespace and HTML tags from descriptions.
 2. Handles missing values without inventing or faking data.
 3. Standardizes job titles, locations, employment types, and work modes using simple dictionaries.
