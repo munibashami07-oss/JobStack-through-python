@@ -1,0 +1,29 @@
+{
+  "vocabulary": [
+    "AWS",
+    "C#",
+    "C++",
+    "Communication",
+    "Excel",
+    "Git",
+    "Java",
+    "JavaScript",
+    "Node.js",
+    "PHP",
+    "Python",
+    "React",
+    "SQL",
+    "Teamwork",
+    "TypeScript"
+  ],
+  "rare_skills": [
+    "Django",
+    "Docker",
+    "Linux",
+    "Pandas",
+    "Problem Solving"
+  ],
+  "min_count": 3,
+  "fitted_on": "train split of jobs_final.csv",
+  "seed": 42
+}
