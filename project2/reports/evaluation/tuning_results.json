@@ -1,0 +1,24 @@
+{
+  "ridge": {
+    "best_params": {
+      "model__regressor__alpha": 10.0
+    },
+    "best_cv_mae_pkr_year": 634125.0700089186
+  },
+  "random_forest": {
+    "best_params": {
+      "model__regressor__max_features": "sqrt",
+      "model__regressor__min_samples_leaf": 3,
+      "model__regressor__n_estimators": 100
+    },
+    "best_cv_mae_pkr_year": 658955.5973930848
+  },
+  "gradient_boosting": {
+    "best_params": {
+      "model__regressor__learning_rate": 0.03,
+      "model__regressor__max_depth": 2,
+      "model__regressor__n_estimators": 150
+    },
+    "best_cv_mae_pkr_year": 670852.5050728938
+  }
+}

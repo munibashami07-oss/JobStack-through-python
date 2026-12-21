@@ -67,3 +67,18 @@ def test_predict_salary_output_and_invalid_input(data, tmp_path, monkeypatch):
         predict_mod.predict_salary("not a dict", "ridge")
     with pytest.raises(FileNotFoundError):
         predict_mod.predict_salary({"role": "X"}, "nope")
+
+
+# B1: default model name is "ridge_final" and works without an explicit model_name arg
+def test_predict_salary_default_model_is_ridge_final(data, tmp_path, monkeypatch):
+    """predict_salary({...}) with no model_name must use ridge_final, not random_forest."""
+    X, y = data
+    # Save a model under the new default name
+    joblib.dump(candidate_models()["ridge"].fit(X, y), tmp_path / "ridge_final.joblib")
+    monkeypatch.setattr(predict_mod, "MODEL_DIR", tmp_path)
+    predict_mod._cache.clear()
+    # Call without model_name — must not raise FileNotFoundError
+    out = predict_mod.predict_salary({"role": "Sales Executive", "skills": ["CRM"]})
+    assert out["model"] == "ridge_final"
+    assert out["estimate"] > 0
+    assert out["currency"] == "PKR"

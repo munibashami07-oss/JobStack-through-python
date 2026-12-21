@@ -1,0 +1,12 @@
+[
+  {
+    "timestamp": "2026-12-10T19:11:00+00:00",
+    "git_commit": "3b06f0d",
+    "model": "ridge_final",
+    "mae_pkr_year": 361052.0,
+    "rmse_pkr_year": 572801.0,
+    "n": 21,
+    "forced": false,
+    "note": "Seed entry. Evidence: ridge_final.joblib and test_residuals.csv both have mtime 2026-12-10 11:11. Commit 3b06f0d referenced in task prompt. See verification_notes.md A1."
+  }
+]

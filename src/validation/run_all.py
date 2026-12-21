@@ -37,15 +37,16 @@ def main(): #actual pipeline runs here
         raw_jobs = loader(path)
         seen, dupes, ok, bad = set(), 0, 0, 0 #seen stores IDs already encountered , bad : bad counts rejected jobs  , dupes counts duplicates , ok counts valid jobs 
         for raw in raw_jobs:
-            rid = raw.get(id_field)
-            if rid in seen: 
-                dupes += 1
-                continue
-            seen.add(rid)
-            try: # the raw data that is converted into into json format is here validated and then the validaed gets converted into a json compatible format 
+            rid = None
+            try:
+                rid = raw.get(id_field)
+                if rid in seen:
+                    dupes += 1
+                    continue
+                seen.add(rid)
                 valid.append(JobPosting(**adapter(raw)).model_dump(mode="json"))
                 ok += 1
-            except (ValidationError, KeyError, TypeError, ValueError) as e:
+            except (ValidationError, KeyError, TypeError, ValueError, AttributeError) as e:
                 rejected.append({"source": name, "raw_id": rid, "error": str(e)[:300]})
                 bad += 1
         print(f"{name}: file={path.name} total={len(raw_jobs)} duplicates={dupes} valid={ok} rejected={bad}")

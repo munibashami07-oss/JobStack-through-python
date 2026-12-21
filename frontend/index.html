@@ -28,7 +28,7 @@
 <script src="/real_data.js"></script>
 <script src="/real_views.js"></script>
 <script type="text/babel">
-const { useState, useEffect, useMemo, useRef } = React;
+const { useState, useEffect, useMemo, useRef, useCallback } = React;
 
 /* ============================================================================== */
 /* 1. DATA LAYER (jobstackData)                                                   */
@@ -400,10 +400,101 @@ function LandingPage({ onEnter }) {
 }
 
 /* ============================================================================== */
-/* 4. DASHBOARD (OVERVIEW)                                                        */
+/* 4. DASHBOARD (OVERVIEW) — Scroll-triggered statistics & interactive charts     */
 /* ============================================================================== */
+function useScrollReveal() {
+  const containerRef = useRef(null);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) {
+      container.querySelectorAll('.reveal-card, .reveal-section, .reveal').forEach(el => {
+        el.classList.add('visible');
+      });
+      return;
+    }
+
+    const scrollContainer = container.closest('.content') || document.getElementById('content') || window;
+    let kpisTriggered = false;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && kpisTriggered) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      {
+        root: scrollContainer instanceof HTMLElement ? scrollContainer : null,
+        threshold: 0.08,
+        rootMargin: '0px 0px -25px 0px',
+      }
+    );
+
+    const sectionElements = container.querySelectorAll('.reveal-section');
+    sectionElements.forEach(el => observer.observe(el));
+
+    const triggerCardsSequence = () => {
+      if (kpisTriggered) return;
+      kpisTriggered = true;
+
+      const cards = container.querySelectorAll('.reveal-card');
+      cards.forEach((card, i) => {
+        setTimeout(() => {
+          card.classList.add('visible');
+        }, i * 130);
+      });
+
+      sectionElements.forEach((sec) => {
+        const rect = sec.getBoundingClientRect();
+        const rootBottom = scrollContainer instanceof HTMLElement
+          ? scrollContainer.getBoundingClientRect().bottom
+          : window.innerHeight;
+        if (rect.top < rootBottom - 20) {
+          setTimeout(() => {
+            sec.classList.add('visible');
+            observer.unobserve(sec);
+          }, 350);
+        }
+      });
+    };
+
+    const handleScroll = () => {
+      const st = scrollContainer instanceof HTMLElement
+        ? scrollContainer.scrollTop
+        : (window.pageYOffset || document.documentElement.scrollTop);
+      if (st > 10 && !kpisTriggered) {
+        triggerCardsSequence();
+      }
+    };
+
+    const handleWheel = (e) => {
+      if (e.deltaY > 0 && !kpisTriggered) {
+        triggerCardsSequence();
+      }
+    };
+
+    scrollContainer.addEventListener('scroll', handleScroll, { passive: true });
+    scrollContainer.addEventListener('wheel', handleWheel, { passive: true });
+
+    return () => {
+      scrollContainer.removeEventListener('scroll', handleScroll);
+      scrollContainer.removeEventListener('wheel', handleWheel);
+      observer.disconnect();
+    };
+  }, []);
+
+  return containerRef;
+}
+
 function Dashboard() {
   const [activeSlice, setActiveSlice] = useState(null);
+  const revealRef = useScrollReveal();
   const D = BASE_DATA;
 
   const totalLoc = D.locations.reduce((acc, r) => acc + r[1], 0);
@@ -439,17 +530,17 @@ function Dashboard() {
   const polylineStr = linePoints.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
 
   return (
-    <div className="dashboard-view">
+    <div className="dashboard-view" ref={revealRef}>
       <h2 className="page-title">Overview</h2>
       <div className="kpis">
-        <div className="card kpi"><b>{D.jobs}</b><span>Total jobs in the dataset</span></div>
-        <div className="card kpi"><b>{D.companies}</b><span>Companies</span></div>
-        <div className="card kpi"><b>{D.locations.length}</b><span>Locations</span></div>
-        <div className="card kpi"><b>{D.skills}</b><span>Extracted skills</span></div>
+        <div className="card kpi reveal-card" style={{ transitionDelay: '0ms' }}><b>{D.jobs}</b><span>Total jobs in the dataset</span></div>
+        <div className="card kpi reveal-card" style={{ transitionDelay: '130ms' }}><b>{D.companies}</b><span>Companies</span></div>
+        <div className="card kpi reveal-card" style={{ transitionDelay: '260ms' }}><b>{D.locations.length}</b><span>Locations</span></div>
+        <div className="card kpi reveal-card" style={{ transitionDelay: '390ms' }}><b>{D.skills}</b><span>Extracted skills</span></div>
       </div>
 
       <div className="grid">
-        <div className="card">
+        <div className="card reveal-section">
           <h3>Jobs by location</h3>
           <p className="sub">Bigger slices are where most companies are hiring.</p>
           <div className="pie">
@@ -463,53 +554,62 @@ function Dashboard() {
                       className={`slice ${isHovered ? 'on' : ''}`}
                       d={sl.d}
                       fill={sl.color}
-                      stroke="#efede6"
-                      strokeWidth="1.5"
+                      stroke={isHovered ? '#ffffff' : '#1a1a1e'}
+                      strokeWidth={isHovered ? '2.5' : '1.5'}
                       style={{
-                        transform: isHovered ? `translate(${sl.dx}px, ${sl.dy}px)` : 'none',
+                        transform: isHovered ? `translate(${sl.dx * 1.3}px, ${sl.dy * 1.3}px) scale(1.05)` : 'none',
                         opacity: activeSlice !== null && activeSlice !== sl.index ? 0.35 : 1,
-                        transition: 'transform .2s ease, opacity .2s ease',
+                        filter: isHovered ? 'drop-shadow(0 0 10px rgba(255, 45, 45, 0.75))' : 'none',
+                        transition: 'transform .22s cubic-bezier(0.16, 1, 0.3, 1), opacity .2s ease, filter .2s ease',
                         cursor: 'crosshair'
                       }}
                       onMouseEnter={() => setActiveSlice(sl.index)}
                       onMouseLeave={() => setActiveSlice(null)}
                     >
-                      <title>{`${sl.label}: ${sl.count} jobs`}</title>
+                      <title>{`${sl.label}: ${sl.count} jobs (${sl.pct}%)`}</title>
                     </path>
                   );
                 })}
               </svg>
               <div className={`pie-tip ${activeSlice !== null ? 'show' : ''}`} aria-live="polite">
                 {activeSlice !== null && (
-                  <span>{slices[activeSlice].label}: {slices[activeSlice].count} jobs ({slices[activeSlice].pct}%)</span>
+                  <div>
+                    <span className="pie-tip-title">{slices[activeSlice].label}</span>
+                    <span className="pie-tip-val">{slices[activeSlice].count} jobs</span>
+                    <span className="pie-tip-pct">({slices[activeSlice].pct}%)</span>
+                  </div>
                 )}
               </div>
             </div>
             <ul className="legend">
-              {slices.map(sl => (
-                <li
-                  key={sl.index}
-                  onMouseEnter={() => setActiveSlice(sl.index)}
-                  onMouseLeave={() => setActiveSlice(null)}
-                  style={{
-                    background: activeSlice === sl.index ? '#0b0b0c' : undefined,
-                    color: activeSlice === sl.index ? '#efede6' : undefined
-                  }}
-                >
-                  <span className="sw" style={{ background: sl.color }}></span>
-                  {sl.label}
-                  <em>{sl.count}</em>
-                </li>
-              ))}
+              {slices.map(sl => {
+                const isActive = activeSlice === sl.index;
+                return (
+                  <li
+                    key={sl.index}
+                    className={isActive ? 'active' : ''}
+                    onMouseEnter={() => setActiveSlice(sl.index)}
+                    onMouseLeave={() => setActiveSlice(null)}
+                  >
+                    <span className="sw" style={{ background: sl.color }}></span>
+                    {sl.label}
+                    <em>{sl.count}</em>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         </div>
 
-        <div className="card">
+        <div className="card reveal-section">
           <h3>Top skills</h3>
           <p className="sub">Jobs mentioning each skill, out of {D.skills} extracted skills.</p>
           {D.skillsTop.map(([name, count]) => (
-            <div key={name} className="row">
+            <div
+              key={name}
+              className="row"
+              title={`${name}: ${count} jobs (${Math.round((count / 300) * 100)}% market share)`}
+            >
               <span>{name}</span>
               <div className="track"><div className="fill" style={{ width: `${(count / Math.max(...D.skillsTop.map(x => x[1]), 1)) * 100}%` }}></div></div>
               <i>{count}</i>
@@ -517,11 +617,15 @@ function Dashboard() {
           ))}
         </div>
 
-        <div className="card">
+        <div className="card reveal-section">
           <h3>Top hiring companies</h3>
           <p className="sub">Open jobs per company, from {D.companies} companies.</p>
           {D.companyTop.map(([comp, count]) => (
-            <div key={comp} className="row">
+            <div
+              key={comp}
+              className="row"
+              title={`${comp}: ${count} open positions`}
+            >
               <span>{comp}</span>
               <div className="track"><div className="fill" style={{ width: `${(count / Math.max(...D.companyTop.map(x => x[1]), 1)) * 100}%` }}></div></div>
               <i>{count}</i>
@@ -529,19 +633,50 @@ function Dashboard() {
           ))}
         </div>
 
-        <div className="card line">
+        <div className="card line reveal-section">
           <h3>Jobs posted per week</h3>
           <p className="sub">{D.weeklyCovered} of {D.jobs} jobs have a posting date inside the latest 12 weeks.</p>
           <svg viewBox="0 0 320 150" role="img" aria-label="Jobs posted per week">
             <line x1="14" y1="120" x2="306" y2="120" stroke="currentColor" opacity=".3" />
-            <polyline points={polylineStr} fill="none" stroke="#0b0b0c" strokeWidth="2.5" strokeLinejoin="miter" />
+            <polyline points={polylineStr} fill="none" stroke="var(--bone)" strokeWidth="2.5" strokeLinejoin="miter" />
             {linePoints.map(([x, y], idx) => (
               <g key={idx} className="pt">
-                <circle cx={x.toFixed(1)} cy={y.toFixed(1)} r="10" fill="transparent" />
-                <circle className="dt" cx={x.toFixed(1)} cy={y.toFixed(1)} r="3.5" fill="#ff2d2d" />
-                <text className="tip" x={x.toFixed(1)} y={(y - 11).toFixed(1)} textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="JetBrains Mono, monospace" fill="currentColor">
-                  {D.weekly[idx]}
-                </text>
+                <circle cx={x.toFixed(1)} cy={y.toFixed(1)} r="14" fill="transparent" />
+                <line
+                  className="pt-guide"
+                  x1={x.toFixed(1)}
+                  y1={y.toFixed(1)}
+                  x2={x.toFixed(1)}
+                  y2="120"
+                  stroke="#ff2d2d"
+                  strokeWidth="1"
+                  strokeDasharray="2 2"
+                  opacity="0"
+                />
+                <circle className="dt" cx={x.toFixed(1)} cy={y.toFixed(1)} r="4" fill="#ff2d2d" />
+                <g className="tip-badge">
+                  <rect
+                    x={(x - 26).toFixed(1)}
+                    y={(y - 24).toFixed(1)}
+                    width="52"
+                    height="18"
+                    rx="2"
+                    fill="#111113"
+                    stroke="#ff2d2d"
+                    strokeWidth="1"
+                  />
+                  <text
+                    x={x.toFixed(1)}
+                    y={(y - 12).toFixed(1)}
+                    textAnchor="middle"
+                    fontSize="10"
+                    fontWeight="700"
+                    fontFamily="JetBrains Mono, monospace"
+                    fill="#ffffff"
+                  >
+                    {D.weekly[idx]} jobs
+                  </text>
+                </g>
               </g>
             ))}
             <text x="14" y="140" fontSize="10" fontFamily="JetBrains Mono, monospace" fill="currentColor">Week 1</text>
@@ -549,11 +684,15 @@ function Dashboard() {
           </svg>
         </div>
 
-        <div className="card">
+        <div className="card reveal-section">
           <h3>Jobs by type</h3>
           <p className="sub">Share of the {D.jobs} jobs.</p>
           {D.types.map(([type, count]) => (
-            <div key={type} className="row">
+            <div
+              key={type}
+              className="row"
+              title={`${type}: ${count} jobs (${Math.round((count / 300) * 100)}%)`}
+            >
               <span>{type}</span>
               <div className="track"><div className="fill" style={{ width: `${(count / Math.max(...D.types.map(x => x[1]), 1)) * 100}%` }}></div></div>
               <i>{count}</i>
@@ -566,7 +705,7 @@ function Dashboard() {
 }
 
 /* ============================================================================== */
-/* 5. JOB EXPLORER                                                                */
+/* 5. JOB EXPLORER — Cinematic Entrance & Sequential One-at-a-Time Card Stream    */
 /* ============================================================================== */
 const PER_PAGE = 12;
 
@@ -575,6 +714,7 @@ function JobExplorer({ onSelectJob }) {
   const [location, setLocation] = useState('');
   const [jobType, setJobType] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
+  const [revealedCount, setRevealedCount] = useState(0);
 
   const filteredJobs = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -594,106 +734,272 @@ function JobExplorer({ onSelectJob }) {
     return filteredJobs.slice(start, start + PER_PAGE);
   }, [filteredJobs, activePage]);
 
+  const pageNumbers = useMemo(() => {
+    const pages = new Set();
+    [1, totalPages, activePage - 1, activePage, activePage + 1].forEach(page => {
+      if (page >= 1 && page <= totalPages) pages.add(page);
+    });
+    const sorted = Array.from(pages).sort((a, b) => a - b);
+    const result = [];
+    let previous = 0;
+    sorted.forEach(page => {
+      if (page - previous > 1) result.push('…');
+      result.push(page);
+      previous = page;
+    });
+    return result;
+  }, [activePage, totalPages]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+    setRevealedCount(0);
+  }, [query, location, jobType]);
+
+  useEffect(() => {
+    setRevealedCount(0);
+  }, [activePage]);
+
+  const isStepLockedRef = useRef(false);
+
+  const stepNextCard = useCallback(() => {
+    if (isStepLockedRef.current) return;
+    if (paginatedJobs.length === 0) return;
+
+    isStepLockedRef.current = true;
+    setTimeout(() => {
+      isStepLockedRef.current = false;
+    }, 320);
+
+    setRevealedCount(prev => {
+      if (prev >= paginatedJobs.length) return prev;
+      return prev + 1;
+    });
+  }, [paginatedJobs.length]);
+
+  useEffect(() => {
+    const handleWheel = (e) => {
+      if (e.deltaY > 0) {
+        stepNextCard();
+      }
+    };
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+        if (document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'SELECT') {
+          e.preventDefault();
+        }
+        stepNextCard();
+      }
+    };
+
+    const scrollContainer = document.getElementById('content') || window;
+    scrollContainer.addEventListener('wheel', handleWheel, { passive: true });
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      scrollContainer.removeEventListener('wheel', handleWheel);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [stepNextCard]);
+
+  useEffect(() => {
+    if (revealedCount > 0) {
+      const cards = document.querySelectorAll('.sequential-card');
+      const latest = cards[cards.length - 1];
+      if (latest) {
+        latest.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+  }, [revealedCount]);
+
   const handleReset = () => {
     setQuery('');
     setLocation('');
     setJobType('');
     setCurrentPage(1);
+    setRevealedCount(0);
   };
 
-  const pageNumbers = useMemo(() => {
-    const set = new Set();
-    [1, totalPages, activePage - 1, activePage, activePage + 1].forEach(p => {
-      if (p >= 1 && p <= totalPages) set.add(p);
-    });
-    const sorted = Array.from(set).sort((a, b) => a - b);
-    const out = [];
-    let prev = 0;
-    sorted.forEach(p => {
-      if (p - prev > 1) out.push('…');
-      out.push(p);
-      prev = p;
-    });
-    return out;
-  }, [activePage, totalPages]);
+  const displayedJobs = useMemo(() => {
+    return paginatedJobs.slice(0, revealedCount);
+  }, [paginatedJobs, revealedCount]);
 
   return (
     <div className="explorer-view">
-      <h2 className="page-title">Job Explorer</h2>
-      <div className="card toolbar">
-        <div className="field">
-          <label htmlFor="q">Search title, company or skill</label>
-          <input
-            id="q"
-            type="search"
-            value={query}
-            onChange={(e) => { setQuery(e.target.value); setCurrentPage(1); }}
-            placeholder="e.g. Data Scientist, Python, Lahore"
-            autoComplete="off"
-          />
+      <section className="explorer-hero">
+        <h2 className="explorer-hero-title">Job Explorer</h2>
+        <p className="explorer-hero-sub">
+          Targeted technology discovery across 300 Pakistan verified market positions
+        </p>
+
+        <div className="card explorer-search-console" role="search" aria-label="Job Explorer Search">
+          <div className="search-input-wrap">
+            <svg className="search-icon-svg" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <input
+              id="q"
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search title, tech stack, or employer..."
+              autoComplete="off"
+              autoFocus
+            />
+            {query && (
+              <button
+                className="search-clear-btn"
+                onClick={() => setQuery('')}
+                aria-label="Clear query"
+              >
+                Clear
+              </button>
+            )}
+          </div>
+
+          <div className="filters-row">
+            <div className="field filter-select-wrap">
+              <select
+                id="loc"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+              >
+                <option value="">All Locations ({BASE_DATA.jobs})</option>
+                {BASE_DATA.allLocations.map(([city, count]) => (
+                  <option key={city} value={city}>
+                    {city} ({count})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="chips chips-row" role="group" aria-label="Employment type">
+              <button
+                className="chip"
+                aria-pressed={jobType === ''}
+                onClick={() => { setJobType(''); setCurrentPage(1); }}
+              >
+                All<em>{BASE_DATA.jobs}</em>
+              </button>
+              {BASE_DATA.types.map(([t, count]) => (
+                <button
+                  key={t}
+                  className="chip"
+                  aria-pressed={jobType === t}
+                  onClick={() => { setJobType(t); setCurrentPage(1); }}
+                >
+                  {t}<em>{count}</em>
+                </button>
+              ))}
+              {(query || location || jobType) && (
+                <button className="chip reset" onClick={handleReset}>
+                  Reset
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="console-status-bar">
+            <span>
+              Matches:{' '}
+              <span className="status-highlight">{filteredJobs.length}</span>{' '}
+              positions · Showing{' '}
+              <span className="status-highlight">
+                {filteredJobs.length ? (activePage - 1) * PER_PAGE + 1 : 0}–{(activePage - 1) * PER_PAGE + paginatedJobs.length}
+              </span>{' '}
+              · Page <span className="status-highlight">{activePage}/{totalPages}</span> · Revealed:{' '}
+              <span className="status-highlight">{revealedCount}</span>
+            </span>
+
+            {revealedCount < paginatedJobs.length && (
+              <button
+                className="scroll-hint-btn"
+                onClick={stepNextCard}
+                title="Click or scroll down to reveal next job card"
+              >
+                <span>Scroll or press ↓ to reveal next</span>
+                <span>▼</span>
+              </button>
+            )}
+          </div>
         </div>
 
-        <div className="field">
-          <label htmlFor="loc">Location</label>
-          <select id="loc" value={location} onChange={(e) => { setLocation(e.target.value); setCurrentPage(1); }}>
-            <option value="">All locations</option>
-            {BASE_DATA.allLocations.map(([city, count]) => (
-              <option key={city} value={city}>{city} ({count})</option>
-            ))}
-          </select>
-        </div>
-
-        <div className="wide chips" id="chips" role="group" aria-label="Employment type">
-          <button className="chip" aria-pressed={jobType === ''} onClick={() => { setJobType(''); setCurrentPage(1); }}>
-            All<em>{BASE_DATA.jobs}</em>
-          </button>
-          {BASE_DATA.types.map(([t, count]) => (
-            <button key={t} className="chip" aria-pressed={jobType === t} onClick={() => { setJobType(t); setCurrentPage(1); }}>
-              {t}<em>{count}</em>
-            </button>
-          ))}
-          <button className="chip reset" onClick={handleReset}>Reset filters</button>
-        </div>
-      </div>
-
-      <p className="count" aria-live="polite">
-        Showing {filteredJobs.length ? (activePage - 1) * PER_PAGE + 1 : 0}–{(activePage - 1) * PER_PAGE + paginatedJobs.length} of {filteredJobs.length} jobs
-      </p>
-
-      <div className="jobs">
-        {paginatedJobs.length > 0 ? (
-          paginatedJobs.map(j => (
-            <button key={j.id} className="card job" onClick={() => onSelectJob(j)}>
-              <h3>{j.title}</h3>
-              <p className="co">{j.company}</p>
-              <div>
-                <span className="pill">{j.loc}</span>
-                <span className="pill hot">{j.type}</span>
-              </div>
-              <p className="skl">{j.skills.slice(0, 4).join(' · ')}</p>
-              <div className="foot">
-                <span>{j.exp}</span>
-                <span>{j.posted}</span>
-              </div>
-            </button>
-          ))
-        ) : (
-          <div className="card empty">
-            <h3>No jobs found</h3>
-            <p className="sub">Try a different keyword, title, company or filter combination.</p>
+        {paginatedJobs.length > 0 && revealedCount === 0 && (
+          <div className="scroll-prompt-indicator" onClick={stepNextCard}>
+            <span>Scroll down or press ↓ to reveal jobs</span>
+            <svg viewBox="0 0 24 24">
+              <path d="M6 9l6 6 6-6" />
+            </svg>
           </div>
         )}
-      </div>
+      </section>
+
+      <section className="sequential-jobs-container" aria-label="Job Postings Feed">
+        {displayedJobs.map((j, index) => (
+          <button
+            key={j.id}
+            className="card job sequential-card"
+            onClick={() => onSelectJob(j)}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
+              <div>
+                <span className="card-step-badge">
+                  POSITION #{(activePage - 1) * PER_PAGE + index + 1} OF {filteredJobs.length} · ID #{('000' + j.id).slice(-3)}
+                </span>
+                <h3>{j.title}</h3>
+                <p className="co" style={{ margin: '2px 0 10px 0' }}>
+                  {j.company} · {j.loc}
+                </p>
+              </div>
+              <span className="pill hot" style={{ margin: 0 }}>
+                {j.type}
+              </span>
+            </div>
+
+            <div>
+              <span className="pill" style={{ opacity: 0.9 }}>
+                {j.loc}
+              </span>
+              <span className="pill" style={{ opacity: 0.9 }}>
+                {j.exp}
+              </span>
+            </div>
+
+            <p className="skl" style={{ margin: '12px 0 8px 0' }}>
+              {j.skills.join(' · ')}
+            </p>
+
+            <div className="foot">
+              <span style={{ color: 'var(--red)', fontWeight: 700 }}>{j.salary}</span>
+              <span>{j.posted}</span>
+            </div>
+          </button>
+        ))}
+
+        {filteredJobs.length === 0 && (
+          <div className="card empty" style={{ maxWidth: '660px', margin: '0 auto', textAlign: 'center' }}>
+            <h3>No jobs found</h3>
+            <p className="sub">Try another search keyword, city, or reset your filters.</p>
+          </div>
+        )}
+
+        {revealedCount > 0 && revealedCount >= paginatedJobs.length && paginatedJobs.length > 0 && (
+          <div className="end-of-stream-card">
+            <span>✓ All {paginatedJobs.length} jobs on this page revealed. Scroll up to review.</span>
+          </div>
+        )}
+      </section>
 
       {totalPages > 1 && (
         <nav className="pager" aria-label="Pagination">
           <button disabled={activePage === 1} onClick={() => setCurrentPage(activePage - 1)} aria-label="Previous page">←</button>
-          {pageNumbers.map((p, idx) => (
-            p === '…' ? (
-              <span key={idx} className="gap">…</span>
+          {pageNumbers.map((page, index) => (
+            page === '…' ? (
+              <span key={index} className="gap">…</span>
             ) : (
-              <button key={idx} aria-current={p === activePage ? 'page' : undefined} onClick={() => setCurrentPage(p)}>
-                {p}
+              <button key={index} aria-current={page === activePage ? 'page' : undefined} onClick={() => setCurrentPage(page)}>
+                {page}
               </button>
             )
           ))}
@@ -1170,7 +1476,7 @@ function SkillsIntelligence({ onSelectJob }) {
                         const isHovered = matrixHoverCell && ((matrixHoverCell.s1 === s1 && matrixHoverCell.s2 === s2) || (matrixHoverCell.s1 === s2 && matrixHoverCell.s2 === s1));
 
                         const cellBg = isSelf
-                          ? 'rgba(11,11,12,.08)'
+                          ? 'rgba(255,255,255,.04)'
                           : intensity > 0.6
                           ? '#ff2d2d'
                           : intensity > 0.3
@@ -1181,7 +1487,7 @@ function SkillsIntelligence({ onSelectJob }) {
                           ? 'rgba(255, 45, 45, 0.1)'
                           : 'transparent';
 
-                        const cellColor = intensity > 0.6 && !isSelf ? '#efede6' : '#0b0b0c';
+                        const cellColor = intensity > 0.6 && !isSelf ? '#080808' : 'var(--bone)';
 
                         return (
                           <td
@@ -1189,7 +1495,7 @@ function SkillsIntelligence({ onSelectJob }) {
                             style={{
                               backgroundColor: cellBg,
                               color: cellColor,
-                              outline: isHovered ? '2px solid #0b0b0c' : undefined,
+                              outline: isHovered ? '2px solid var(--red)' : undefined,
                               cursor: isSelf ? 'default' : 'crosshair'
                             }}
                             onMouseEnter={() => !isSelf && setMatrixHoverCell({ s1, s2, count })}
@@ -1486,9 +1792,10 @@ function EmploymentView() {
 }
 
 /* ============================================================================== */
-/* 8. SIDEBAR                                                                     */
+/* 8. SIDEBAR → HORIZONTAL TOPNAV                                                 */
 /* ============================================================================== */
 function Sidebar({ currentView, onViewChange }) {
+  const [mobileOpen, setMobileOpen] = useState(false);
   const navItems = [
     { id: 'overview', label: 'Overview', icon: <svg className="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1" /><rect x="14" y="3" width="7" height="5" rx="1" /><rect x="14" y="12" width="7" height="9" rx="1" /><rect x="3" y="16" width="7" height="5" rx="1" /></svg> },
     { id: 'explorer', label: 'Job Explorer', icon: <svg className="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg> },
@@ -1500,7 +1807,7 @@ function Sidebar({ currentView, onViewChange }) {
   ];
 
   return (
-    <aside className="sidebar">
+    <header className={`topnav ${mobileOpen ? 'open' : ''}`}>
       <div className="brand">
         <svg className="i" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2" /><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /><path d="M2 13h20" /></svg>
         <span>JobStack</span>
@@ -1511,14 +1818,17 @@ function Sidebar({ currentView, onViewChange }) {
             key={item.id}
             className="nav-item"
             aria-current={currentView === item.id ? 'page' : undefined}
-            onClick={() => onViewChange(item.id)}
+            onClick={() => { onViewChange(item.id); setMobileOpen(false); }}
           >
             {item.icon}
             <span>{item.label}</span>
           </button>
         ))}
       </nav>
-    </aside>
+      <button className="hamburger" onClick={() => setMobileOpen(!mobileOpen)} aria-label="Toggle navigation" aria-expanded={mobileOpen}>
+        <svg viewBox="0 0 24 24">{mobileOpen ? <><path d="M18 6 6 18" /><path d="m6 6 12 12" /></> : <><path d="M4 6h16" /><path d="M4 12h16" /><path d="M4 18h16" /></>}</svg>
+      </button>
+    </header>
   );
 }
 

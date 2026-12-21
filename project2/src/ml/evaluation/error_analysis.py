@@ -112,8 +112,12 @@ def _save(fig, name: str) -> Path:
     return path
 
 
-def plot_predicted_vs_actual(resid_df: pd.DataFrame) -> Path:
-    """Scatter: predicted vs. actual salary."""
+def plot_predicted_vs_actual(resid_df: pd.DataFrame, title_suffix: str = "") -> Path:
+    """Scatter: predicted vs. actual salary.
+
+    ``title_suffix`` is appended to the title so callers can distinguish
+    training (OOF) from test-set plots.
+    """
     fig, ax = plt.subplots(figsize=(6, 6))
     ax.scatter(resid_df["actual"], resid_df["predicted"],
                alpha=0.6, edgecolors="none", s=40, color="steelblue")
@@ -125,30 +129,39 @@ def plot_predicted_vs_actual(resid_df: pd.DataFrame) -> Path:
     ax.set_xlim(lims); ax.set_ylim(lims)
     ax.set_xlabel("Actual salary (PKR/year)")
     ax.set_ylabel("Predicted salary (PKR/year)")
-    ax.set_title("Predicted vs. actual salary")
+    title = "Predicted vs. actual salary"
+    if title_suffix:
+        title += f"\n{title_suffix}"
+    ax.set_title(title)
     ax.legend()
     fig.tight_layout()
     return _save(fig, "predicted_vs_actual.png")
 
 
-def plot_residuals_by_category(by_cat: pd.DataFrame) -> Path:
+def plot_residuals_by_category(by_cat: pd.DataFrame, title_suffix: str = "") -> Path:
     """Horizontal bar chart of MAE by job category."""
     df = by_cat[by_cat["group"] != "other"].sort_values("mae")
     fig, ax = plt.subplots(figsize=(8, max(3, len(df) * 0.4)))
     ax.barh(df["group"], df["mae"] / 1_000, color="steelblue")
     ax.set_xlabel("MAE (thousands PKR/year)")
-    ax.set_title("CV out-of-fold MAE by job category")
+    title = "MAE by job category"
+    if title_suffix:
+        title += f"\n{title_suffix}"
+    ax.set_title(title)
     fig.tight_layout()
     return _save(fig, "residuals_by_category.png")
 
 
-def plot_residuals_by_salary_range(by_q: pd.DataFrame) -> Path:
+def plot_residuals_by_salary_range(by_q: pd.DataFrame, title_suffix: str = "") -> Path:
     """Bar chart of MAE per salary quartile."""
     fig, ax = plt.subplots(figsize=(7, 4))
     ax.bar(by_q["quartile"], by_q["mae"] / 1_000, color="coral")
     ax.set_xlabel("Salary quartile")
     ax.set_ylabel("MAE (thousands PKR/year)")
-    ax.set_title("CV out-of-fold MAE by salary quartile")
+    title = "MAE by salary quartile"
+    if title_suffix:
+        title += f"\n{title_suffix}"
+    ax.set_title(title)
     ax.tick_params(axis="x", labelrotation=15)
     fig.tight_layout()
     return _save(fig, "residuals_by_salary_range.png")
@@ -200,9 +213,9 @@ def run_error_analysis(
     top_errors = largest_errors(resid_df)
 
     if figures:
-        plot_predicted_vs_actual(resid_df)
-        plot_residuals_by_category(by_cat)
-        plot_residuals_by_salary_range(by_q)
+        plot_predicted_vs_actual(resid_df, title_suffix="89 training rows, out-of-fold")
+        plot_residuals_by_category(by_cat, title_suffix="89 training rows, out-of-fold")
+        plot_residuals_by_salary_range(by_q, title_suffix="89 training rows, out-of-fold")
 
     return {
         "resid_df": resid_df,
@@ -211,3 +224,72 @@ def run_error_analysis(
         "by_employment": by_emp,
         "top_errors": top_errors,
     }
+
+
+# ---------------------------------------------------------------------------
+# Test-set figures (B4) — generated from saved test_residuals.csv only,
+# so the test set is never re-evaluated.
+# ---------------------------------------------------------------------------
+
+def plot_test_predicted_vs_actual(resid_csv: "Path | str") -> Path:
+    """Scatter for the 21 test-set rows, read from the saved CSV.
+
+    Parameters
+    ----------
+    resid_csv : path to project2/reports/evaluation/test_residuals.csv
+    """
+    df = pd.read_csv(resid_csv)
+    fig, ax = plt.subplots(figsize=(6, 6))
+    ax.scatter(df["actual"], df["predicted"],
+               alpha=0.8, edgecolors="none", s=60, color="coral")
+    lims = [
+        min(df["actual"].min(), df["predicted"].min()) * 0.9,
+        max(df["actual"].max(), df["predicted"].max()) * 1.05,
+    ]
+    ax.plot(lims, lims, "k--", linewidth=1, label="perfect prediction")
+    ax.set_xlim(lims); ax.set_ylim(lims)
+    ax.set_xlabel("Actual salary (PKR/year)")
+    ax.set_ylabel("Predicted salary (PKR/year)")
+    ax.set_title("Predicted vs. actual salary\n21 test rows — Ridge (alpha=10)")
+    ax.legend()
+    fig.tight_layout()
+    return _save(fig, "test_predicted_vs_actual.png")
+
+
+def plot_test_residuals_by_role(resid_csv: "Path | str", top_n: int = 15) -> Path:
+    """Horizontal bar of absolute error by role for the 21 test rows.
+
+    Parameters
+    ----------
+    resid_csv : path to project2/reports/evaluation/test_residuals.csv
+    top_n     : how many roles to show (sorted by abs_error descending)
+    """
+    df = pd.read_csv(resid_csv).nlargest(top_n, "abs_error")
+    # Truncate long role names for readability
+    df = df.copy()
+    df["role_short"] = df["role"].str[:40]
+    fig, ax = plt.subplots(figsize=(9, max(4, len(df) * 0.45)))
+    colors = ["coral" if r > 0 else "steelblue" for r in df["residual"]]
+    ax.barh(df["role_short"], df["abs_error"] / 1_000, color=colors)
+    ax.set_xlabel("Absolute error (thousands PKR/year)")
+    ax.set_title(
+        f"Largest prediction errors — 21 test rows\n"
+        f"coral = under-predicted, blue = over-predicted"
+    )
+    fig.tight_layout()
+    return _save(fig, "test_residuals_by_role.png")
+
+
+def generate_test_figures(
+    resid_csv: "Path | str | None" = None,
+) -> tuple[Path, Path]:
+    """Generate both test-set figures from the saved test_residuals.csv.
+
+    Call this after evaluate_best_model has run (once).  It reads only the
+    already-saved CSV, so the test set is not re-evaluated.
+    """
+    if resid_csv is None:
+        resid_csv = FIGURES_DIR.parent / "test_residuals.csv"
+    p1 = plot_test_predicted_vs_actual(resid_csv)
+    p2 = plot_test_residuals_by_role(resid_csv)
+    return p1, p2

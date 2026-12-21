@@ -11,6 +11,12 @@ Generated: 2026-12-10T19:11:00+00:00 UTC
 
 - **Best inner-CV MAE** (GroupKFold(5), training rows only): **634,125 PKR/year**
 
+> **Note (B2 — library version):** This number was produced under scikit-learn 1.8.0.
+> Running the same code under sklearn 1.9.1 gives 634,630 PKR/year for this inner-CV
+> step. The committed `ridge_final.joblib` was fitted under 1.8.0 (confirmed by the
+> `_sklearn_version: "1.8.0"` string embedded in the pickle). See
+> `reports/verification/verification_notes.md` A2 for full evidence.
+
 ## Model selection methodology
 
 1. Nested GroupKFold cross-validation (5 outer folds, 4 inner folds) was run on the
@@ -32,6 +38,11 @@ The test results were not used to select or adjust the model.
 | MAE  | 361,052 PKR/year |
 | RMSE | 572,801 PKR/year |
 | n    | 21 rows |
+
+**Reference — global median baseline on test set (label: reference only, no model decision depends on it):**
+See `reports/evaluation/baseline_test_score.json` for the exact value.
+Baseline test MAE = 408,571 PKR/year; Ridge MAE 361,052 PKR/year (~12% improvement).
+The baseline was fitted on the 89 training rows and scored on the 21 test rows.
 
 > **Note on RMSE:** The training set contains one posting (`rozee_2011140`) advertised at
 > 1,000,000 PKR/month (12,000,000 PKR/year annualised). This outlier is in the **training**

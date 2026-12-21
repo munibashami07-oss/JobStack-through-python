@@ -11,12 +11,18 @@ selected using nested cross-validation on the 89 training rows. It:
 IMPORTANT: Do NOT use these results to change the model or hyperparameters.
            That would invalidate the held-out test set as an unbiased estimate.
 
+Re-run guard (B5): the script refuses to run if test_evaluation_log.json already
+contains an entry, unless --force is passed.  Each run appends a log entry.
+
 Usage (from repo root):
-    python -m project2.src.ml.evaluation.evaluate_best_model
+    python -m project2.src.ml.evaluation.evaluate_best_model            # guarded
+    python -m project2.src.ml.evaluation.evaluate_best_model --force    # override
 """
 from __future__ import annotations
 
+import argparse
 import json
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -35,10 +41,40 @@ from project2.src.ml.evaluation.tune_models import PARAM_GRIDS, tune_one
 REPORTS_DIR = (
     Path(__file__).resolve().parents[4] / "project2" / "reports" / "evaluation"
 )
+LOG_PATH = REPORTS_DIR / "test_evaluation_log.json"
 
 # The model selected after nested CV comparison.
 # Change this only if nested CV results justify it.
 SELECTED_MODEL = "ridge"
+
+
+# ---------------------------------------------------------------------------
+# Re-run guard (B5)
+# ---------------------------------------------------------------------------
+
+def _load_log() -> list[dict]:
+    if LOG_PATH.exists():
+        return json.loads(LOG_PATH.read_text(encoding="utf-8"))
+    return []
+
+
+def _append_log(entry: dict) -> None:
+    log = _load_log()
+    log.append(entry)
+    LOG_PATH.write_text(json.dumps(log, indent=2), encoding="utf-8")
+
+
+def _check_guard(force: bool) -> None:
+    """Refuse to run if the log already has entries and --force is not set."""
+    log = _load_log()
+    if log and not force:
+        print(
+            f"ERROR: test_evaluation_log.json already has {len(log)} entry/entries.\n"
+            "The test set should only be evaluated once.\n"
+            "If you genuinely need to re-evaluate (e.g. environment change), run:\n"
+            "    python -m project2.src.ml.evaluation.evaluate_best_model --force"
+        )
+        sys.exit(1)
 
 
 def load_test() -> pd.DataFrame:
@@ -59,6 +95,14 @@ def load_test() -> pd.DataFrame:
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--force", action="store_true",
+                        help="Override the re-run guard and evaluate the test set again.")
+    args = parser.parse_args()
+
+    _check_guard(args.force)
+
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
     MODEL_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -122,6 +166,30 @@ def main():
         train_n=len(train),
         test_n=len(test),
     )
+
+    # Append audit log entry (B5)
+    import subprocess as _sp
+    try:
+        git_hash = _sp.check_output(
+            ["git", "rev-parse", "--short", "HEAD"],
+            cwd=Path(__file__).parents[4],
+            stderr=_sp.DEVNULL,
+            text=True,
+        ).strip()
+    except Exception:
+        git_hash = "unknown"
+
+    _append_log({
+        "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "git_commit": git_hash,
+        "model": f"{SELECTED_MODEL}_final",
+        "mae_pkr_year": test_m["mae"],
+        "rmse_pkr_year": test_m["rmse"],
+        "n": test_m["n"],
+        "forced": args.force,
+    })
+    print(f"Log entry appended to {LOG_PATH}")
+
     return test_m
 
 

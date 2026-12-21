@@ -20,7 +20,7 @@ typing-inspection==0.4.4
 typing_extensions==4.16.0
 tzdata==2026.5
 urllib3==2.8.0
-matplotlib
+matplotlib==3.11.0
 seaborn
 plotly
 scipy

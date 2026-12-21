@@ -1,0 +1,10 @@
+{
+  "label": "reference only \u2014 no model decision depends on this number",
+  "model": "baseline_global_median",
+  "fit_on": "train split (89 rows)",
+  "evaluated_on": "test split (21 rows)",
+  "mae_pkr_year": 408571.4285714286,
+  "rmse_pkr_year": 612302.4462749481,
+  "n": 21,
+  "generated_at": "2026-12-21T17:12:59+00:00"
+}

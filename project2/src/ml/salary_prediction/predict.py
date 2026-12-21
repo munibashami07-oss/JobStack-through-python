@@ -13,7 +13,7 @@ REQUIRED = ["role"]
 _cache = {}
 
 
-def load_model(name="random_forest"):
+def load_model(name="ridge_final"):
     path = MODEL_DIR / f"{name}.joblib"
     if not path.exists():
         raise FileNotFoundError(f"No saved model {path}. Run train_models first.")
@@ -42,7 +42,7 @@ def _to_frame(job: dict) -> pd.DataFrame:
     return pd.DataFrame([row], columns=FEATURES)
 
 
-def predict_salary(job: dict, model_name="random_forest") -> dict:
+def predict_salary(job: dict, model_name="ridge_final") -> dict:
     estimate = float(load_model(model_name).predict(_to_frame(job))[0])
     return {
         "estimate": round(estimate, -4),  # nearest 10,000: no false precision

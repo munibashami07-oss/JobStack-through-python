@@ -74,3 +74,29 @@ preds = model.predict(train[FEATURES])
 
 ## Tests
 `python -m pytest project2/tests/ml/salary_prediction -q` covers the baseline fallback, fitting and predicting for all three models, unseen categories, saving and loading, and invalid input.
+## Baseline MAE reconciliation (B8)
+
+Three different numbers appear for `baseline_global_median` across the codebase.
+They are all correct but measure different things:
+
+| Value (PKR/year) | Source file | Method | sklearn version |
+| ---: | --- | --- | --- |
+| **739,820** | `model_candidates.md` (this file) | `cv_scores()` → `cross_val_predict` → MAE pooled over all 89 OOF predictions at once | 1.8.0 |
+| **720,894** | `reports/evaluation/model_comparison.csv` | `nested_cv_scores()` → mean of 5 per-fold MAEs (each fold MAE computed separately) | 1.8.0 |
+| **737,953** | Reported rerun (not committed) | Same code as model_comparison.csv | **1.9.1** |
+
+**Why pooled ≠ mean-of-folds:**
+`cv_scores` computes `mean(|y_i − yhat_i|)` over all 89 rows at once.
+`nested_cv_scores` computes `(1/5) × Σ_k mean_k(|y_i − yhat_i|)`.
+GroupKFold creates unequal fold sizes (73 companies, 5 folds).
+The unweighted fold average gives equal weight to each fold regardless of size,
+while the pooled estimate gives equal weight to each row.
+On this dataset the two diverge by ~19,000 PKR/year.
+
+**Why 1.9.1 ≠ 1.8.0 on the same method:**
+GroupKFold's internal group-to-fold assignment changed between minor versions
+(different sort stability). With only 73 groups and 5 folds the group boundary
+lands differently, shifting the fold-level MAEs and therefore their mean.
+
+The committed `model_comparison.csv` was produced under sklearn 1.8.0 and is
+reproduced exactly when that version is used.
