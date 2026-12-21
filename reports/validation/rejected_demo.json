@@ -1,0 +1,45 @@
+{
+  "note": "TEST DATA ONLY. These records are from tests/fixtures/bad_records.json and are intentionally malformed. They are never part of real ingestion.",
+  "total_records": 6,
+  "rejected_count": 6,
+  "accepted_count": 0,
+  "rejected": [
+    {
+      "record_id": "bad_01",
+      "field": "title",
+      "broken_constraint": "Value error, must not be empty",
+      "fixture_note": "TEST DATA ONLY \u2014 never mix into real ingestion"
+    },
+    {
+      "record_id": "bad_02",
+      "field": "description",
+      "broken_constraint": "String should have at least 1 character",
+      "fixture_note": "TEST DATA ONLY \u2014 never mix into real ingestion"
+    },
+    {
+      "record_id": "bad_03",
+      "field": "salary_min",
+      "broken_constraint": "Input should be greater than or equal to 0",
+      "fixture_note": "TEST DATA ONLY \u2014 never mix into real ingestion"
+    },
+    {
+      "record_id": "bad_04",
+      "field": "record",
+      "broken_constraint": "Value error, salary_min is greater than salary_max",
+      "fixture_note": "TEST DATA ONLY \u2014 never mix into real ingestion"
+    },
+    {
+      "record_id": "bad_05",
+      "field": "posted_at",
+      "broken_constraint": "Value error, posted_at is in the future",
+      "fixture_note": "TEST DATA ONLY \u2014 never mix into real ingestion"
+    },
+    {
+      "record_id": "bad_06",
+      "field": "source",
+      "broken_constraint": "Input should be 'remotive', 'arbeitnow' or 'kaggle_pk'",
+      "fixture_note": "TEST DATA ONLY \u2014 never mix into real ingestion"
+    }
+  ],
+  "accepted_ids": []
+}
