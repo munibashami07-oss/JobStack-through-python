@@ -1,0 +1,29 @@
+{
+  "model": "ridge_final",
+  "selected_model": "ridge",
+  "best_params": {
+    "model__regressor__alpha": 10.0
+  },
+  "best_cv_mae_pkr_year": 634125.0700089186,
+  "train_rows": 89,
+  "features": [
+    "role",
+    "category",
+    "city",
+    "employment_type",
+    "experience_years",
+    "n_skills",
+    "skills"
+  ],
+  "seed": 42,
+  "trained_at": "2026-12-21T03:16:51+00:00",
+  "library_versions": {
+    "scikit_learn": "1.8.0",
+    "numpy": "1.26.4",
+    "pandas": "3.0.3",
+    "joblib": "1.5.3",
+    "python": "3.11.4 (tags/v3.11.4:d2340ef, Jun  7 2023, 05:45:37) [MSC v.1934 64 bit (AMD64)]",
+    "platform": "Windows-10-10.0.26300-SP0"
+  },
+  "note": "Model fitted on TRAIN rows only. Test-set evaluation (MAE 361,052 PKR/yr, RMSE 572,801 PKR/yr) was performed once and recorded in final_evaluation.md. Do not re-evaluate the test set without updating test_evaluation_log.json."
+}
