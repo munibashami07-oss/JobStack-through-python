@@ -5,7 +5,9 @@ import time
 
 import requests
 
-URL = "https://remotive.com/api/remote-jobs"
+from src.config import settings
+
+URL = str(settings.remotive_url)
 
 _MAX_RETRIES = 4
 _BACKOFF_BASE = 2.0   # seconds; doubled each retry
@@ -49,7 +51,7 @@ def _get_with_retry(url, params=None, timeout=30, headers=None):
 
 
 def main():
-    r = _get_with_retry(URL, timeout=30, headers={"User-Agent": "JobStack-student-project"})
+    r = _get_with_retry(URL, timeout=settings.request_timeout, headers={"User-Agent": "JobStack-student-project"})
     out = pathlib.Path("data/raw")
     out.mkdir(parents=True, exist_ok=True)
     stamp = datetime.datetime.now().strftime("%Y%m%d_%H%M")

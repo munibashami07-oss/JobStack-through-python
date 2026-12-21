@@ -5,8 +5,10 @@ import time
 
 import requests
 
-URL = "https://www.arbeitnow.com/api/job-board-api"
-MAX_PAGES = 10
+from src.config import settings
+
+URL = str(settings.arbeitnow_url)
+MAX_PAGES = settings.max_pages
 
 _MAX_RETRIES = 4
 _BACKOFF_BASE = 2.0   # seconds; doubled each retry
@@ -57,7 +59,7 @@ def main():
     path = out / f"arbeitnow_{stamp}.json"
 
     for page in range(1, MAX_PAGES + 1):
-        r = _get_with_retry(URL, params={"page": page}, timeout=30,
+        r = _get_with_retry(URL, params={"page": page}, timeout=settings.request_timeout,
                              headers={"User-Agent": "JobStack-student-project"})
         batch = r.json().get("data", [])
         if not batch:
