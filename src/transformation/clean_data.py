@@ -447,8 +447,16 @@ def save_transformed_data(df: pd.DataFrame, output_dir: str = "data/transformed"
     json_file = out_dir / "jobs_cleaned.json"
     csv_file = out_dir / "jobs_cleaned.csv"
 
-    # Save to JSON (orient='records' keeps JSON array structure)
-    json_data = df.to_dict(orient="records")
+    # Convert to records dict for JSON — coerce Timestamps to ISO strings so
+    # json.dumps can serialise them (pd.to_datetime in handle_missing_values
+    # may leave pd.Timestamp objects in the posted_at column).
+    df_serialisable = df.copy()
+    if "posted_at" in df_serialisable.columns:
+        df_serialisable["posted_at"] = df_serialisable["posted_at"].apply(
+            lambda v: v.isoformat() if pd.notna(v) and hasattr(v, "isoformat") else v
+        )
+
+    json_data = df_serialisable.to_dict(orient="records")
     json_file.write_text(json.dumps(json_data, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Saved cleaned JSON to: {json_file}")
 
