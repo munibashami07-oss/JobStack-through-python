@@ -1,0 +1,328 @@
+[
+  {
+    "name": "full_match",
+    "candidate": {
+      "skills": [
+        "python",
+        "sql",
+        "PANDAS"
+      ],
+      "experience_years": 3
+    },
+    "job": {
+      "job_id": "t1",
+      "required_skills": [
+        "Python",
+        "SQL",
+        "Pandas"
+      ],
+      "min_experience_years": 2
+    },
+    "expected": {
+      "score": 100.0,
+      "score_label": "strong match",
+      "matched_skills": [
+        "Python",
+        "SQL",
+        "Pandas"
+      ],
+      "missing_required": [],
+      "missing_preferred": [],
+      "experience_status": "meets",
+      "confidence": "medium"
+    }
+  },
+  {
+    "name": "partial_match",
+    "candidate": {
+      "skills": [
+        "Python",
+        "SQL",
+        "Git"
+      ],
+      "experience_years": 1
+    },
+    "job": {
+      "job_id": "t2",
+      "required_skills": [
+        "Python",
+        "SQL",
+        "Docker",
+        "AWS"
+      ],
+      "preferred_skills": [
+        "Git",
+        "Linux"
+      ],
+      "min_experience_years": 3
+    },
+    "expected": {
+      "score": 47.5,
+      "score_label": "partial match",
+      "matched_skills": [
+        "Python",
+        "SQL",
+        "Git"
+      ],
+      "missing_required": [
+        "Docker",
+        "AWS"
+      ],
+      "missing_preferred": [
+        "Linux"
+      ],
+      "experience_status": "below",
+      "experience_fit": 0.3333,
+      "confidence": "high",
+      "gap_order": [
+        "AWS",
+        "Docker",
+        "Linux"
+      ]
+    }
+  },
+  {
+    "name": "no_match",
+    "candidate": {
+      "skills": [
+        "Python"
+      ]
+    },
+    "job": {
+      "job_id": "t3",
+      "required_skills": [
+        "Java",
+        "Spring"
+      ]
+    },
+    "expected": {
+      "score": 0.0,
+      "score_label": "weak match",
+      "matched_skills": [],
+      "missing_required": [
+        "Java",
+        "Spring"
+      ],
+      "missing_preferred": [],
+      "experience_status": "unknown",
+      "confidence": "low"
+    }
+  },
+  {
+    "name": "alias_equivalent_skills",
+    "candidate": {
+      "skills": [
+        "ReactJS",
+        "NodeJS",
+        "js"
+      ]
+    },
+    "job": {
+      "job_id": "t4",
+      "required_skills": [
+        "React",
+        "Node.js",
+        "JavaScript"
+      ]
+    },
+    "expected": {
+      "score": 100.0,
+      "score_label": "strong match",
+      "matched_skills": [
+        "React",
+        "Node.js",
+        "JavaScript"
+      ],
+      "missing_required": [],
+      "missing_preferred": [],
+      "experience_status": "unknown",
+      "confidence": "medium"
+    }
+  },
+  {
+    "name": "candidate_experience_missing",
+    "candidate": {
+      "skills": [
+        "Python"
+      ]
+    },
+    "job": {
+      "job_id": "t5",
+      "required_skills": [
+        "Python",
+        "SQL"
+      ],
+      "min_experience_years": 2
+    },
+    "expected": {
+      "score": 50.0,
+      "score_label": "partial match",
+      "matched_skills": [
+        "Python"
+      ],
+      "missing_required": [
+        "SQL"
+      ],
+      "missing_preferred": [],
+      "experience_status": "unknown",
+      "confidence": "low",
+      "note_contains": "Candidate experience is missing"
+    }
+  },
+  {
+    "name": "job_without_skills",
+    "candidate": {
+      "skills": [
+        "Python"
+      ],
+      "experience_years": 3
+    },
+    "job": {
+      "job_id": "t6",
+      "min_experience_years": 2
+    },
+    "expected": {
+      "score": null,
+      "score_label": "insufficient data",
+      "matched_skills": [],
+      "missing_required": [],
+      "missing_preferred": [],
+      "experience_status": "meets",
+      "confidence": "insufficient",
+      "note_contains": "states no skills"
+    }
+  },
+  {
+    "name": "candidate_without_skills",
+    "candidate": {
+      "skills": []
+    },
+    "job": {
+      "job_id": "t7",
+      "required_skills": [
+        "Python",
+        "SQL",
+        "Git"
+      ]
+    },
+    "expected": {
+      "score": 0.0,
+      "score_label": "weak match",
+      "matched_skills": [],
+      "missing_required": [
+        "Python",
+        "SQL",
+        "Git"
+      ],
+      "missing_preferred": [],
+      "experience_status": "unknown",
+      "confidence": "low",
+      "note_contains": "lists no skills"
+    }
+  },
+  {
+    "name": "unknown_skill_matched_by_text",
+    "candidate": {
+      "skills": [
+        "Python",
+        "Klingon"
+      ]
+    },
+    "job": {
+      "job_id": "t8",
+      "required_skills": [
+        "Python",
+        "Klingon",
+        "SQL"
+      ]
+    },
+    "expected": {
+      "score": 66.7,
+      "score_label": "partial match",
+      "matched_skills": [
+        "Python",
+        "Klingon"
+      ],
+      "missing_required": [
+        "SQL"
+      ],
+      "missing_preferred": [],
+      "experience_status": "unknown",
+      "confidence": "medium",
+      "unknown_candidate_skills": [
+        "Klingon"
+      ]
+    }
+  },
+  {
+    "name": "required_wins_over_preferred",
+    "candidate": {
+      "skills": [
+        "Python"
+      ]
+    },
+    "job": {
+      "job_id": "t9",
+      "required_skills": [
+        "Python"
+      ],
+      "preferred_skills": [
+        "Python",
+        "SQL"
+      ]
+    },
+    "expected": {
+      "score": 82.4,
+      "score_label": "strong match",
+      "matched_skills": [
+        "Python"
+      ],
+      "missing_required": [],
+      "missing_preferred": [
+        "SQL"
+      ],
+      "experience_status": "unknown",
+      "confidence": "low"
+    }
+  },
+  {
+    "name": "fresh_graduate_job",
+    "candidate": {
+      "skills": [
+        "Python",
+        "SQL",
+        "Git",
+        "AWS",
+        "Docker"
+      ],
+      "experience_years": 0
+    },
+    "job": {
+      "job_id": "t10",
+      "required_skills": [
+        "Python",
+        "SQL",
+        "Git",
+        "AWS",
+        "Docker"
+      ],
+      "min_experience_years": 0
+    },
+    "expected": {
+      "score": 100.0,
+      "score_label": "strong match",
+      "matched_skills": [
+        "Python",
+        "SQL",
+        "Git",
+        "AWS",
+        "Docker"
+      ],
+      "missing_required": [],
+      "missing_preferred": [],
+      "experience_status": "meets",
+      "experience_fit": 1.0,
+      "confidence": "high"
+    }
+  }
+]

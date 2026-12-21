@@ -2,6 +2,8 @@
 
 Everything for Project 2 lives in this folder inside the existing JobStack repo.
 
+Project 1 data stays in `data/transformed/` and is never modified.
+
 ## Layout
 
 ```
@@ -10,6 +12,7 @@ project2/
     data_preparation/   Person 1 — Rozee.pk data preparation
     salary_prediction/  Person 2 — Ridge, RF, GBM pipelines + baselines
     evaluation/         Person 3 — nested CV, tuning, error analysis, test evaluation
+    job_fit/            Person 4 — job fit
   tests/ml/             unit + integration tests per component
   data/                 prepared CSVs and split manifest (never raw data)
   models/salary/        saved .joblib and .json metadata

@@ -1,32 +1,29 @@
-"""Build the normalized JobStack SQLite database and load Person 2's final data.
-
-JobStack - Person 3 (SQL Database Engineering).
-
-What this script does (the "L" = Load in ETL):
-1. Reads data/transformed/jobs_final.json  (Person 2's output).
-2. Deletes any old database file and runs the SQL scripts in sql/ (schema, indexes, views).
-3. Inserts companies, locations, skills, postings, posting_skills, salary_observations.
-4. Runs QA checks (row counts + referential integrity) and exits with code 1 if one fails.
-
-Run from the repository root:
-    python -m src.database.load_database
+"""Database Loading (L) stage of ETL
+Its main purpose is to take the cleaned and transformed job-posting data from Person 2 and store it in a properly structured, normalized (A normalized database is a database where data is organized into multiple related tables to reduce duplication, avoid inconsistencies, and make data easier to manage.)SQLite database.
+There are different levels of normalization:
+Form	Basic meaning
+1NF	Each cell contains a single value; no repeating groups.
+2NF	Must be in 1NF, and every non-key column depends on the entire candidate key.
+3NF	Must be in 2NF, and non-key columns shouldn't depend on other non-key columns.
 """
-
-import argparse
-import json
+# validated data - > prepare dataframe (Validates columns and handles missing values ) -> run sql schema , indexes and views -> Load data (insert records into 6 tables ) -> Quality assurance ( row counts + salary checks + foreign keys ) -> final sqlite database 
+import argparse #Accept command-line arguments
+import json  
 import pathlib
-import sqlite3
-import sys
+import sqlite3 #Connect to SQLite database 
+import sys #Return program exit codes
+import pandas as pd #Organize data in DataFrames
 
-import pandas as pd
-
-ROOT = pathlib.Path(__file__).resolve().parents[2]
-SQL_DIR = ROOT / "sql"
-DEFAULT_SRC = ROOT / "data" / "transformed" / "jobs_final.json"
-DEFAULT_DB = ROOT / "data" / "jobstack_final.db"
-SQL_SETUP_FILES = ["01_schema.sql", "02_indexes.sql", "03_views.sql"]
+ROOT = pathlib.Path(__file__).resolve().parents[2] #root directory 
+SQL_DIR = ROOT / "sql" # folder containing sql scripts
+DEFAULT_SRC = ROOT / "data" / "transformed" / "jobs_final.json" #input json files 
+DEFAULT_DB = ROOT / "data" / "jobstack_final.db" #final sqlite database 
+SQL_SETUP_FILES = ["01_schema.sql", "02_indexes.sql", "03_views.sql"] #parents[2] moves two directory levels up from the current Python file.
+#1. Schema: Creates database tables and relationships.
+#2. Indexes: Improve query performance.
+#3. Views: Create reusable SQL queries.
 EXTRACTION_METHOD = "dictionary_match"   # how Person 2 extracted skills (see transformation report)
-
+#This list defines which columns must exist in JSON
 REQUIRED_COLUMNS = [
     "posting_id", "source", "source_url", "title", "standardized_title", "cleaned_description",
     "company_name", "category", "standardized_city", "country", "experience",
@@ -56,9 +53,9 @@ def get_or_create(cur, table, id_col, match, extra=None):
     cur.execute(
         f"INSERT INTO {table} ({','.join(data)}) VALUES ({placeholders})", tuple(data.values())
     )
-    return cur.lastrowid   # id of the row we just inserted
-
-
+    return cur.lastrowid   # id of the row we just inserted 
+#this func Check whether a record already exists. If it does, return its ID. Otherwise, insert it and return its new ID.
+#this function prepares the incoming JSON data before inserting it into the database.
 def prepare_dataframe(records):
     """List of dicts -> DataFrame where every missing value is None (what SQL calls NULL)."""
     df = pd.DataFrame(records)
@@ -68,14 +65,13 @@ def prepare_dataframe(records):
     # pandas/JSON use NaN for "missing"; SQLite needs None. Converting avoids storing garbage.
     return df.astype(object).where(df.notna(), None)
 
-
+#This function performs quality assurance after loading the data
 def run_qa(con, df):
     """Compare what is in the database with what was in the input. Returns [(name, ok, detail)]."""
     cur = con.cursor()
 
     def count(table):
         return cur.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
-
     skill_lists = [list(dict.fromkeys(s.strip() for s in (v or []))) for v in df["extracted_skills"]]
     expected = {
         "postings": len(df),
@@ -87,19 +83,20 @@ def run_qa(con, df):
     results = [
         (f"{t} row count = {n}", count(t) == n, f"db has {count(t)}") for t, n in expected.items()
     ]
-    fk_problems = cur.execute("PRAGMA foreign_key_check").fetchall()
+    fk_problems = cur.execute("PRAGMA foreign_key_check").fetchall() #checks referential integrity.
     results.append(("no foreign key violations", not fk_problems, f"{len(fk_problems)} found"))
     zero = cur.execute(
         "SELECT COUNT(*) FROM salary_observations WHERE salary_min = 0 OR salary_max = 0"
-    ).fetchone()[0]
+    ).fetchone()[0]#checks whether any salary has been stored as zero. 
     results.append(("no salary stored as 0", zero == 0, f"{zero} found"))
     return results
 
-
+#main database-building function.
 def build_database(records, db_path, sql_dir=SQL_DIR):
     """Create db_path from scratch and load `records`. Returns {"counts": {...}, "qa": [...]}."""
     db_path = pathlib.Path(db_path)
     db_path.parent.mkdir(parents=True, exist_ok=True)
+    #deletes the previous database.
     if db_path.exists():
         db_path.unlink()   # rebuild from scratch = reproducible
 
@@ -159,9 +156,10 @@ def build_database(records, db_path, sql_dir=SQL_DIR):
     finally:
         con.close()
 
-
+#where the script starts executing.
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Build and load the JobStack SQL database.")
+    #hese allow you to specify custom input and output paths.
     parser.add_argument("--src", default=str(DEFAULT_SRC), help="transformed JSON file")
     parser.add_argument("--db", default=str(DEFAULT_DB), help="output SQLite file")
     args = parser.parse_args(argv)

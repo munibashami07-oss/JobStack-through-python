@@ -1,4 +1,3 @@
--- JobStack Project 1 | Person 3 | 01_schema.sql
 -- Creates the 6 normalized tables, with primary keys, foreign keys,
 -- UNIQUE rules, NOT NULL rules and CHECK constraints.
 -- Parent tables first, child tables after (order matters for FKs).
@@ -36,7 +35,7 @@ CREATE TABLE postings (
     source_url          TEXT,
     title               TEXT NOT NULL,
     standardized_title  TEXT,
-    description         TEXT NOT NULL,      -- cleaned text (HTML stripped by Person 2)
+    description         TEXT NOT NULL,      -- cleaned text
     company_id          INTEGER,            -- NULL when company is unknown
     location_id         INTEGER,            -- NULL when city is unknown
     category            TEXT,

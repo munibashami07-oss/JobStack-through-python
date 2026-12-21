@@ -74,7 +74,6 @@ preds = model.predict(train[FEATURES])
 
 ## Tests
 `python -m pytest project2/tests/ml/salary_prediction -q` covers the baseline fallback, fitting and predicting for all three models, unseen categories, saving and loading, and invalid input.
-
 ## Baseline MAE reconciliation (B8)
 
 Three different numbers appear for `baseline_global_median` across the codebase.
