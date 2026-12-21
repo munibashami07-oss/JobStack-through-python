@@ -13,9 +13,45 @@ import html
 import json
 import pathlib
 import re
+from dataclasses import dataclass, field
 from typing import Optional
 
 import pandas as pd
+
+
+# ==============================================================================
+# 0. Row-count tracking
+# ==============================================================================
+
+@dataclass
+class CleaningStats:
+    """Row counts at each stage of the cleaning pipeline.
+
+    ``dropped`` maps drop reason → count.  The sum of dropped values equals
+    ``rows_input - rows_output``.  If nothing is dropped, dropped is empty.
+    """
+    rows_input: int = 0
+    rows_output: int = 0
+    dropped: dict = field(default_factory=dict)
+
+    def report(self) -> str:
+        lines = [
+            f"  Input rows  : {self.rows_input}",
+            f"  Output rows : {self.rows_output}",
+        ]
+        if self.dropped:
+            for reason, count in self.dropped.items():
+                lines.append(f"  Dropped ({reason}): {count}")
+        else:
+            lines.append("  Dropped     : 0")
+        return "\n".join(lines)
+
+    def to_dict(self) -> dict:
+        return {
+            "rows_input": self.rows_input,
+            "rows_output": self.rows_output,
+            "dropped": self.dropped,
+        }
 
 
 # ==============================================================================
@@ -286,6 +322,8 @@ def handle_missing_values(df: pd.DataFrame) -> pd.DataFrame:
     - String representations of null like 'nan' or 'None' become None.
     - Missing salary stays None (salary is NOT filled with 0, as per data contract).
     - Tags column is preserved as an empty list [] if missing.
+    - salary_min / salary_max are coerced to numeric; non-numeric values become NaN.
+    - posted_at is coerced to datetime; unparseable values become NaT (shown as None).
     """
     df = df.copy()
 
@@ -299,6 +337,17 @@ def handle_missing_values(df: pd.DataFrame) -> pd.DataFrame:
     # Ensure tags is a list
     if "tags" in df.columns:
         df["tags"] = df["tags"].apply(lambda t: t if isinstance(t, list) else [])
+
+    # Coerce salary columns to numeric — non-numeric values become NaN, never 0
+    for sal_col in ("salary_min", "salary_max"):
+        if sal_col in df.columns:
+            df[sal_col] = pd.to_numeric(df[sal_col], errors="coerce")
+            # Replace 0.0 that came from a string "0" only if the original was truly missing
+            # (do NOT replace valid 0 salaries; NaN means unknown, 0 means unpaid/zero)
+
+    # Coerce posted_at to datetime — unparseable values become NaT
+    if "posted_at" in df.columns:
+        df["posted_at"] = pd.to_datetime(df["posted_at"], errors="coerce", utc=False)
 
     return df
 
@@ -316,8 +365,24 @@ def clean_dataset(df: pd.DataFrame) -> pd.DataFrame:
     - employment_type -> standardized_employment_type
     - work_mode -> standardized_work_mode
     - description -> cleaned_description
+
+    Returns the cleaned DataFrame.  Row counts are printed to stdout.
+    Call ``clean_dataset_with_stats`` if you need the stats object.
     """
-    # 1. Handle missing values
+    cleaned, _ = clean_dataset_with_stats(df)
+    return cleaned
+
+
+def clean_dataset_with_stats(df: pd.DataFrame) -> tuple[pd.DataFrame, CleaningStats]:
+    """Run all cleaning steps and return (cleaned_df, CleaningStats).
+
+    The pipeline currently does not drop rows — all input rows appear in the
+    output.  The stats object records the real counts; nothing is fabricated.
+    If a future step genuinely drops rows it must record the reason here.
+    """
+    stats = CleaningStats(rows_input=len(df))
+
+    # 1. Handle missing values, coerce salary & posted_at types
     df = handle_missing_values(df)
 
     # 2. Clean HTML and whitespace from job descriptions
@@ -335,7 +400,10 @@ def clean_dataset(df: pd.DataFrame) -> pd.DataFrame:
     # 6. Standardize work modes
     df["standardized_work_mode"] = df["work_mode"].apply(standardize_work_mode)
 
-    return df
+    stats.rows_output = len(df)
+    # stats.dropped is left empty — no rows are dropped in this step
+    print(stats.report())
+    return df, stats
 
 
 # ==============================================================================
@@ -398,13 +466,21 @@ def main():
     # 1. Load validated data
     df = load_validated_data()
 
-    # 2. Clean and standardize
-    cleaned_df = clean_dataset(df)
+    # 2. Clean and standardize (stats printed inside)
+    cleaned_df, stats = clean_dataset_with_stats(df)
 
     # 3. Save output
     save_transformed_data(cleaned_df)
 
-    # 4. Display a brief before-and-after summary
+    # 4. Save row-count stats
+    stats_dir = pathlib.Path("reports/data_quality")
+    stats_dir.mkdir(parents=True, exist_ok=True)
+    stats_path = stats_dir / "cleaning_row_counts.json"
+    import json as _json
+    stats_path.write_text(_json.dumps(stats.to_dict(), indent=2), encoding="utf-8")
+    print(f"Row-count stats saved to: {stats_path}")
+
+    # 5. Display a brief before-and-after summary
     print("\n" + "=" * 60)
     print("Transformation Summary:")
     print("=" * 60)
