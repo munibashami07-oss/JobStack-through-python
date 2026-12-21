@@ -453,7 +453,7 @@ def save_transformed_data(df: pd.DataFrame, output_dir: str = "data/transformed"
     df_serialisable = df.copy()
     if "posted_at" in df_serialisable.columns:
         df_serialisable["posted_at"] = df_serialisable["posted_at"].apply(
-            lambda v: v.isoformat() if pd.notna(v) and hasattr(v, "isoformat") else v
+            lambda v: v.isoformat() if pd.notna(v) and hasattr(v, "isoformat") else None
         )
 
     json_data = df_serialisable.to_dict(orient="records")
