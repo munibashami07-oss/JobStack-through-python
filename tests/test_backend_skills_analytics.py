@@ -167,3 +167,101 @@ def test_missing_database_gives_503(tmp_path, monkeypatch):
     monkeypatch.setenv("JOBSTACK_DB", str(tmp_path / "nope.db"))
     assert TestClient(app).get("/analytics/summary").status_code == 503
     assert TestClient(app).get("/skills").status_code == 503
+
+
+# ---------------------------------------------------------------------------
+# Slash-in-skill-name regression tests (CI/CD, UI/UX fix)
+# ---------------------------------------------------------------------------
+
+SLASH_SKILL_EXTRA = """
+INSERT INTO skills VALUES (4,'CI/CD','Tools'),(5,'UI/UX','Tools');
+INSERT INTO posting_skills VALUES (1,4,'dictionary','ci/cd'),(2,5,'dictionary','ui/ux');
+"""
+
+
+@pytest.fixture()
+def slash_client(tmp_path, monkeypatch):
+    """Client whose database also contains CI/CD and UI/UX skills."""
+    db = tmp_path / "slash_test.db"
+    con = sqlite3.connect(db)
+    con.executescript(SCHEMA + DATA + SLASH_SKILL_EXTRA)
+    con.commit()
+    con.close()
+    monkeypatch.setenv("JOBSTACK_DB", str(db))
+    return TestClient(app)
+
+
+def test_jobs_for_slash_skill_cicd(slash_client):
+    """GET /skills/CI%2FCD/jobs must return 200 and list the posting."""
+    resp = slash_client.get("/skills/CI%2FCD/jobs")
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert body["skill"] == "CI/CD"
+    assert body["total"] == 1
+
+
+def test_jobs_for_slash_skill_uiux(slash_client):
+    """GET /skills/UI%2FUX/jobs must return 200 and list the posting."""
+    resp = slash_client.get("/skills/UI%2FUX/jobs")
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert body["skill"] == "UI/UX"
+    assert body["total"] == 1
+
+
+def test_jobs_for_normal_skill_unaffected(slash_client):
+    """GET /skills/Python/jobs still works after the routing change."""
+    resp = slash_client.get("/skills/Python/jobs")
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["skill"] == "Python"
+    assert body["total"] == 2
+
+
+def test_detail_for_slash_skill_cicd(slash_client):
+    """GET /skills/CI%2FCD (detail) must return 200 with the correct name."""
+    resp = slash_client.get("/skills/CI%2FCD")
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["name"] == "CI/CD"
+
+
+def test_detail_for_slash_skill_uiux(slash_client):
+    """GET /skills/UI%2FUX (detail) must return 200 with the correct name."""
+    resp = slash_client.get("/skills/UI%2FUX")
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["name"] == "UI/UX"
+
+
+def test_detail_normal_skill_unaffected(slash_client):
+    """GET /skills/Python (detail) still works after the routing change."""
+    resp = slash_client.get("/skills/python")
+    assert resp.status_code == 200
+    assert resp.json()["name"] == "Python"
+
+
+def test_jobs_unknown_slash_skill_is_404(slash_client):
+    """GET /skills/X%2FY/jobs for an unknown skill returns 404."""
+    resp = slash_client.get("/skills/X%2FY/jobs")
+    assert resp.status_code == 404
+
+
+def test_pairs_still_resolves_after_path_fix(slash_client):
+    """Fixed paths (/pairs, /cooccurrence) must not be captured by /{name:path}."""
+    assert slash_client.get("/skills/pairs").status_code == 200
+    assert slash_client.get("/skills/cooccurrence").status_code == 200
+
+
+def test_slash_skill_jobs_response_structure(slash_client):
+    """Response body for a slash skill must match the SkillJobs schema."""
+    body = slash_client.get("/skills/CI%2FCD/jobs").json()
+    assert "skill" in body
+    assert "total" in body
+    assert "items" in body
+    assert isinstance(body["items"], list)
+
+
+def test_slash_skill_jobs_pagination(slash_client):
+    """Pagination parameters work for slash skill names."""
+    resp = slash_client.get("/skills/CI%2FCD/jobs", params={"limit": 1, "offset": 0})
+    assert resp.status_code == 200
+    assert len(resp.json()["items"]) == 1

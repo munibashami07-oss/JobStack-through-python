@@ -46,15 +46,11 @@ def cooccurrence(
     return skills_service.cooccurrence(con, skills)
 
 
-@router.get("/{name}", response_model=SkillDetail)
-def skill_detail(name: str, con: sqlite3.Connection = Depends(get_db)):
-    result = skills_service.skill_detail(con, name)
-    if result is None:
-        raise HTTPException(status_code=404, detail=f"Skill {name} not found")
-    return result
-
-
-@router.get("/{name}/jobs", response_model=SkillJobs)
+# /{name:path}/jobs must be declared before /{name:path}.
+# The :path converter matches one or more path segments, including those that
+# contain a literal "/" (e.g. CI/CD, UI/UX).  Registering /jobs first prevents
+# the catch-all detail route from consuming the /jobs suffix.
+@router.get("/{name:path}/jobs", response_model=SkillJobs)
 def jobs_for_skill(
     name: str,
     limit: int = Query(20, ge=1, le=100),
@@ -62,6 +58,14 @@ def jobs_for_skill(
     con: sqlite3.Connection = Depends(get_db),
 ):
     result = skills_service.jobs_for_skill(con, name, limit=limit, offset=offset)
+    if result is None:
+        raise HTTPException(status_code=404, detail=f"Skill {name} not found")
+    return result
+
+
+@router.get("/{name:path}", response_model=SkillDetail)
+def skill_detail(name: str, con: sqlite3.Connection = Depends(get_db)):
+    result = skills_service.skill_detail(con, name)
     if result is None:
         raise HTTPException(status_code=404, detail=f"Skill {name} not found")
     return result
