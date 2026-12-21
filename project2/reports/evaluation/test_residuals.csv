@@ -1,0 +1,22 @@
+posting_id,role,category,city,employment_type,experience_years,n_skills,actual,predicted,residual,abs_error
+rozee_2006576,Sales Verification Specialist,BPO,Rawalpindi,Full Time/Permanent,1.0,4,1200000.0,426704.9784706448,773295.0215293552,773295.0215293552
+rozee_2006582,sales closers -Final Expense campaign,BPO,Rawalpindi,Full Time/Permanent,1.0,9,1800000.0,527917.40360633,1272082.59639367,1272082.59639367
+rozee_1986380,Territory Sales Manager,Pharmaceuticals / Clinical Research,Lahore,Full Time/Permanent,5.0,7,1440000.0,1537074.1614654483,-97074.16146544833,97074.16146544833
+rozee_1988090,Assistant Manager Finance & Accounts,Recruitment / Employment Firms,Karachi,Full Time/Permanent,5.0,3,1800000.0,1869524.80064066,-69524.8006406601,69524.8006406601
+rozee_1949500,Sales Promoter (Male / Female),Manufacturing,Peshawar,Full Time/Permanent,0.0,5,600000.0,475666.3316578111,124333.66834218887,124333.66834218887
+rozee_2001910,Sales Executive,Information Technology,Lahore,Full Time/Permanent,2.0,7,840000.0,670874.8929503286,169125.10704967135,169125.10704967135
+rozee_1960272,Sales Officer,Distribution and Logistics,Faisalabad,Full Time/Permanent,2.0,6,840000.0,507743.1082464765,332256.8917535235,332256.8917535235
+rozee_2004596,Sales Co-Ordinator,Business Development,Rawalpindi,First Shift (Day),5.0,6,840000.0,1000199.361455954,-160199.36145595403,160199.36145595403
+rozee_1946911,IN-HOUSE SALES CONSULTANT,,Lahore,Full Time/Permanent,1.0,6,540000.0,605508.7765347961,-65508.77653479611,65508.77653479611
+rozee_1988154,Sales Officer,Construction / Cement / Metals,Karachi,Full Time/Permanent,2.0,6,960000.0,760807.1143042642,199192.8856957358,199192.8856957358
+rozee_2010548,Showroom Sales Executive (Cars),,Karachi,Full Time/Permanent,2.0,6,900000.0,825902.2733292572,74097.72667074285,74097.72667074285
+rozee_2010498,SALES & MARKETING MANAGER – Logistics,Recruitment / Employment Firms,Karachi,Full Time/Permanent,5.0,7,2400000.0,1786452.0569986727,613547.9430013273,613547.9430013273
+rozee_2007192,International Business Development & Sales Executive – Caribbean Market,Business Development,Karachi,First Shift (Day),2.0,6,600000.0,781745.8164115194,-181745.81641151942,181745.81641151942
+rozee_2003680,Sales Assistant Manager,Business Development,Multiple Cities,Full Time/Permanent,1.0,6,2400000.0,524108.06403883157,1875891.9359611685,1875891.9359611685
+rozee_2008680,Fashion Sales Executive,,Karachi,Full Time/Permanent,1.0,5,1080000.0,815357.4612659178,264642.53873408225,264642.53873408225
+rozee_2010648,Assistant Manager Sales (Commercial Vehicles),AutoMobile,Sialkot,Full Time/Permanent,2.0,5,540000.0,1010872.2223984739,-470872.2223984739,470872.2223984739
+rozee_2005878,Technical Sales Engineer,Construction / Cement / Metals,Karachi,Full Time/Permanent,3.0,5,960000.0,891154.4473966043,68845.55260339566,68845.55260339566
+rozee_1950216,Client Relationships  Management,Advertising / PR,Lahore,Full Time/Permanent,3.0,6,1200000.0,870116.4230169109,329883.5769830891,329883.5769830891
+rozee_2006234,Disptach & Dispatch Sales Representative,,Lahore,Full Time/Permanent,3.0,9,1200000.0,912080.6583465377,287919.34165346227,287919.34165346227
+rozee_2009634,Outlet Executive – OFERO (EV Bikes),Business Development,Karachi,First Shift (Day),2.0,6,720000.0,674712.2686239136,45287.73137608636,45287.73137608636
+rozee_2004002,Senior Sales Closer,Business Development,Lahore,First Shift (Day),2.0,5,720000.0,826774.2925302662,-106774.29253026622,106774.29253026622

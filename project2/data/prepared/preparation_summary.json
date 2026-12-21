@@ -1,0 +1,13 @@
+{
+  "rows_in": 298,
+  "rows_usable": 110,
+  "rows_excluded": 188,
+  "target_currency": "PKR",
+  "target_definition": "annual midpoint of (min,max) in target_currency",
+  "split_status": "assigned",
+  "seed": 42,
+  "test_size": 0.2,
+  "exclusions": {
+    "no_salary_text": 188
+  }
+}

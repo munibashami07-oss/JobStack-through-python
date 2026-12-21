@@ -1,0 +1,301 @@
+IS_SYNTHETIC,posting_id,source,group_id,role,category,city,country,work_mode,employment_type,experience_years,n_skills,skills,salary_min_n,salary_max_n,salary_currency,salary_period,salary_basis,salary_target,split
+True,2091130,remotive,lemon io,Full Stack Developer,Software Development,,,remote,Full-time,,10,C#|C++|Communication|Java|JavaScript|Node.js|PHP|Python|React|TypeScript,6900.0,8500.0,PKR,year,structured,92400.0,train
+True,2086540,remotive,credit wellness llc,Inside Sales Contractor,Sales,,,remote,Full-time,,0,,4300.0,5200.0,PKR,year,structured,57000.0,train
+True,1680495,remotive,coalition technologies,Remote Office Assistant,Marketing,,,remote,Full-time,,2,Communication|Excel,5000.0,6100.0,PKR,year,structured,66600.0,test
+True,2091129,remotive,lemon io,Data Scientist,Data and Analytics,,,remote,Full-time,,10,C#|C++|Communication|Java|JavaScript|Node.js|PHP|Python|React|TypeScript,5800.0,7100.0,PKR,year,structured,77400.0,train
+True,1749306,remotive,coalition technologies,Freelance Copywriter,Writing,,,remote,Contract,,0,,4800.0,5900.0,PKR,year,structured,64200.0,test
+True,emea-delivery-lead-london-251765,arbeitnow,infinite lambda,EMEA | Delivery Lead,Customer Success,London,,unknown,Full-time,,2,Communication|SQL,4500.0,5500.0,PKR,year,structured,60000.0,train
+True,senior-key-account-manager-berlin-394680,arbeitnow,the global talent co,Senior Key Account Manager,Business Development & More,Germany,,unknown,Full-time,,0,,6100.0,7400.0,PKR,year,structured,81000.0,train
+True,application-engineer-phase-retrieval-eindhoven-431607,arbeitnow,aim solutions,Application Engineer (Phase Retrieval),Application,Headquarter,,unknown,Full-time,,2,Linux|Python,6600.0,8000.0,PKR,year,structured,87600.0,train
+True,senior-manager-sales-development-london-greater-london-488178,arbeitnow,alphasense,"Senior Manager, Sales Development",Sales Development,London,,unknown,,,1,Excel,4500.0,5500.0,PKR,year,structured,60000.0,train
+True,bachelors-masters-thesis-applied-ai-machine-learning-ai-agents-mwd-berlin-68691,arbeitnow,idealo internet gmbh,Bachelor's / Master's Thesis - Applied AI: Machine Learning & AI Agents,Information technology,Berlin,,unknown,Part-time,,3,AWS|Pandas|Python,5900.0,7200.0,PKR,year,structured,78600.0,test
+True,senior-system-engineer-microsoft-365-und-automatisierung-hamburg-76545,arbeitnow,brl,Senior System Engineer Microsoft 365 und Automatisierung,,Hamburg,,unknown,Full-time,,1,SQL,6500.0,8000.0,PKR,year,structured,87000.0,train
+True,retail-promoter-werkstudent-teilzeit-16-std-woche-ab-januar-berlin-133331,arbeitnow,nonplusultra,"Retail Promoter – Werkstudent / Teilzeit, 16 Std./Woche (ab Januar)",Promotion,Berlin,,unknown,Part-time,,0,,6800.0,8400.0,PKR,year,structured,91200.0,test
+True,marketing-manager-leverkusen-243933,arbeitnow,thefabers,Marketing Manager,Remote,Leverkusen,,remote,Full-time,,1,Excel,5300.0,6500.0,PKR,year,structured,70800.0,test
+True,senior-product-designer-289488,arbeitnow,dwelly,Senior Product Designer,Product,,,unknown,,,2,Communication|Teamwork,5900.0,7200.0,PKR,year,structured,78600.0,train
+True,lead-software-architect-223705,arbeitnow,nice,Lead Software Architect,VM,,,unknown,,,4,C#|Git|SQL|Teamwork,5500.0,6800.0,PKR,year,structured,73800.0,train
+True,remote-senior-user-acquisition-manager-352556,arbeitnow,ruby labs,Senior User Acquisition Manager,Marketing,,,remote,Full-time,,2,Communication|Teamwork,6200.0,7600.0,PKR,year,structured,82800.0,train
+True,remote-senior-product-designer-71097,arbeitnow,haut ai,Senior Product Designer,Product,,,remote,Full-time,,0,,5500.0,6700.0,PKR,year,structured,73200.0,train
+True,talent-scout-recruiter-100-remote-schrobenhausen-127446,arbeitnow,claudia buhl,Talent Scout / Recruiter | 100 % Remote,Remote,Schrobenhausen,,remote,"Nebentätigkeit, side, berufseinstieg",,0,,5800.0,7100.0,PKR,year,structured,77400.0,train
+True,commercial-terrain-independant-freelance-landes-187355,arbeitnow,sumup,Commercial Terrain - Indépendant (Freelance),Field Sales,Landes,,unknown,,,0,,6500.0,8000.0,PKR,year,structured,87000.0,train
+True,operations-manager-product-engineering-london-489955,arbeitnow,sierra,"Operations Manager, Product & Engineering",Operations,London,,unknown,Full-time,,2,Excel|SQL,4800.0,5900.0,PKR,year,structured,64200.0,train
+True,senior-software-engineer-chem-bio-london-304737,arbeitnow,aisi,"Senior Software Engineer, Chem-Bio",Chem/Bio,London,,unknown,,,4,AWS|Communication|Python|Teamwork,6600.0,8100.0,PKR,year,structured,88200.0,test
+True,developpeureuse-java-experimentee-lille-90866,arbeitnow,sfeir,Développeur(euse) Java expérimenté(e),Software,Lille,,unknown,Full-time,,2,AWS|Java,5600.0,6800.0,PKR,year,structured,74400.0,train
+True,ingenieures-en-mecanique-yverdon-les-bains-286086,arbeitnow,cross ing ag,Ingénieur·e·s en mécanique,Vaud,"Yverdon-les-Bains, Waadt, Schweiz",,unknown,Full-time,,2,Communication|Teamwork,6700.0,8200.0,PKR,year,structured,89400.0,train
+True,teamleiter-im-finanzvertrieb-german-speaking-chemnitz-393443,arbeitnow,maik hans,Teamleiter im Finanzvertrieb (German Speaking),Finance,Chemnitz,,unknown,Full-time,,0,,6700.0,8100.0,PKR,year,structured,88800.0,train
+True,product-designer-physical-products-ai-home-decor-brand-100-remote-part-fulltime-marktbreit-91403,arbeitnow,time to hire,Product Designer (m/f/d)- Physical Products & AI - home decor brand - 100% remote - part-/fulltime,Remote,Marktbreit,,remote,Contract,,1,Teamwork,5700.0,7000.0,PKR,year,structured,76200.0,train
+True,remote-recruiter-361710,arbeitnow,kairos project,Recruiter,General,,,remote,Full-time,,0,,5800.0,7100.0,PKR,year,structured,77400.0,train
+True,stage-support-it-janvier-2027-paris-240658,arbeitnow,malt,Stage - Support IT (Janvier 2027),Internships,Paris,,unknown,Internship,,1,Teamwork,6700.0,8200.0,PKR,year,structured,89400.0,train
+True,senior-software-engineer-backend-data-infrastructure-munich-deu-291808,arbeitnow,autonomous teaming,Senior Software Engineer – Backend & Data Infrastructure,Senior Backend Engineer,Munich,,unknown,Full-time,,5,AWS|Django|Docker|Python|SQL,5500.0,6700.0,PKR,year,structured,73200.0,train
+True,customer-success-manager-spanish-speaking-maternity-leave-cover-7-months-contract-utrecht-246270,arbeitnow,careerstrengo,Customer Success Manager - Spanish Speaking (Maternity Leave Cover - 7 months contract),Customer Experience,Utrecht,,unknown,Part-time,,1,Communication,5900.0,7200.0,PKR,year,structured,78600.0,train
+True,principal-data-scientist-munchen-417063,arbeitnow,alexander thamm gmbh,Principal Data Scientist,Software Development,Munich,,unknown,Full-time,,2,AWS|Python,6600.0,8100.0,PKR,year,structured,88200.0,train
+True,senior-analyst-pricing-revenue-optimization-berlin-428625,arbeitnow,rebuy,"Senior Analyst, Pricing & Revenue Optimization (m/f/x)",Data,Berlin,,unknown,Full-time,,2,Python|SQL,7300.0,8900.0,PKR,year,structured,97200.0,test
+True,marketing-manager-11-mit-den-grundern-dusseldorf-105595,arbeitnow,r gamer steiner consulting gmbh,Marketing Manager – 1:1 mit den Gründern,Marketing Manager,Düsseldorf,,unknown,Full-time,,0,,6500.0,8000.0,PKR,year,structured,87000.0,train
+True,ai-automation-intern-communications-amsterdam-494204,arbeitnow,prosus,"AI Automation Intern, Communications",Communications,Amsterdam,,unknown,Internship,,2,Excel|Python,5300.0,6500.0,PKR,year,structured,70800.0,train
+True,interim-junior-financial-controller-6-months-assignment-24-32-hrs-per-week-utrecht-81547,arbeitnow,careerstrengo,Interim Junior Financial Controller (6-months Assignment - 24-32 hrs per week),Finance,Utrecht,,unknown,Part-time,,2,Communication|Excel,6300.0,7700.0,PKR,year,structured,84000.0,train
+True,mitarbeiter-stammdatenpflege-data-maintenance-onboarding-specialist-neumunster-alte-holsten-brauerei-455220,arbeitnow,bestway deutschland,Mitarbeiter Stammdatenpflege / Data Maintenance & Onboarding Specialist,,Neumünster Alte Holsten-Brauerei,,unknown,Full-time,,1,Excel,5600.0,6900.0,PKR,year,structured,75000.0,train
+True,remote-technical-sourcer-184295,arbeitnow,swarmaero,Technical Sourcer,Talent Acquisition,,,remote,Full-time,,1,Git,7100.0,8600.0,PKR,year,structured,94200.0,train
+True,scientist-large-libraries-amsterdam-402474,arbeitnow,cradlebio,"Scientist, Large Libraries",Biology,Amsterdam,,unknown,Full-time,,3,Communication|Python|Teamwork,5600.0,6800.0,PKR,year,structured,74400.0,train
+True,staff-product-manager-235537,arbeitnow,gomotive,Staff Product Manager,Product,,,unknown,,,3,Communication|Problem Solving|Teamwork,5900.0,7200.0,PKR,year,structured,78600.0,train
+True,remote-fpa-lead-162275,arbeitnow,elevenlabs,FP&A Lead,Finance,,,remote,Full-time,,1,SQL,4400.0,5400.0,PKR,year,structured,58800.0,train
+True,engagement-manager-smb-paris-125819,arbeitnow,legora,Engagement Manager SMB,Engagement,Paris,,unknown,Full-time,,2,Communication|Teamwork,7100.0,8700.0,PKR,year,structured,94800.0,train
+True,werkstudent-praktikant-fur-social-media-cottbus-174415,arbeitnow,ritter von gral gmbh,Werkstudent / Praktikant für Social Media,Ritter von Gral,"Cottbus, Brandenburg, Deutschland",,unknown,Full-time,,0,,5300.0,6500.0,PKR,year,structured,70800.0,train
+True,softwareentwicklerin-web-leinfelden-echterdingen-288888,arbeitnow,netcare gmbh,Softwareentwickler*in Web,Web Development,Leinfelden-Echterdingen,,unknown,"Befristeter arbeitsvertrag, berufserfahren",,0,,7100.0,8600.0,PKR,year,structured,94200.0,train
+True,deployment-strategist-germany-munich-175891,arbeitnow,dryft,Deployment Strategist - Germany,Deployment,Munich,,unknown,Full-time,,0,,6000.0,7300.0,PKR,year,structured,79800.0,train
+True,forward-deployed-engineer-manager-london-457254,arbeitnow,notion,"Forward Deployed Engineer, Manager -London",Sales,London,,unknown,Full-time,,6,Communication|Java|JavaScript|Node.js|Python|SQL,5400.0,6600.0,PKR,year,structured,72000.0,train
+True,auxiliaire-cornavin-54872,arbeitnow,puregym ag,Auxiliaire (h/f/d),Fitness Aushilfen,"Cornavin, Genf, Schweiz",,unknown,Full-time,,0,,5700.0,7000.0,PKR,year,structured,76200.0,train
+True,account-executive-greenfield-france-264447,arbeitnow,coreweaveu,Account Executive - Greenfield - France,Global Field Organization,,,unknown,,,2,Communication|Teamwork,5800.0,7000.0,PKR,year,structured,76800.0,train
+True,linux-system-engineer-rijswijk-97541,arbeitnow,innatera,Linux System Engineer,Non-Engineering,Rijswijk Office,,unknown,Full-time,,4,Communication|Git|Linux|Teamwork,7300.0,8900.0,PKR,year,structured,97200.0,train
+True,senior-consultant-real-world-evidence-focus-on-healthcare-data-analysis-berlin-320793,arbeitnow,iges institut gmbh,Senior Consultant Real World Evidence - Focus on Healthcare Data Analysis (m/f/d),,Berlin,,unknown,Full-time,,2,Python|Teamwork,5800.0,7000.0,PKR,year,structured,76800.0,train
+True,senior-data-governance-data-management-spezialist-luzern-202268,arbeitnow,callista group ag,Senior Data Governance / Data Management Spezialist,Software Engineering,"Luzern, Luzern, Switzerland",,unknown,Contract,,0,,6400.0,7800.0,PKR,year,structured,85200.0,train
+True,finance-accounting-advisory-senior-manager-birmingham-england-432367,arbeitnow,cfgi,Finance & Accounting Advisory - Senior Manager,Finance & Accounting Advisory,"Birmingham, England",,unknown,Full-time,,1,Communication,5300.0,6500.0,PKR,year,structured,70800.0,train
+True,content-manager-linkedin-im-ehrenamt-berlin-250002,arbeitnow,bundesverbraucherhilfe e v,Content Manager LinkedIn im Ehrenamt,Remote,Berlin,,remote,Full-time,,0,,4700.0,5700.0,PKR,year,structured,62400.0,train
+True,forward-deployed-engineer-software-engineer-united-kingdom-london-334117,arbeitnow,elevenlabs,Forward Deployed Engineer - Software Engineer - United Kingdom,Engineering & Product,London,,unknown,Full-time,,2,Communication|Python,5300.0,6400.0,PKR,year,structured,70200.0,train
+True,quereinsteiger-im-vertrieb-im-homeoffice-berlin-169677,arbeitnow,smava gmbh,Quereinsteiger im Vertrieb im Homeoffice,Remote,Berlin,,remote,Full-time,,0,,4800.0,5800.0,PKR,year,structured,63600.0,train
+True,chief-of-staff-amsterdam-292720,arbeitnow,plumerai,Chief of Staff,Operations,Amsterdam,,unknown,Full-time,,0,,5400.0,6600.0,PKR,year,structured,72000.0,train
+True,representante-commerciale-lille-lens-472578,arbeitnow,salonkee,Représentant(e) commercial(e) - Lille / Lens,Sales,France / Lille,,unknown,Full-time,,2,Communication|Teamwork,6500.0,7900.0,PKR,year,structured,86400.0,train
+True,mission-systems-engineer-space-defense-industry-munich-5032,arbeitnow,ctg consulting gmbh,Mission Systems Engineer / Space & Defense Industry,Engineering,Munich,,unknown,Full-time,,2,Python|Teamwork,4100.0,5000.0,PKR,year,structured,54600.0,train
+True,senior-software-engineer-confidential-computing-runtime-security-eindhoven-228189,arbeitnow,fortanix,Senior Software Engineer - Confidential Computing & Runtime Security (Eindhoven),Internet,"Eindhoven, Netherlands",,unknown,,,4,C++|Communication|Linux|Teamwork,5800.0,7100.0,PKR,year,structured,77400.0,test
+True,solutions-consultant-zurich-zurich-297687,arbeitnow,commoditysupplies,Solutions Consultant,Sales,"Zürich, Zürich",,unknown,,,2,Communication|Teamwork,6500.0,8000.0,PKR,year,structured,87000.0,train
+True,product-manager-supply-chain-amsterdam-89352,arbeitnow,teampicnic,Product Manager - Supply Chain,Engineering,Amsterdam,,unknown,,,1,Communication,4400.0,5300.0,PKR,year,structured,58200.0,test
+True,responsable-metrologie-transport-de-biologie-saint-ouen-180286,arbeitnow,topchrono,Responsable Métrologie – Transport de Biologie H/F/X,Opérations,"Saint Ouen, Île-de-France, France",,unknown,Full-time,,1,Teamwork,7300.0,9000.0,PKR,year,structured,97800.0,test
+True,team-lead-software-development-product-deutschland-osterreich-schweiz-und-italien-392098,arbeitnow,asseco solutions,Team Lead Software Development Product,,"Deutschland, Österreich, Schweiz und Italien",,unknown,Full-time,,1,Git,4200.0,5200.0,PKR,year,structured,56400.0,train
+True,team-lead-training-academy-berlin-242047,arbeitnow,flix,Team Lead Training Academy,,Berlin,,unknown,,,0,,4700.0,5700.0,PKR,year,structured,62400.0,train
+True,werkstudent-in-marketing-business-development-fur-am-taufkirchen-464400,arbeitnow,apworks gmbh,Werkstudent/in Marketing & Business Development für AM,Marketing and Communication,Taufkirchen,,unknown,Part-time,,2,Excel|Teamwork,4600.0,5600.0,PKR,year,structured,61200.0,train
+True,digital-front-office-empfangsmitarbeiter-100-remote-schrobenhausen-109563,arbeitnow,claudia buhl,Digital Front Office | Empfangsmitarbeiter | 100% Remote,Remote,Schrobenhausen,,remote,"Nebentätigkeit, side",,0,,6000.0,7300.0,PKR,year,structured,79800.0,train
+True,senior-devops-engineer-56850,arbeitnow,duettoresearch,Senior DevOps Engineer,Engineering,,,unknown,,,6,AWS|Git|Java|JavaScript|Python|Teamwork,5300.0,6500.0,PKR,year,structured,70800.0,test
+True,remote-solutions-consultant-20920,arbeitnow,rillet,Solutions Consultant,GTM,,,remote,Full-time,,1,Teamwork,6100.0,7500.0,PKR,year,structured,81600.0,train
+True,media-buyer-munich-38092,arbeitnow,cyrus digital gmbh,Junior SEA Manager,Online Marketing,Munich,,unknown,Full-time,,0,,4700.0,5700.0,PKR,year,structured,62400.0,train
+True,remote-account-executive-all-genders-46744,arbeitnow,synaos gmbh,Account Executive (all genders),account executive,Germany (remote),,unknown,Full-time,,0,,6500.0,7900.0,PKR,year,structured,86400.0,train
+True,infrastructure-engineer-platform-london-hybrid-london-471233,arbeitnow,hcompany,Infrastructure Engineer (Platform) - London,Engineering,London,,unknown,Full-time,,3,AWS|Linux|Python,5800.0,7000.0,PKR,year,structured,76800.0,train
+True,data-platform-engineer-headoffice-onsite-hybrid-essen-198921,arbeitnow,ruhrdot gmbh,Data Platform Engineer (f/m/d),,Headoffice Onsite/Hybrid Essen,,unknown,Full-time,,3,AWS|Git|Python,6600.0,8100.0,PKR,year,structured,88200.0,train
+True,rf-engineer-quantum-processor-design-layout-and-simulation-delft-180375,arbeitnow,quantware,"RF Engineer - Quantum Processor Design, Layout and Simulation",Product Development,Delft,,unknown,Full-time,,1,Python,5200.0,6400.0,PKR,year,structured,69600.0,train
+True,cloud-platform-engineer-geneva-309007,arbeitnow,sonarsource,Cloud Platform Engineer,Platform,Geneva,,unknown,Full-time,,5,AWS|C#|Git|Java|Python,5700.0,7000.0,PKR,year,structured,76200.0,train
+True,intern-talent-acquisition-amsterdam-176987,arbeitnow,teampicnic,Intern - Talent Acquisition,Students,Amsterdam,,unknown,,,2,Communication|Teamwork,4300.0,5300.0,PKR,year,structured,57600.0,test
+True,senior-strategic-project-manager-relocation-to-luxembourg-london-187888,arbeitnow,satispay,Senior Strategic Project Manager (Relocation to Luxembourg),CEO Office,"London, UK",,unknown,Full-time,,2,Communication|Teamwork,6300.0,7700.0,PKR,year,structured,84000.0,train
+True,senior-customer-support-engineer-germany-325247,arbeitnow,vercel,Senior Customer Support Engineer,Support,Germany,,unknown,,,3,Communication|JavaScript|React,6500.0,7900.0,PKR,year,structured,86400.0,train
+True,field-marketing-manager-dach-munich-381753,arbeitnow,mistral ai,"Field Marketing Manager, DACH",Marketing,Munich,,unknown,Full-time,,0,,6800.0,8300.0,PKR,year,structured,90600.0,train
+True,head-of-professional-services-emea-london-england-125502,arbeitnow,benchling,"Head of Professional Services, EMEA",Customer Experience,"London, England",,unknown,Full-time,,1,Teamwork,5700.0,7000.0,PKR,year,structured,76200.0,test
+True,founding-customer-experience-engineer-munich-125578,arbeitnow,alago,Founding Customer Experience Engineer,Customer Service,Munich,,unknown,Full-time,,2,React|TypeScript,6500.0,7900.0,PKR,year,structured,86400.0,train
+True,remote-senior-project-manager-amsterdam-415900,arbeitnow,indg,Senior Project Manager,Remote,Remote job,,remote,Full-time,,1,Communication,4900.0,6000.0,PKR,year,structured,65400.0,test
+True,field-sales-team-lead-lyon-french-and-english-speaking-136479,arbeitnow,lightspeedhq,"Field Sales Team Lead, Lyon (French and English Speaking)",Sales,Lyon,,unknown,Full-time,,0,,6200.0,7600.0,PKR,year,structured,82800.0,train
+True,services-specialist-planner-the-hague-417230,arbeitnow,robin radar,Services Specialist & Planner,Commercial,Delft,,unknown,Full-time,,0,,5100.0,6300.0,PKR,year,structured,68400.0,test
+True,research-engineer-inference-united-kingdom-470736,arbeitnow,elevenlabs,Research Engineer - Inference,Research & Research Engineering,United Kingdom,,unknown,Full-time,,1,Git,5600.0,6800.0,PKR,year,structured,74400.0,train
+True,remote-lead-product-manager-go-to-market-472861,arbeitnow,haut ai,"Lead Product Manager, Go-to-Market",Product,,,remote,Full-time,,1,Communication,5000.0,6200.0,PKR,year,structured,67200.0,train
+True,stage-hardware-robotics-2027-lille-183556,arbeitnow,exotec,Stage - Hardware Robotics - 2027,Engineering,"Lille, France",,unknown,Contract,,0,,4300.0,5200.0,PKR,year,structured,57000.0,train
+True,account-executive-switzerland-364816,arbeitnow,jobgether,Account Executive,Account Executive,Switzerland,,unknown,Full-time,,2,Problem Solving|Teamwork,4200.0,5100.0,PKR,year,structured,55800.0,train
+True,team-lead-sales-development-ai-x-renewables-all-genders-berlin-195182,arbeitnow,autarcenergy,Team Lead Sales Development (AI x Renewables) (all genders),,Berlin,,unknown,Full-time,,2,Communication|Teamwork,5500.0,6800.0,PKR,year,structured,73800.0,train
+True,fixed-term-field-sales-training-executive-sephora-uk-london-207078,arbeitnow,yepoda,Fixed-Term Field Sales & Training Executive — Sephora UK,B2B,London,,unknown,Temporary,,1,Communication,5000.0,6100.0,PKR,year,structured,66600.0,train
+True,product-psychologist-london-1925,arbeitnow,slingshotai,Product Psychologist,Clinical,London,,unknown,Full-time,,1,Teamwork,6800.0,8300.0,PKR,year,structured,90600.0,train
+True,enterprise-account-executive-benelux-amsterdam-406053,arbeitnow,horizon3ai,"Enterprise Account Executive, Benelux",Sales,"Amsterdam, Netherlands",,unknown,Full-time,,2,Communication|Teamwork,7000.0,8600.0,PKR,year,structured,93600.0,train
+True,working-student-fund-operations-structuring-zurich-471990,arbeitnow,stableton,Working Student - Fund Operations & Structuring (f/m/d),Financial Services,"Zürich, Switzerland",,unknown,Part-time,,2,Excel|Teamwork,5900.0,7200.0,PKR,year,structured,78600.0,train
+True,working-student-business-analyst-tech-amsterdam-54241,arbeitnow,teampicnic,Working Student - Business Analyst Tech,Students,Amsterdam,,unknown,,,4,Communication|Python|SQL|Teamwork,5600.0,6900.0,PKR,year,structured,75000.0,test
+True,full-stack-engineer-frontend-focused-nextjs-django-the-hague-284649,arbeitnow,dewarmte,"Full Stack Engineer, Frontend-focused (Next.js + Django)",Software,The Hague,,unknown,Full-time,,5,Django|JavaScript|Python|React|TypeScript,4400.0,5400.0,PKR,year,structured,58800.0,train
+True,enterprise-account-executive-paris-236331,arbeitnow,wizinc,Enterprise Account Executive,Field Sales,Paris,,unknown,,,0,,6100.0,7500.0,PKR,year,structured,81600.0,test
+True,graduate-ai-role-london-348185,arbeitnow,resonance,Graduate AI Role,Transformation,London,,unknown,Full-time,,3,Git|Python|TypeScript,5600.0,6800.0,PKR,year,structured,74400.0,test
+True,people-operations-specialist-the-hague-107911,arbeitnow,dewarmte,People Operations Specialist,People,The Hague,,unknown,Full-time,,0,,5700.0,7000.0,PKR,year,structured,76200.0,train
+True,developeureuse-logiciel-c-custom-solutions-paris-418900,arbeitnow,genetec inc,Dévelopeur(euse) Logiciel C# - Custom Solutions F/H/X,Computer Software,"Paris, France",,unknown,Full-time,,3,C#|Communication|Teamwork,5900.0,7200.0,PKR,year,structured,78600.0,train
+True,senior-product-manager-search-infrastructure-amsterdam-207609,arbeitnow,tavily,"Senior Product Manager, Search Infrastructure",Product (AS),Amsterdam,,unknown,,,0,,4500.0,5400.0,PKR,year,structured,59400.0,train
+True,senior-compiler-engineer-rijswijk-67756,arbeitnow,innatera,Senior Compiler Engineer,Engineering,Rijswijk Office,,unknown,Full-time,,3,C++|Communication|Python,5400.0,6600.0,PKR,year,structured,72000.0,train
+True,quality-officer-amsterdam-392547,arbeitnow,crisp,Quality Officer,Quality,Amsterdam,,unknown,Full-time,,0,,5500.0,6700.0,PKR,year,structured,73200.0,train
+True,remote-freelancer-group-fitness-instructor-la-chaux-de-fonds-96975,arbeitnow,puregym ag,Freelancer - Group Fitness Instructor,Live Group Fitness,Homeoffice,,remote,Contract,,0,,4700.0,5800.0,PKR,year,structured,63000.0,train
+True,sales-director-europe-london-12764,arbeitnow,rohlik,Sales Director Europe,Veloq,London,,unknown,Full-time,,0,,5800.0,7100.0,PKR,year,structured,77400.0,train
+True,developpeureuse-java-confirmee-lille-165719,arbeitnow,sfeir,Développeur(euse) Java confirmé(e),Software,Lille,,unknown,Full-time,,2,AWS|Java,6000.0,7400.0,PKR,year,structured,80400.0,train
+True,quality-control-manager-germany-137318,arbeitnow,stealthrocketrystartup,Quality Control Manager,Operations,Germany,,unknown,Full-time,,0,,6200.0,7500.0,PKR,year,structured,82200.0,train
+True,remote-full-stack-engineer-backend-leaning-creative-agents-323217,arbeitnow,elevenlabs,Full-Stack Engineer (Backend Leaning) - Creative Agents,Engineering & Product,,,remote,Full-time,,1,Communication,7200.0,8800.0,PKR,year,structured,96000.0,train
+True,senior-decision-scientist-revenue-berlin-469967,arbeitnow,vinteden,"Senior Decision Scientist, Revenue",Data Science & Analytics,Berlin,,unknown,,,3,Communication|Python|SQL,5100.0,6200.0,PKR,year,structured,67800.0,test
+True,founding-growth-marketer-london-356621,arbeitnow,the flex,Founding Growth Marketer,Marketing,London,,unknown,Full-time,,1,Communication,4400.0,5300.0,PKR,year,structured,58200.0,train
+True,security-engineer-schiphol-rijk-295851,arbeitnow,schubergphilis,Security Engineer,Technology,Schiphol-Rijk,,unknown,,,2,AWS|Python,3900.0,4800.0,PKR,year,structured,52200.0,train
+True,afstudeerstage-it-veghel-229993,arbeitnow,bas group,Afstudeerstage IT,Product & Tech,"Veghel, Noord-Brabant, Nederland",,unknown,Internship,,1,Teamwork,4300.0,5300.0,PKR,year,structured,57600.0,train
+True,bereichsleiter-in-verkehr-mwd-luckenwalde-290417,arbeitnow,verkehrsgesellschaft teltow fl ming mbh vtf,"Bereichsleiter/ in Verkehr m,w,d",Engineering,Luckenwalde,,unknown,Full-time,,0,,6500.0,7900.0,PKR,year,structured,86400.0,train
+True,remote-head-of-customer-success-116283,arbeitnow,haut ai,Head of Customer Success,Customer Success,,,remote,Full-time,,0,,5000.0,6100.0,PKR,year,structured,66600.0,train
+True,founding-legal-counsel-amsterdam-210587,arbeitnow,deeploy,Founding Legal Counsel,Growth,"Deeploy (Amsterdam, The Stack)",,unknown,Full-time,,1,Teamwork,6300.0,7700.0,PKR,year,structured,84000.0,test
+True,lead-tech-fullstack-java-f-h-rennes-240050,arbeitnow,sfeir,Lead Tech FullStack Java (F/H) - Rennes,Software,Rennes,,unknown,Full-time,,1,Java,5000.0,6100.0,PKR,year,structured,66600.0,train
+True,senior-sustainability-advisor-engagement-manager-jr-partner-level-london-184584,arbeitnow,watershed,Senior sustainability advisor (Engagement manager - Jr. partner level),Customer,London,,unknown,Full-time,,1,Communication,4900.0,6000.0,PKR,year,structured,65400.0,train
+True,remote-mobile-engineer-elevenmusic-186129,arbeitnow,elevenlabs,Mobile Engineer - ElevenMusic,Engineering & Product,,,remote,Full-time,,2,Git|React,3600.0,4400.0,PKR,year,structured,48000.0,train
+True,solutions-engineer-french-speaker-paris-440021,arbeitnow,synthesia,Solutions Engineer - French Speaker,Commercial,Paris,,unknown,Full-time,,2,Communication|Teamwork,6800.0,8300.0,PKR,year,structured,90600.0,train
+True,senior-epm-systems-manager-hatfield-452493,arbeitnow,ocadogroup,Senior EPM Systems Manager,Office of the CFO (Business Unit),Hatfield,,unknown,,,0,,5700.0,6900.0,PKR,year,structured,75600.0,train
+True,vertriebsmitarbeiterin-aussendienst-in-mainz-469217,arbeitnow,treatwell,Vertriebsmitarbeiter:in Außendienst in Mainz,Sales,"Mainz, Germany",,unknown,,,0,,6100.0,7500.0,PKR,year,structured,81600.0,train
+True,supply-chain-coordinator-den-bosch-353879,arbeitnow,atricure,Supply Chain Coordinator,International Operations,Den Bosch,,unknown,,,2,Communication|Excel,6000.0,7300.0,PKR,year,structured,79800.0,test
+True,remote-junior-account-executive-dach-german-speaking-germany-475847,arbeitnow,workmotion,Junior Account Executive DACH (German-speaking),WorkMotion,Germany,,remote,Full-time,,1,Teamwork,6200.0,7600.0,PKR,year,structured,82800.0,train
+True,werkstudent-strategie-projektmanagement-moers-436117,arbeitnow,van der valk deutschland,Werkstudent Strategie & Projektmanagement,Recruitment and hr,Moers,,unknown,Full-time,,1,Excel,5500.0,6700.0,PKR,year,structured,73200.0,train
+True,aa0b5e25bd062d0c,kaggle_pk,tutoria pk,Subject Teachers (For Recorded Lectures),Education,Islamabad,Pakistan,unknown,Full-time,2.0,0,,5400.0,6600.0,PKR,year,structured,72000.0,train
+True,9bd2e6a6206c9a4a,kaggle_pk,mangobaaz,Frontend Developer,Marketing,Lahore,Pakistan,unknown,Full-time,3.0,0,,6900.0,8400.0,PKR,year,structured,91800.0,train
+True,ca847adcdf660a7b,kaggle_pk,pak qatar family takaful limited,IT Helpdesk Associate,Insurance,Lahore,Pakistan,unknown,Full-time,0.0,0,,5000.0,6100.0,PKR,year,structured,66600.0,test
+True,4d074cd6046d14fe,kaggle_pk,quaid technologies,PHP- Laravel Developer,IT,Islamabad,Pakistan,unknown,Full-time,4.0,1,PHP,7200.0,8800.0,PKR,year,structured,96000.0,train
+True,0ef1375f85431d0f,kaggle_pk,camp,HR Executive,Recruitment,Lahore,Pakistan,unknown,Full-time,3.0,0,,6900.0,8400.0,PKR,year,structured,91800.0,train
+True,7a6569349ab3dc66,kaggle_pk,pixarsart,Sr. Wordpress Developer,IT,Lahore,Pakistan,unknown,Full-time,4.0,1,JavaScript,6600.0,8100.0,PKR,year,structured,88200.0,test
+True,c5dee320775911e2,kaggle_pk,reviewlancer pvt limited,Online Bidder/ Business Development Officer,Computer Software,Islamabad,Pakistan,unknown,Full-time,1.0,0,,5800.0,7000.0,PKR,year,structured,76800.0,train
+True,58299c10e12fd363,kaggle_pk,ng builders,Online Full Time Outbound Call Sales Executive,Marketing,Islamabad,Pakistan,unknown,Full-time,2.0,0,,4200.0,5100.0,PKR,year,structured,55800.0,train
+True,6eee71953282aa0d,kaggle_pk,m cube global,Accountant,Accounting,Lahore,Pakistan,unknown,Full-time,0.0,0,,5600.0,6900.0,PKR,year,structured,75000.0,test
+True,bc8e06d45796586d,kaggle_pk,posting_bc8e06d45796586d,Technical Marketing Engineer (f/m/d),Production,Lahore,Pakistan,unknown,Full-time,1.0,0,,5800.0,7100.0,PKR,year,structured,77400.0,train
+True,3433b377699c4044,kaggle_pk,sochtak technologies,Sales / Marketing Officer,Sales,Lahore,Pakistan,unknown,Full-time,0.0,0,,5800.0,7000.0,PKR,year,structured,76800.0,train
+True,1f00b28242ae1a47,kaggle_pk,staffing solutions,Internal Auditor,Healthcare,Hyderabad,Pakistan,unknown,Full-time,5.0,0,,3700.0,4500.0,PKR,year,structured,49200.0,train
+True,b9708d23d21e0bb4,kaggle_pk,mumtaz institute,Online Full Time Online Customer Support Representative (Home Based),Customer Service,Karachi,Pakistan,unknown,Full-time,1.0,0,,7100.0,8700.0,PKR,year,structured,94800.0,train
+True,cea66d0ca1a9a46c,kaggle_pk,five river solutions,Game Developer (Unity 3D),Computer Software,Islamabad,Pakistan,unknown,Full-time,1.0,0,,5500.0,6700.0,PKR,year,structured,73200.0,train
+True,74ebe98b0e7be627,kaggle_pk,nayel solutions,Receptionist / Front Desk Officer,Admin,Islamabad,Pakistan,unknown,Full-time,0.0,0,,4700.0,5800.0,PKR,year,structured,63000.0,train
+True,4f8070e51ed41267,kaggle_pk,zai trade international pvt ltd,Account Officer,Admin,Khushab,Pakistan,unknown,Full-time,2.0,1,Excel,4600.0,5700.0,PKR,year,structured,61800.0,train
+True,a536e27aed347f55,kaggle_pk,supreme pharmacy,Pharmacist,Pharmacy,Lahore,Pakistan,unknown,Full-time,0.0,0,,4700.0,5700.0,PKR,year,structured,62400.0,test
+True,a947a7f93e68a58b,kaggle_pk,h accountancy ltd,UK Accountants Senior / Junior,Accounting,Lahore,Pakistan,unknown,Full-time,5.0,0,,5400.0,6600.0,PKR,year,structured,72000.0,train
+True,fe170e84c3d75f84,kaggle_pk,icomz,Software Quality Assurance And Testing,Computer Software,Lahore,Pakistan,unknown,Full-time,1.0,0,,7200.0,8800.0,PKR,year,structured,96000.0,train
+True,1986423b829c904e,kaggle_pk,raccoon tech,Sr. Unity 3D Games Developer,Computer Software,Islamabad,Pakistan,unknown,Full-time,4.0,0,,7700.0,9500.0,PKR,year,structured,103200.0,train
+True,4a951091adece6f1,kaggle_pk,posting_4a951091adece6f1,Software Engineer - Frontend (3-4 years experience),Engineering,Islamabad,Pakistan,unknown,Full-time,1.0,0,,5500.0,6700.0,PKR,year,structured,73200.0,train
+True,35052e58110f79d3,kaggle_pk,prime tele power solutions ptps,Sales And Marketing Executive,Telecom,Islamabad,Pakistan,unknown,Full-time,0.0,0,,3900.0,4800.0,PKR,year,structured,52200.0,train
+True,8ffe491c5fd1cb29,kaggle_pk,spot solution,Field Manager,Marketing,Karachi,Pakistan,unknown,Full-time,1.0,0,,4700.0,5800.0,PKR,year,structured,63000.0,train
+True,3a09d5c53a5306e5,kaggle_pk,2 do,Psychologist Or Psychiatrist - Entry Level,Healthcare,Lahore,Pakistan,unknown,Full-time,0.0,0,,5800.0,7100.0,PKR,year,structured,77400.0,train
+True,a8f2ef91e1ddd07e,kaggle_pk,kaya systems pvt ltd,Expert Web Developer,Web & E-commerce,Lahore,Pakistan,unknown,Full-time,2.0,2,JavaScript|PHP,5900.0,7200.0,PKR,year,structured,78600.0,test
+True,24097881b7af23a5,kaggle_pk,ibex,Customer Support Specialist - International,Customer Service,Karachi,Pakistan,unknown,Full-time,0.0,0,,5800.0,7000.0,PKR,year,structured,76800.0,train
+True,5a91651b68221dc1,kaggle_pk,medone healthcare,Gynaecologist,Medical & Dental,Islamabad,Pakistan,unknown,Full-time,5.0,0,,5300.0,6400.0,PKR,year,structured,70200.0,train
+True,8c0279b1a0610204,kaggle_pk,pak qatar family takaful limited,Online Full Time Call Center Position (Contract Basis),Insurance,Karachi,Pakistan,unknown,Full-time,0.0,0,,5900.0,7200.0,PKR,year,structured,78600.0,test
+True,0e13a2d11c13e182,kaggle_pk,switch communication,Delivery Boy,Sales,Peshawar,Pakistan,unknown,Full-time,3.0,0,,6600.0,8100.0,PKR,year,structured,88200.0,train
+True,241eaa011653737b,kaggle_pk,eclairios,Internships In Android / Web,IT,Islamabad,Pakistan,unknown,Full-time,0.0,0,,6100.0,7400.0,PKR,year,structured,81000.0,train
+True,3f176502f814ffd9,kaggle_pk,alseha care pvt ltd,IT Officer,IT,Mirpur,Pakistan,unknown,Full-time,2.0,0,,5200.0,6300.0,PKR,year,structured,69000.0,test
+True,bb0c98e54d522d6b,kaggle_pk,crewlogix,Senior Python Developer,Computer Software,Lahore,Pakistan,unknown,Full-time,5.0,1,Python,5000.0,6100.0,PKR,year,structured,66600.0,train
+True,6b602148ba46f120,kaggle_pk,tricom power,Online Full Time Manager Sales,Engineering,Islamabad,Pakistan,unknown,Full-time,5.0,0,,4200.0,5200.0,PKR,year,structured,56400.0,train
+True,270e7a8b6b07f932,kaggle_pk,pharmatec,Deputy Manager Validation,Pharmacy,Karachi,Pakistan,unknown,Full-time,0.0,0,,5700.0,7000.0,PKR,year,structured,76200.0,train
+True,8f96e204182b1779,kaggle_pk,euro tech,Senior Web Developer,IT,Lahore,Pakistan,unknown,Full-time,4.0,0,,6000.0,7300.0,PKR,year,structured,79800.0,test
+True,69b643c5334ce40b,kaggle_pk,arlon solutions pvt ltd,Computer Operator,Telecom,Islamabad,Pakistan,unknown,Full-time,0.0,0,,5900.0,7300.0,PKR,year,structured,79200.0,train
+True,1d2f53c144530d58,kaggle_pk,icm japan,English Speaker - International Business Development Executive - BDE,Customer Service,Karachi,Pakistan,unknown,Full-time,0.0,0,,6500.0,7900.0,PKR,year,structured,86400.0,test
+True,a1ffa614f0e37cae,kaggle_pk,aptitude migration,PHP Developer,Consulting,Lahore,Pakistan,unknown,Full-time,2.0,1,PHP,5500.0,6700.0,PKR,year,structured,73200.0,test
+True,666e7b49be18d4c3,kaggle_pk,dtech systems,Senior PHP Developers (SSE),IT,Lahore,Pakistan,unknown,Full-time,4.0,2,PHP|SQL,4200.0,5100.0,PKR,year,structured,55800.0,train
+True,2d1b37d5e67e3b0b,kaggle_pk,the arqam school syed na hassan campus,Experienced English School Teacher,Education,Lahore,Pakistan,unknown,Full-time,1.0,0,,4900.0,6000.0,PKR,year,structured,65400.0,train
+True,ef422fc4c7f37a1a,kaggle_pk,posting_ef422fc4c7f37a1a,"Manager, International Student Recruitment (Pakistan)",Sales,Islamabad,Pakistan,unknown,Full-time,1.0,0,,6200.0,7500.0,PKR,year,structured,82200.0,train
+True,b40d8e20306ec1cd,kaggle_pk,zimco automation,Technical Support Engineer,Engineering,Karachi,Pakistan,unknown,Full-time,0.0,0,,4400.0,5400.0,PKR,year,structured,58800.0,train
+True,10342f75cf378d8a,kaggle_pk,trukkr,Customer Services And Telesales Executive,Customer Service,Lahore,Pakistan,unknown,Full-time,1.0,1,Communication,6900.0,8400.0,PKR,year,structured,91800.0,train
+True,62a138c3856f27d9,kaggle_pk,q3logics,Online Full Time Digital Marketing Expert,Marketing,Karachi,Pakistan,unknown,Full-time,3.0,0,,5100.0,6300.0,PKR,year,structured,68400.0,train
+True,114c0676faa0e134,kaggle_pk,sky heavers,Customer Service Executive,Customer Service,Lahore,Pakistan,unknown,Full-time,1.0,0,,6900.0,8400.0,PKR,year,structured,91800.0,train
+True,55279e1cd782e856,kaggle_pk,reach first communications smc pvt ltd,Senior Web / Graphic Designer,Marketing,Islamabad,Pakistan,unknown,Full-time,0.0,0,,4000.0,4800.0,PKR,year,structured,52800.0,train
+True,8c5bc2bd682f079c,kaggle_pk,e strats,ASP .NET Intern,Computer Software,Islamabad,Pakistan,unknown,Full-time,0.0,0,,6200.0,7600.0,PKR,year,structured,82800.0,train
+True,856ffd483b5c23da,kaggle_pk,kansas software technologies,Senior Web Developer / Team Lead,Web & E-commerce,Lahore,Pakistan,unknown,Full-time,4.0,0,,5500.0,6700.0,PKR,year,structured,73200.0,test
+True,9505e26d6e9d6160,kaggle_pk,neelumsoft pvt ltd,Sr. Web Developer (PHP),Computer Software,Islamabad,Pakistan,unknown,Full-time,2.0,2,JavaScript|PHP,5500.0,6800.0,PKR,year,structured,73800.0,train
+True,4873eda8371c1435,kaggle_pk,star marketing,UI / UX Designer,IT,Karachi,Pakistan,unknown,Full-time,3.0,0,,5600.0,6800.0,PKR,year,structured,74400.0,train
+True,f9fb198340c4fa0f,kaggle_pk,jubilee insurance,Team Manager / Team Leader,Insurance,Lahore,Pakistan,unknown,Full-time,2.0,0,,6000.0,7300.0,PKR,year,structured,79800.0,test
+True,ec7d8ad5e05904cc,kaggle_pk,mbin,Video Editor,Social Services,Sialkot,Pakistan,unknown,Full-time,0.0,0,,5500.0,6700.0,PKR,year,structured,73200.0,train
+True,39d2cab69a5651b4,kaggle_pk,hunch automation private limited,Software Developer / Web Developer,IT,Lahore,Pakistan,unknown,Full-time,1.0,5,AWS|Java|JavaScript|Node.js|PHP,4600.0,5600.0,PKR,year,structured,61200.0,train
+True,701572ae446c7af6,kaggle_pk,nazreen consulting,Ios Developer,IT,Karachi,Pakistan,unknown,Full-time,2.0,0,,5600.0,6900.0,PKR,year,structured,75000.0,train
+True,0c1b191d961c7e71,kaggle_pk,shipping logistics,Container Inspection Officer,Supply Chain,Karachi,Pakistan,unknown,Full-time,0.0,0,,5600.0,6900.0,PKR,year,structured,75000.0,test
+True,232e7398383af2fd,kaggle_pk,i intellect,UI Designer,IT,Islamabad,Pakistan,unknown,Full-time,1.0,0,,6900.0,8400.0,PKR,year,structured,91800.0,train
+True,50c7d27b5d6d92f9,kaggle_pk,ibex,Chinese Speaker,Customer Service,Karachi,Pakistan,unknown,Full-time,0.0,0,,5800.0,7100.0,PKR,year,structured,77400.0,train
+True,2d9f82b0bd9c4e72,kaggle_pk,ibex,Customer Support Specialist - Work At Home,Customer Service,Islamabad,Pakistan,unknown,Full-time,0.0,0,,5000.0,6100.0,PKR,year,structured,66600.0,train
+True,c47496e0d42fded9,kaggle_pk,icon international co,H.R / Admin Executive,HR & Recruiting,Karachi,Pakistan,unknown,Full-time,0.0,0,,4400.0,5400.0,PKR,year,structured,58800.0,train
+True,747df6b9b9dcb987,kaggle_pk,royal com solution software,Online Full Time Call Center Agent,Customer Service,Karachi,Pakistan,unknown,Full-time,0.0,0,,4700.0,5700.0,PKR,year,structured,62400.0,train
+True,455b92ad24d49957,kaggle_pk,cyber solutions inc,Online Full Time Sales Manager,Computer Software,Islamabad,Pakistan,unknown,Full-time,5.0,0,,6000.0,7400.0,PKR,year,structured,80400.0,train
+True,dcb7645f75625d78,kaggle_pk,kas andz marketing group,Online Full Time Sr Web Developer,Web & E-commerce,Lahore,Pakistan,unknown,Full-time,3.0,1,PHP,5800.0,7000.0,PKR,year,structured,76800.0,train
+True,f6b7210480dd60f3,kaggle_pk,rocksteady software,Senior PHP/Laravel Developer,Computer Software,Lahore,Pakistan,unknown,Full-time,3.0,0,,4600.0,5700.0,PKR,year,structured,61800.0,train
+True,367ad15e45744464,kaggle_pk,techno content,Academic Writer,IT,Multan,Pakistan,unknown,Full-time,0.0,0,,5900.0,7200.0,PKR,year,structured,78600.0,train
+True,4a9dcca1fa25026c,kaggle_pk,orenda,Senior Django Developer,Computer Software,Islamabad,Pakistan,unknown,Full-time,3.0,0,,6600.0,8100.0,PKR,year,structured,88200.0,train
+True,411ba647cccb923b,kaggle_pk,xord,Online Full Time Smart Contracts Security Auditor,Computer Software,Karachi,Pakistan,unknown,Full-time,1.0,0,,5400.0,6600.0,PKR,year,structured,72000.0,train
+True,9d9e87302d0ecd57,kaggle_pk,ve educate,Digital Marketing Internships,Education,Lahore,Pakistan,unknown,Full-time,0.0,0,,5000.0,6100.0,PKR,year,structured,66600.0,train
+True,7f19ad5ecdbb9d2d,kaggle_pk,agifly srl,Node JS Developers (Full Time / Part Time / Project Basis),Computer Software,Islamabad,Pakistan,unknown,Full-time,5.0,1,JavaScript,4900.0,6000.0,PKR,year,structured,65400.0,train
+True,9b471df91be26a21,kaggle_pk,property empire real estate builders,Graphic Designer,Real Estate,Islamabad,Pakistan,unknown,Full-time,0.0,0,,5200.0,6300.0,PKR,year,structured,69000.0,test
+True,ff23050ddd9ccb69,kaggle_pk,techzone web solutions,Online Full Time Jr. PHP Laravel Vuejs Developer,Computer Software,Lahore,Pakistan,unknown,Full-time,1.0,1,PHP,7400.0,9000.0,PKR,year,structured,98400.0,train
+True,e5e2480a9b71aebe,kaggle_pk,eclairios,"Mobile Application Developer (Android, Ios)",IT,Islamabad,Pakistan,unknown,Full-time,1.0,0,,7000.0,8600.0,PKR,year,structured,93600.0,train
+True,450938411064cf70,kaggle_pk,my own business,Digital Marketing Manager - Remote Position,IT,Lahore,Pakistan,unknown,Full-time,3.0,0,,6300.0,7700.0,PKR,year,structured,84000.0,train
+True,9a87bc2172279c3a,kaggle_pk,icon international,Order Booker & Sale Person,Sales,Karachi,Pakistan,unknown,Full-time,0.0,0,,4600.0,5700.0,PKR,year,structured,61800.0,train
+True,93fe247878736cc3,kaggle_pk,geofman pharmaceuticals,Quality Control Officer,Pharma & Biotechnology,Karachi,Pakistan,unknown,Full-time,0.0,0,,5800.0,7000.0,PKR,year,structured,76800.0,test
+True,92e5e68acb9e7017,kaggle_pk,yaqeen services,Brand Ambassador,Insurance,Karachi,Pakistan,unknown,Full-time,0.0,0,,3800.0,4700.0,PKR,year,structured,51000.0,train
+True,8d4791d69bc88c04,kaggle_pk,softnation technologies,Word Press Developer / Plugin Developer,IT,Karachi,Pakistan,unknown,Full-time,2.0,0,,4700.0,5800.0,PKR,year,structured,63000.0,train
+True,edf7c74e31fdb170,kaggle_pk,star marketing pvt ltd,Accounts Executive / Data Entry Officer,Accounting,Islamabad,Pakistan,unknown,Full-time,3.0,1,Excel,6400.0,7800.0,PKR,year,structured,85200.0,test
+True,541b0726d51d5764,kaggle_pk,posting_541b0726d51d5764,Distribution Planning Specialist,Telecom,Islamabad,Pakistan,unknown,Full-time,2.0,0,,5000.0,6100.0,PKR,year,structured,66600.0,train
+True,7ba0c718568fefe3,kaggle_pk,digital spot solutions,Online Full Time Blockchain Developer,IT,Islamabad,Pakistan,unknown,Full-time,1.0,0,,6000.0,7300.0,PKR,year,structured,79800.0,train
+True,a0e9ccafd178b5e9,kaggle_pk,real human welfare foundation,Corporate Business / Lawyer,Legal,Karachi,Pakistan,unknown,Full-time,2.0,0,,5500.0,6800.0,PKR,year,structured,73800.0,train
+True,a8fce7bf3aabf81d,kaggle_pk,wrollit advertising pvt ltd,Business Developer,IT,Islamabad,Pakistan,unknown,Full-time,0.0,0,,6200.0,7600.0,PKR,year,structured,82800.0,test
+True,2cbca6e8dae2c588,kaggle_pk,fibertech usa,PHP Laravel Developer,IT,Faisalabad,Pakistan,unknown,Full-time,1.0,1,PHP,6100.0,7400.0,PKR,year,structured,81000.0,train
+True,cb5199fc63fb55b8,kaggle_pk,tuv austria bic,Assistant To Office Manager,Support Services,Lahore,Pakistan,unknown,Full-time,0.0,0,,6400.0,7900.0,PKR,year,structured,85800.0,train
+True,1d822b2d769413d9,kaggle_pk,posting_1d822b2d769413d9,Graphic Design Associate,Computer Software,Lahore,Pakistan,unknown,Full-time,1.0,0,,6000.0,7300.0,PKR,year,structured,79800.0,test
+True,cc3adbbeeecc9210,kaggle_pk,axis engineer services,Office Administrator,Admin,Lahore,Pakistan,unknown,Full-time,0.0,1,Excel,4000.0,4900.0,PKR,year,structured,53400.0,test
+True,269df5d3f71d4493,kaggle_pk,kppl kaizen pharmaceuticals,Product Manager,Medical & Dental,Karachi,Pakistan,unknown,Full-time,3.0,0,,6300.0,7800.0,PKR,year,structured,84600.0,test
+True,45001305bb039e55,kaggle_pk,corporate hq,3D Character Animator,IT,Islamabad,Pakistan,unknown,Full-time,1.0,0,,4400.0,5300.0,PKR,year,structured,58200.0,train
+True,b13f92c28e199337,kaggle_pk,hacker kitchens,Manager Administration,Admin,Islamabad,Pakistan,unknown,Full-time,1.0,0,,5300.0,6400.0,PKR,year,structured,70200.0,train
+True,816b93ba38aa5bf7,kaggle_pk,inline support,Online Full Time Customer Service Representative,Customer Service,Lahore,Pakistan,unknown,Full-time,0.0,0,,4300.0,5300.0,PKR,year,structured,57600.0,train
+True,a6830ef6576eb35f,kaggle_pk,posting_a6830ef6576eb35f,Specialist Agent Reporting & Analysis,Admin,Islamabad,Pakistan,unknown,Full-time,2.0,0,,6500.0,8000.0,PKR,year,structured,87000.0,train
+True,c1ccb55628d46dfb,kaggle_pk,key stone communications,CSR,Customer Service,Islamabad,Pakistan,unknown,Full-time,0.0,1,Communication,5400.0,6600.0,PKR,year,structured,72000.0,test
+True,8e186b64f5b4cee2,kaggle_pk,teletalk bpo,CSR,Telecom,Islamabad,Pakistan,unknown,Full-time,0.0,0,,4100.0,5000.0,PKR,year,structured,54600.0,train
+True,1e6818fc596135b1,kaggle_pk,anewrecruit com,Social Media Expert,Marketing,Lahore,Pakistan,unknown,Full-time,3.0,0,,4900.0,6000.0,PKR,year,structured,65400.0,train
+True,736e47be7ead6f1c,kaggle_pk,intrazix,Digital Marketer - Facebook & Google Ads Specialist,Marketing,Lahore,Pakistan,unknown,Full-time,0.0,0,,6500.0,7900.0,PKR,year,structured,86400.0,test
+True,17c4e67d368ec4de,kaggle_pk,appedologypk recruitment,Team Manager - Night Shift,Customer Service,Karachi,Pakistan,unknown,Full-time,4.0,1,Communication,5800.0,7100.0,PKR,year,structured,77400.0,train
+True,98084b9746f225fa,kaggle_pk,advanced blaze concealed,Content Writer,Engineering,Karachi,Pakistan,unknown,Full-time,3.0,0,,5100.0,6200.0,PKR,year,structured,67800.0,train
+True,641900a33290ce1e,kaggle_pk,con circles it solutions llc,Senior Php Developer,Web & E-commerce,Islamabad,Pakistan,unknown,Full-time,5.0,2,PHP|SQL,4800.0,5900.0,PKR,year,structured,64200.0,train
+True,0ee6dde0e8617bfb,kaggle_pk,baby nest boutique,Customer Service Officer,Web & E-commerce,Karachi,Pakistan,unknown,Full-time,2.0,0,,7600.0,9200.0,PKR,year,structured,100800.0,train
+True,70dda872d72bd28c,kaggle_pk,horizon pakistan,HOD / Finance Executive Finance Department,Finance,Karachi,Pakistan,unknown,Full-time,15.0,1,Communication,6700.0,8100.0,PKR,year,structured,88800.0,test
+True,7daa4f82fdb44861,kaggle_pk,shaadeeghar com,"Front End Web / UI/UX Developer (CSS HTML, CSS, Bootstrap) / Web Designer",Customer Service,Islamabad,Pakistan,unknown,Full-time,3.0,0,,4500.0,5400.0,PKR,year,structured,59400.0,test
+True,0af2bdf23df12231,kaggle_pk,ibex,Email And Chat Support Executive,Customer Service,Karachi,Pakistan,unknown,Full-time,0.0,0,,5900.0,7200.0,PKR,year,structured,78600.0,train
+True,0df5ac0ab457d71c,kaggle_pk,qureshis global,Graphics Designer,Marketing,Islamabad,Pakistan,unknown,Full-time,0.0,0,,4600.0,5700.0,PKR,year,structured,61800.0,train
+True,1b4e8c740c936e98,kaggle_pk,ibex,Customer Support Executive,Customer Service,Islamabad,Pakistan,unknown,Full-time,0.0,0,,4600.0,5600.0,PKR,year,structured,61200.0,train
+True,236a72937e338e83,kaggle_pk,esolz,Laravel / Wordpress Developer,Web & E-commerce,Faisalabad,Pakistan,unknown,Full-time,0.0,1,PHP,6100.0,7500.0,PKR,year,structured,81600.0,train
+True,5ae80f784870fe15,kaggle_pk,financial network limited,Online Full Time Wordpress And Web Development,Web & E-commerce,Lahore,Pakistan,unknown,Full-time,3.0,1,PHP,4900.0,6000.0,PKR,year,structured,65400.0,train
+True,3edaa200bc866eec,kaggle_pk,college of physicians and surgeons pakistan cpsp,Office Boy,Healthcare,Karachi,Pakistan,unknown,Full-time,3.0,0,,5000.0,6100.0,PKR,year,structured,66600.0,train
+True,72e6b025c82df1ad,kaggle_pk,theitzon,Sr. Android Developer,Computer Software,Islamabad,Pakistan,unknown,Full-time,2.0,0,,6000.0,7300.0,PKR,year,structured,79800.0,test
+True,28f15584dedb1549,kaggle_pk,envirable holding group,Marketing Expert,Marketing,Faisalabad,Pakistan,unknown,Full-time,0.0,0,,7500.0,9200.0,PKR,year,structured,100200.0,test
+True,6e017b856f92eaba,kaggle_pk,regal traders,Amazon & Ebay Accounts Experts / Virtual Assistant,Business Opportunity,Karachi,Pakistan,unknown,Full-time,2.0,0,,6200.0,7600.0,PKR,year,structured,82800.0,train
+True,e10f18e7c8748eff,kaggle_pk,skylines group of companies,Data Entry Operator,Telecom,Karachi,Pakistan,unknown,Full-time,0.0,0,,5500.0,6700.0,PKR,year,structured,73200.0,train
+True,fa659b414605218e,kaggle_pk,ask development,HR Executive,HR & Recruiting,Islamabad,Pakistan,unknown,Full-time,3.0,0,,5500.0,6700.0,PKR,year,structured,73200.0,train
+True,c7d60d73eb463f4d,kaggle_pk,sofnix smc private limited,Android/IOS Developers,IT,Islamabad,Pakistan,unknown,Full-time,2.0,0,,5300.0,6400.0,PKR,year,structured,70200.0,train
+True,98284f3083ede199,kaggle_pk,softnation technologies,Data Entry,IT,Karachi,Pakistan,unknown,Full-time,1.0,0,,5400.0,6600.0,PKR,year,structured,72000.0,train
+True,01eebb2d0ccfb0ba,kaggle_pk,zarnab international pvt ltd,Operations Executive,Admin,Islamabad,Pakistan,unknown,Full-time,1.0,0,,5600.0,6800.0,PKR,year,structured,74400.0,train
+True,74b13a38317db5b9,kaggle_pk,smart startup solutions,Experienced Wordpres And PHP Developer,IT,Karachi,Pakistan,unknown,Full-time,2.0,1,PHP,6300.0,7700.0,PKR,year,structured,84000.0,test
+True,738f131ad1fe14eb,kaggle_pk,tianshi international pakistan co pvt ltd,Customer Care & Training Executive,Healthcare,Lahore,Pakistan,unknown,Full-time,2.0,0,,6000.0,7300.0,PKR,year,structured,79800.0,train
+True,ad451576248f3bc4,kaggle_pk,techsol,"Online Full Time ASP .Net, MVC6 Developer",IT,Islamabad,Pakistan,unknown,Full-time,1.0,2,C#|SQL,3600.0,4400.0,PKR,year,structured,48000.0,train
+True,1ef05b814defabce,kaggle_pk,softnation technologies,Graphic Designer,IT,Karachi,Pakistan,unknown,Full-time,0.0,0,,5900.0,7200.0,PKR,year,structured,78600.0,train
+True,b09b7b9a6c0907c1,kaggle_pk,orient biz tech,Customer Support Representative,Customer Service,Lahore,Pakistan,unknown,Full-time,1.0,0,,5400.0,6600.0,PKR,year,structured,72000.0,train
+True,187738a452a2c6d9,kaggle_pk,airband communications pvt ltd,HR / Recruitment Executive  (Night Shift Only),Customer Service,Rawalpindi,Pakistan,unknown,Full-time,2.0,0,,5300.0,6500.0,PKR,year,structured,70800.0,train
+True,a45b9a762b3203cd,kaggle_pk,enomsoft,Online Customer Services Representative,Web & E-commerce,Karachi,Pakistan,unknown,Full-time,1.0,1,Problem Solving,6200.0,7600.0,PKR,year,structured,82800.0,train
+True,fe38c676967848cd,kaggle_pk,soft inject solutions,SEO Expert,IT,Lahore,Pakistan,unknown,Full-time,2.0,0,,6700.0,8200.0,PKR,year,structured,89400.0,train
+True,47a53b7a1217b24b,kaggle_pk,financial network limited,Online Full Time Financial Analyst,Finance,Lahore,Pakistan,unknown,Full-time,3.0,0,,5300.0,6500.0,PKR,year,structured,70800.0,train
+True,283d14bed8e8fd6a,kaggle_pk,invention cell wholesale,Marketing Expert,Web & E-commerce,Islamabad,Pakistan,unknown,Full-time,0.0,0,,5500.0,6700.0,PKR,year,structured,73200.0,train
+True,cef382986fcb7892,kaggle_pk,hettich india pvt ltd,Country Manager,Construction,Islamabad,Pakistan,unknown,Full-time,15.0,0,,6900.0,8400.0,PKR,year,structured,91800.0,train
+True,ad416d04b983b076,kaggle_pk,zarnab international pvt ltd,Senior Student Counselor / Study Abroad Consultant,Education,Lahore,Pakistan,unknown,Full-time,3.0,0,,4900.0,5900.0,PKR,year,structured,64800.0,train
+True,d5b7a0198452d510,kaggle_pk,aaa associates,Business Coordinator,Admin,Islamabad,Pakistan,unknown,Full-time,2.0,0,,4600.0,5600.0,PKR,year,structured,61200.0,train
+True,c813abbfb4fa7e54,kaggle_pk,largest financial institution,Internship,Finance,Karachi,Pakistan,unknown,Full-time,0.0,0,,6700.0,8200.0,PKR,year,structured,89400.0,test
+True,e7e4e7e1b974ebd4,kaggle_pk,qh ewaxal,Front-End Developer Wordpress Expert,Web & E-commerce,Islamabad,Pakistan,unknown,Full-time,0.0,0,,7700.0,9500.0,PKR,year,structured,103200.0,test
+True,ae0b4b1833bb5e64,kaggle_pk,cemtech,Business Development Manager - (Civil Works Projects),Engineering,Islamabad,Pakistan,unknown,Full-time,5.0,0,,4500.0,5600.0,PKR,year,structured,60600.0,train
+True,20bf13b5223337a6,kaggle_pk,eyekonic digital,Graphic Designer / Video Editor,Production,Islamabad,Pakistan,unknown,Full-time,0.0,0,,6200.0,7500.0,PKR,year,structured,82200.0,train
+True,6e34a2a949c7bfbd,kaggle_pk,iks logics,PHP Full Stack Developer,IT,Lahore,Pakistan,unknown,Full-time,5.0,0,,6200.0,7600.0,PKR,year,structured,82800.0,train
+True,f235073906f9403d,kaggle_pk,iot research lab kics uet lahore,Android Intern,Government,Lahore,Pakistan,unknown,Full-time,0.0,0,,6700.0,8100.0,PKR,year,structured,88800.0,test
+True,1ed4bd90497b65c8,kaggle_pk,digital era professionals,Wordpress Internship,IT,Lahore,Pakistan,unknown,Full-time,0.0,0,,5000.0,6200.0,PKR,year,structured,67200.0,train
+True,afb06e9164c01004,kaggle_pk,autoscale ventures,Online Full Time Software Developer (Python / PHP),Computer Software,Faisalabad,Pakistan,unknown,Full-time,1.0,0,,4700.0,5800.0,PKR,year,structured,63000.0,train
+True,9de9bfdbf49793a5,kaggle_pk,tejar pk,UX And UI Designer,Web & E-commerce,Karachi,Pakistan,unknown,Full-time,3.0,0,,5000.0,6100.0,PKR,year,structured,66600.0,train
+True,95435d51e6ef58cd,kaggle_pk,akseer technologies,Business Development Executive,IT,Karachi,Pakistan,unknown,Full-time,2.0,0,,7000.0,8600.0,PKR,year,structured,93600.0,test
+True,c3c16d2c66b14120,kaggle_pk,posting_c3c16d2c66b14120,Learning Experience Associate/Analyst,Admin,Islamabad,Pakistan,unknown,Full-time,1.0,0,,5400.0,6600.0,PKR,year,structured,72000.0,train
+True,41056aaa1ea7faa3,kaggle_pk,the world wide communication,Call Center Agents,Customer Service,Lahore,Pakistan,unknown,Full-time,0.0,0,,5900.0,7200.0,PKR,year,structured,78600.0,train
+True,61326c4e06146147,kaggle_pk,aurkamao,Mobile App Developers,IT,Karachi,Pakistan,unknown,Full-time,0.0,1,React,3700.0,4500.0,PKR,year,structured,49200.0,train
+True,c3c77621c3b3201f,kaggle_pk,ai academy hong kong,Online Full Time Software Developer,Computer Software,Karachi,Pakistan,unknown,Full-time,2.0,0,,5100.0,6200.0,PKR,year,structured,67800.0,test
+True,35bd74847aa9696d,kaggle_pk,envi tech al environmental services,Business Development Executive  ( For Environmental Analytical Lab),Finance,Karachi,Pakistan,unknown,Full-time,2.0,0,,4700.0,5800.0,PKR,year,structured,63000.0,train
+True,7711a53414282d2f,kaggle_pk,codup,Graphic Designer,Computer Software,Karachi,Pakistan,unknown,Full-time,3.0,0,,6100.0,7500.0,PKR,year,structured,81600.0,test
+True,1443c8fcab5ae578,kaggle_pk,interform design group,Autocad Draftsman,Architect,Quetta,Pakistan,unknown,Full-time,5.0,0,,6400.0,7800.0,PKR,year,structured,85200.0,train
+True,e90ea28c75e03d37,kaggle_pk,nexgen technologies llc,Dot Net Developer 1-2 Year Experience,IT,Karachi,Pakistan,unknown,Full-time,0.0,0,,7000.0,8600.0,PKR,year,structured,93600.0,train
+True,be1874c335f17875,kaggle_pk,urbansole,Assistant Merchandiser (Sports Category),Retail,Lahore,Pakistan,unknown,Full-time,3.0,0,,7400.0,9000.0,PKR,year,structured,98400.0,train
+True,f773269e6e5533bd,kaggle_pk,wm education,Accounting / Finance Majored Writing Instructor,Education,Faisalabad,Pakistan,unknown,Full-time,0.0,0,,6800.0,8400.0,PKR,year,structured,91200.0,train
+True,5843bf4ab2c184c1,kaggle_pk,star marketing pvt ltd,HR And Admin Manager,Real Estate,Islamabad,Pakistan,unknown,Full-time,5.0,0,,6600.0,8000.0,PKR,year,structured,87600.0,test
+True,c229fb29d0722695,kaggle_pk,softnation technologies,Procurement Officer (Night Shift),IT,Karachi,Pakistan,unknown,Full-time,0.0,0,,4900.0,6000.0,PKR,year,structured,65400.0,train
+True,269fac2f1ae5b940,kaggle_pk,posting_269fac2f1ae5b940,Associate Software Engineer - Frontend (0-1.5 years experience),Engineering,Islamabad,Pakistan,unknown,Full-time,1.0,0,,4900.0,6000.0,PKR,year,structured,65400.0,train
+True,15beb08b67ef58cd,kaggle_pk,pakistan tiles pvt limited,Labour Supervisor,Warehousing,Lahore,Pakistan,unknown,Full-time,10.0,0,,6300.0,7700.0,PKR,year,structured,84000.0,train
+True,66649c623f6c84a6,kaggle_pk,icon international co,Digital Sales Executive,HR & Recruiting,Karachi,Pakistan,unknown,Full-time,0.0,0,,6200.0,7600.0,PKR,year,structured,82800.0,train
+True,6bfb33eb61b979a2,kaggle_pk,pakistan sweet home,Public Relation Internship,Marketing,Islamabad,Pakistan,unknown,Full-time,0.0,0,,6700.0,8200.0,PKR,year,structured,89400.0,train
+True,d26057e28a81fff7,kaggle_pk,technosofts,Backend Developer,IT,Sialkot,Pakistan,unknown,Full-time,2.0,0,,6100.0,7500.0,PKR,year,structured,81600.0,train
+True,8c5bcaeca9d23944,kaggle_pk,cantt public degree college for boys,English Teacher,Education,Kamra,Pakistan,unknown,Full-time,1.0,0,,6900.0,8500.0,PKR,year,structured,92400.0,train
+True,74d0b71668acfc0b,kaggle_pk,ultimate build mart,Steel Fabrication Supervisor,Engineering,Karachi,Pakistan,unknown,Full-time,5.0,0,,7000.0,8500.0,PKR,year,structured,93000.0,train
+True,9c2336387de7a903,kaggle_pk,the crystal lights,Sales Executive,Construction,Lahore,Pakistan,unknown,Full-time,2.0,1,Communication,5900.0,7200.0,PKR,year,structured,78600.0,train
+True,74e7ecd200eec934,kaggle_pk,raza fabric multan,Social Media Officer,Retail,Multan,Pakistan,unknown,Full-time,0.0,0,,4200.0,5100.0,PKR,year,structured,55800.0,train
+True,532de800d94509be,kaggle_pk,hg markets pvt ltd,BDE - Business Development Executive,Sales,Karachi,Pakistan,unknown,Full-time,0.0,0,,6300.0,7700.0,PKR,year,structured,84000.0,train
+True,35b393ff8d4b3b7b,kaggle_pk,2rtec pvt ltd,SEO Expert,IT,Lahore,Pakistan,unknown,Full-time,2.0,0,,6900.0,8400.0,PKR,year,structured,91800.0,train
+True,4fd70080a7997e2d,kaggle_pk,softnation technologies,Marketing And Sales Consultant,IT,Karachi,Pakistan,unknown,Full-time,0.0,0,,5500.0,6800.0,PKR,year,structured,73800.0,train
+True,01c40de52094d43a,kaggle_pk,ibex,Inbound Sales Specialist,Customer Service,Karachi,Pakistan,unknown,Full-time,0.0,0,,5000.0,6100.0,PKR,year,structured,66600.0,train
+True,7532bd41fde2a010,kaggle_pk,macrosoft pakistan pvt ltd,Full Stack Java Developer,Computer Software,Lahore,Pakistan,unknown,Full-time,8.0,3,AWS|Communication|Java,6600.0,8000.0,PKR,year,structured,87600.0,train
+True,f86c46c93f59f433,kaggle_pk,network walks,Admin Assistant (Online),Admin,Lahore,Pakistan,unknown,Full-time,0.0,1,Excel,5900.0,7200.0,PKR,year,structured,78600.0,test
+True,472f3acdd314004a,kaggle_pk,voiceplus services,Customer Service Representative,Customer Service,Islamabad,Pakistan,unknown,Full-time,2.0,0,,4600.0,5600.0,PKR,year,structured,61200.0,train
+True,3c189bcebafc2689,kaggle_pk,abacus multimedia,Animator 2D,IT,Islamabad,Pakistan,unknown,Full-time,2.0,0,,5700.0,7000.0,PKR,year,structured,76200.0,train
+True,538a9952fc6089b9,kaggle_pk,cass group solutions,Online Full Time Eligibility Check & Insurance Verification,Customer Service,Karachi,Pakistan,unknown,Full-time,0.0,0,,6200.0,7500.0,PKR,year,structured,82200.0,train
+True,e15126eed2d2d0a7,kaggle_pk,speed force,Full Stack Developer,Computer Software,Islamabad,Pakistan,unknown,Full-time,1.0,3,JavaScript|Node.js|React,6800.0,8300.0,PKR,year,structured,90600.0,train
+True,29c065249250ca89,kaggle_pk,systems junction,Social Media Marketing Intern,Media,Lahore,Pakistan,unknown,Full-time,1.0,0,,5400.0,6700.0,PKR,year,structured,72600.0,train
+True,096a70dc33f61b2d,kaggle_pk,tossdown technologies,Content Manager,IT,Lahore,Pakistan,unknown,Full-time,1.0,0,,6700.0,8200.0,PKR,year,structured,89400.0,train
+True,8fae82fade231aaf,kaggle_pk,ams power industrial engineering pvt ltd,Online Full Time Technical Product Manager For Iot,Engineering,Lahore,Pakistan,unknown,Full-time,6.0,0,,6600.0,8100.0,PKR,year,structured,88200.0,test
+True,0df198154e5f2122,kaggle_pk,aura communication,Social Media Executive/Manager,Marketing,Lahore,Pakistan,unknown,Full-time,1.0,0,,6100.0,7400.0,PKR,year,structured,81000.0,train
+True,905f0caabc09fe27,kaggle_pk,universal fire protection,SEO Internees,Security,Lahore,Pakistan,unknown,Full-time,0.0,0,,5400.0,6600.0,PKR,year,structured,72000.0,test
+True,191fbff7691e684f,kaggle_pk,the arts gaming,Wordpress Theme Customization,Web & E-commerce,Attock,Pakistan,unknown,Full-time,1.0,0,,3000.0,3600.0,PKR,year,structured,39600.0,train
+True,a3dc27158453c06c,kaggle_pk,technobird,Online Bidder / Business Development Executive - Upwork,Web & E-commerce,Islamabad,Pakistan,unknown,Full-time,1.0,0,,6200.0,7600.0,PKR,year,structured,82800.0,test
+True,d74c5d4b2da3610c,kaggle_pk,shapes health studio,Front Desk Officer,Healthcare,Lahore,Pakistan,unknown,Full-time,1.0,0,,6500.0,7900.0,PKR,year,structured,86400.0,train
+True,3c4d535fc8c5072a,kaggle_pk,posting_3c4d535fc8c5072a,SOC Specialist,Telecom,Islamabad,Pakistan,unknown,Full-time,2.0,0,,4700.0,5700.0,PKR,year,structured,62400.0,train
+True,5e2bdc1b6e210086,kaggle_pk,madina glass industries,Autocad Draftsman,Autos,Lahore,Pakistan,unknown,Full-time,2.0,0,,6500.0,8000.0,PKR,year,structured,87000.0,train
+True,6c5ca3235d590da3,kaggle_pk,alpha enterprises pvt ltd,CCTV Electrician,Maintenance,Karachi,Pakistan,unknown,Full-time,0.0,1,Excel,4600.0,5600.0,PKR,year,structured,61200.0,train
+True,ead1383f3a8b39db,kaggle_pk,h accountancy ltd,Data Input Officer,Accounting,Lahore,Pakistan,unknown,Full-time,0.0,0,,6900.0,8500.0,PKR,year,structured,92400.0,train
