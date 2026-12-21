@@ -1,17 +1,23 @@
-"""Paths, loading and figure saving for the EDA."""
+"""This file is a helper/utility module for Exploratory Data Analysis (EDA) inthe project.
+Its job is to provide reusable functions for:
+1. Defining file paths.
+2. Loading the transformed jobs dataset.
+3. Converting skills from strings into Python lists.
+4. Filtering Pakistani tech jobs.
+5. Saving visualizations."""
 from __future__ import annotations
 
-import ast
+import ast #safely converts Python-like text into Python objects.
 from pathlib import Path
 
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
-DATA_PATH = ROOT / "data" / "transformed" / "jobs_final.csv"   # change here for the full data
-FIG_DIR = ROOT / "reports" / "findings" / "figures"
+DATA_PATH = ROOT / "data" / "transformed" / "jobs_final.csv"   # DATA_PATH points to  transformed CSV file.
+FIG_DIR = ROOT / "reports" / "findings" / "figures" #points to the folder where EDA graphs will be saved.
 
 # Kaggle covers all industries, so Pakistan skill analysis should use tech categories only.
-TECH_CATEGORIES = ["IT", "Computer Software", "Web & E-commerce", "Engineering", "Telecom"]
+TECH_CATEGORIES = ["IT", "Computer Software", "Web & E-commerce", "Engineering", "Telecom" ]
 
 
 def parse_list(x) -> list:
@@ -21,7 +27,7 @@ def parse_list(x) -> list:
     if x is None or (isinstance(x, float) and pd.isna(x)) or x == "":
         return []
     try:
-        value = ast.literal_eval(x)
+        value = ast.literal_eval(x) #eval() can execute arbitrary Python expressions, whereas ast.literal_eval() only evaluates Python literals.
     except (ValueError, SyntaxError):
         return []
     return value if isinstance(value, list) else []
@@ -55,3 +61,4 @@ def save_fig(name: str, fig_dir: Path | None = None) -> Path:
     out = out_dir / f"{name}.png"
     plt.savefig(out, bbox_inches="tight")
     return out
+    #This is a helper file. Instead of writing the same path definitions, parsing logic, filtering logic, and figure-saving code in every EDA notebook or script ,  we define them once and reuse them.
