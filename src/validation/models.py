@@ -1,15 +1,21 @@
 from datetime import datetime
-from typing import Literal, Optional #  li8teral restrcits values to specific choices only  , OPTIONAL allows field or "none "
-#field_validator  Validates individual fields ,  model _ validator  validates the relationship between fields 
-from pydantic import BaseModel, field_validator, model_validator
+from typing import Literal, Optional
 
-#defines how every job record should look like 
+from pydantic import BaseModel, Field, field_validator, model_validator
+
+
 class JobPosting(BaseModel):
-    posting_id: str
+    # Required identifiers
+    posting_id: str = Field(min_length=1)
     source: Literal["remotive", "arbeitnow", "kaggle_pk"]
     source_url: Optional[str] = None
-    title: str
-    description: str
+
+    # Required text fields — min_length=1 rejects empty strings at the Field level
+    # before the whitespace validator runs (belt-and-braces).
+    title: str = Field(min_length=1)
+    description: str = Field(min_length=1)
+
+    # Optional descriptive fields
     company_name: Optional[str] = None
     category: Optional[str] = None
     tags: list[str] = []
@@ -19,13 +25,23 @@ class JobPosting(BaseModel):
     work_mode: Literal["remote", "onsite", "hybrid", "unknown"] = "unknown"
     employment_type: Optional[str] = None
     experience: Optional[str] = None
-    salary_min: Optional[float] = None
-    salary_max: Optional[float] = None
+
+    # Salary — ge=0 means "greater than or equal to 0"; missing stays None
+    salary_min: Optional[float] = Field(default=None, ge=0)
+    salary_max: Optional[float] = Field(default=None, ge=0)
     currency: Optional[str] = None
     salary_text: Optional[str] = None
+
     posted_at: Optional[datetime] = None
     language: Optional[Literal["en", "de"]] = None
-#@ = decorator; attaches validation behavior to a method.
+
+    # ------------------------------------------------------------------
+    # Validators kept as-is because Field() alone can't express them:
+    # 1. not_blank — strips and checks for whitespace-only strings
+    # 2. not_in_future — posted_at must be in the past
+    # 3. salary_order — salary_min <= salary_max (cross-field rule)
+    # ------------------------------------------------------------------
+
     @field_validator("title", "description")
     @classmethod
     def not_blank(cls, v: str) -> str:
@@ -34,13 +50,6 @@ class JobPosting(BaseModel):
             raise ValueError("must not be empty")
         return v
 
-    @field_validator("salary_min", "salary_max")
-    @classmethod
-    def non_negative(cls, v):
-        if v is not None and v < 0:
-            raise ValueError("salary must not be negative")
-        return v
-# prevents negative salaries 
     @field_validator("posted_at")
     @classmethod
     def not_in_future(cls, v):
@@ -50,10 +59,10 @@ class JobPosting(BaseModel):
         if v > now:
             raise ValueError("posted_at is in the future")
         return v
-#prevents date time to be in future 
-    @model_validator(mode="after") #mode="after" = validates after the model's fields have been processed.
+
+    @model_validator(mode="after")
     def salary_order(self):
         if self.salary_min is not None and self.salary_max is not None:
             if self.salary_min > self.salary_max:
                 raise ValueError("salary_min is greater than salary_max")
-        return self #prevents min to exceeed max,  
+        return self

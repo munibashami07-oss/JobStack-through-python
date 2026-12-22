@@ -135,13 +135,15 @@ def test_standardize_work_mode_unknown():
 
 def test_missing_salary_is_not_zero():
     # As per data contract: "Missing salary is null, never 0"
+    # After pd.to_numeric coercion, None becomes NaN (a float), not Python None.
+    # We use pd.isna() which covers both None and NaN.
     df = pd.DataFrame([
         {"salary_min": None, "salary_max": None, "city": "   ", "tags": None}
     ])
     cleaned = handle_missing_values(df)
 
-    assert cleaned["salary_min"].iloc[0] is None
-    assert cleaned["salary_max"].iloc[0] is None
+    assert pd.isna(cleaned["salary_min"].iloc[0])
+    assert pd.isna(cleaned["salary_max"].iloc[0])
     assert cleaned["city"].iloc[0] is None
     assert cleaned["tags"].iloc[0] == []
 

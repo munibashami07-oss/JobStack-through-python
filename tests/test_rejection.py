@@ -42,10 +42,13 @@ def reasons(record: dict) -> list[str]:
 
 BAD_CASES = [
     pytest.param({"title": "   "}, "title", "must not be empty", id="blank-title"),
-    pytest.param({"title": ""}, "title", "must not be empty", id="empty-title"),
+    # Field(min_length=1) now fires before the not_blank validator, so the message
+    # from pydantic's built-in constraint is used for a truly empty string:
+    pytest.param({"title": ""}, "title", "character", id="empty-title"),
     pytest.param({"description": "  "}, "description", "must not be empty", id="blank-description"),
-    pytest.param({"salary_min": -1}, "salary_min", "must not be negative", id="negative-salary-min"),
-    pytest.param({"salary_max": -1}, "salary_max", "must not be negative", id="negative-salary-max"),
+    # Field(ge=0) fires before the non_negative validator; pydantic message used:
+    pytest.param({"salary_min": -1}, "salary_min", "greater than or equal", id="negative-salary-min"),
+    pytest.param({"salary_max": -1}, "salary_max", "greater than or equal", id="negative-salary-max"),
     pytest.param({"salary_min": 100, "salary_max": 50}, "record", "greater than", id="min-above-max"),
     pytest.param({"salary_min": "abc"}, "salary_min", "", id="non-numeric-salary"),
     pytest.param({"posted_at": "2999-01-01T00:00:00"}, "posted_at", "in the future", id="future-date"),

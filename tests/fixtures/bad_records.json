@@ -1,0 +1,78 @@
+[
+  {
+    "_fixture_note": "TEST DATA ONLY — never mix into real ingestion",
+    "id": "bad_01",
+    "broken_field": "title",
+    "broken_rule": "blank title",
+    "record": {
+      "posting_id": "bad_01",
+      "source": "remotive",
+      "title": "   ",
+      "description": "Some description"
+    }
+  },
+  {
+    "_fixture_note": "TEST DATA ONLY — never mix into real ingestion",
+    "id": "bad_02",
+    "broken_field": "description",
+    "broken_rule": "empty description",
+    "record": {
+      "posting_id": "bad_02",
+      "source": "remotive",
+      "title": "Data Analyst",
+      "description": ""
+    }
+  },
+  {
+    "_fixture_note": "TEST DATA ONLY — never mix into real ingestion",
+    "id": "bad_03",
+    "broken_field": "salary_min",
+    "broken_rule": "negative salary",
+    "record": {
+      "posting_id": "bad_03",
+      "source": "arbeitnow",
+      "title": "Engineer",
+      "description": "Build things",
+      "salary_min": -100
+    }
+  },
+  {
+    "_fixture_note": "TEST DATA ONLY — never mix into real ingestion",
+    "id": "bad_04",
+    "broken_field": "salary_min > salary_max",
+    "broken_rule": "salary range inverted",
+    "record": {
+      "posting_id": "bad_04",
+      "source": "kaggle_pk",
+      "title": "Manager",
+      "description": "Lead the team",
+      "salary_min": 5000,
+      "salary_max": 1000
+    }
+  },
+  {
+    "_fixture_note": "TEST DATA ONLY — never mix into real ingestion",
+    "id": "bad_05",
+    "broken_field": "posted_at",
+    "broken_rule": "date in the future",
+    "record": {
+      "posting_id": "bad_05",
+      "source": "remotive",
+      "title": "Developer",
+      "description": "Write code",
+      "posted_at": "2999-12-31T00:00:00"
+    }
+  },
+  {
+    "_fixture_note": "TEST DATA ONLY — never mix into real ingestion",
+    "id": "bad_06",
+    "broken_field": "source",
+    "broken_rule": "unknown source",
+    "record": {
+      "posting_id": "bad_06",
+      "source": "linkedin",
+      "title": "Analyst",
+      "description": "Analyse data"
+    }
+  }
+]
