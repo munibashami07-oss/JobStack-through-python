@@ -1,6 +1,7 @@
-"""Skill demand, co-occurrence and role-specific skills (lift).
-
-All results describe association in advertised postings, not requirements or causes.
+""" performs Skill Demand Analysis, Skill Co-occurrence Analysis, and Role-Specific Skill Analysis
+Which skills appear most frequently in job postings?
+Which skills are commonly advertised together?
+Which skills are unusually associated with a particular job category?
 """
 from __future__ import annotations
 
@@ -18,8 +19,8 @@ SOFT_SKILLS = {"Communication", "Teamwork", "Problem Solving"}
 def skill_demand(frame: pd.DataFrame, top: int = 15):
     """Percent of postings (in `frame`) mentioning each skill. Returns (pct Series, n postings)."""
     n = len(frame)
-    counts = frame.explode("skills")["skills"].value_counts().head(top)
-    return (counts / n * 100).round(1), n
+    counts = frame.explode("skills")["skills"].value_counts().head(top) #explode() It converts each element of a list into a separate row , Counts and keeps the top 15 by default.
+    return (counts / n * 100).round(1), n #the percentage of postings mentioning a skill, not the percentage of companies requiring it.
 
 
 def plot_skills(frame: pd.DataFrame, title: str, fname: str | None = None, top: int = 15, show: bool = True):
