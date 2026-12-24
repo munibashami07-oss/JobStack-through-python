@@ -1,0 +1,6 @@
+model,threshold,precision,recall,f1,false_positives,false_negatives,roc_auc,f1_ci_low,f1_ci_high,test_pairs
+rule-required-overlap,0.6667,0.786,0.688,0.733,9,15,0.837,0.627,0.821,96
+project2-job-fit,0.667,0.786,0.688,0.733,9,15,0.837,0.627,0.821,96
+logistic-regression,0.4283,0.741,0.896,0.811,15,5,0.904,0.736,0.891,96
+pytorch-v1 (Person 2),0.2195,0.708,0.958,0.814,19,2,0.907,0.752,0.889,96
+pytorch-tuned,0.2086,0.75,0.938,0.833,15,3,0.926,0.771,0.904,96

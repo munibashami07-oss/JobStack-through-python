@@ -1,5 +1,3 @@
-numpy
-scikit-learn
-optuna
-mlflow
-pytest
+optuna>=4.0
+mlflow>=3.0
+matplotlib>=3.8

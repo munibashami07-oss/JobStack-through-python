@@ -1,0 +1,112 @@
+{
+  "schema_version": "p3-model-1",
+  "model_config": {
+    "vocab_size": 15,
+    "embedding_dim": 32,
+    "pooling": "mean",
+    "hidden_sizes": [
+      32,
+      16
+    ],
+    "activation": "relu",
+    "dropout": 0.277275750071199,
+    "norm": "none",
+    "use_skill_embeddings": true,
+    "use_numeric": true,
+    "numeric_dim": 10,
+    "shared_encoder": true,
+    "max_skills": 32
+  },
+  "train_config": {
+    "seed": 42,
+    "epochs": 200,
+    "batch_size": 16,
+    "learning_rate": 0.002549160183926901,
+    "weight_decay": 0.00018774920959143443,
+    "scheduler": "plateau",
+    "scheduler_patience": 5,
+    "scheduler_factor": 0.5,
+    "grad_clip": 1.0,
+    "early_stopping_patience": 15,
+    "min_delta": 0.0001,
+    "class_weight": "none",
+    "device": "cpu"
+  },
+  "preprocessor": {
+    "features": [
+      "f_overlap_required",
+      "f_n_missing_required",
+      "f_n_job_skills",
+      "f_n_candidate_skills",
+      "f_exp_compat",
+      "f_candidate_exp_years",
+      "f_job_exp_years"
+    ],
+    "median": [
+      0.5,
+      1.0,
+      2.0,
+      3.0,
+      0.3500000000000002,
+      2.9,
+      2.0
+    ],
+    "mean": [
+      0.4965435606060606,
+      1.4886363636363635,
+      2.9545454545454546,
+      3.2613636363636362,
+      0.3647727272727259,
+      3.077556818181816,
+      2.1363636363636362
+    ],
+    "std": [
+      0.37694347062512984,
+      1.542903978201633,
+      1.8702764192219026,
+      1.818430380736852,
+      0.834455425674743,
+      1.9107892667093607,
+      1.0355259772631378
+    ]
+  },
+  "vocabulary": [
+    "AWS",
+    "C#",
+    "C++",
+    "Communication",
+    "Excel",
+    "Git",
+    "Java",
+    "JavaScript",
+    "Node.js",
+    "PHP",
+    "Python",
+    "React",
+    "SQL",
+    "Teamwork",
+    "TypeScript"
+  ],
+  "vocab_min_count": 3,
+  "label_info": {
+    "label_source": "proxy_same_origin_sampling",
+    "is_synthetic": true
+  },
+  "metrics": {
+    "best_epoch": 25,
+    "train": {
+      "loss": 0.07300566407767209,
+      "accuracy": 0.96875,
+      "auc": 0.9968685433884298,
+      "n": 352
+    },
+    "val": {
+      "loss": 0.09288678566614787,
+      "accuracy": 0.9583333333333334,
+      "auc": 0.9965277777777778,
+      "n": 48
+    }
+  },
+  "created_utc": "2026-12-24T12:43:00+00:00",
+  "torch_version": "2.16.0+cpu"
+}
