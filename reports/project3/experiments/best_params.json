@@ -1,0 +1,16 @@
+{
+  "study_run_id": "71765602ea374c80b03b0f5d3232e1fd",
+  "best_trial": 11,
+  "best_cv_loss": 0.2876257706772197,
+  "best_params": {
+    "embedding_dim": 32,
+    "hidden_sizes": "32-16",
+    "dropout": 0.277275750071199,
+    "learning_rate": 0.002549160183926901,
+    "weight_decay": 0.00018774920959143443,
+    "batch_size": 16
+  },
+  "completed": 30,
+  "failed": 0,
+  "pruned": 0
+}
