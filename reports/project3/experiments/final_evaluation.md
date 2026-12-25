@@ -8,6 +8,13 @@
 - Splits by job group (Person 1), seed 42
 - Each model's threshold was chosen on validation data; test data was not used for tuning
 
+## Class balance
+| Split | Pairs | Match (1) | No match (0) |
+|---|---|---|---|
+| train | 352 | 176 | 176 |
+| validation | 48 | 24 | 24 |
+| test | 96 | 48 | 48 |
+
 ## Test results
 | Model | Precision | Recall | F1 (95% interval) | ROC-AUC | False positives | False negatives |
 |---|---|---|---|---|---|---|
@@ -26,7 +33,14 @@ Highest test F1: pytorch-tuned (0.833). Its interval overlaps with: rule-require
 - Curves: loss_curves.png
 - Controls used: early stopping, dropout, weight decay
 
-## Errors of the tuned model
+## Error analysis of the tuned model
+- 15 false positives and 3 false negatives, at a threshold of 0.209 chosen for F1 on validation data
+- False positives: in 13 of 15 the candidate has at least half of the job's skills, and in 3 all of them. These pairs look like matches from skills alone, but the proxy label is 0 because the candidate was not generated from that job
+- 5 of 15 false positives score below 0.5, so they come from the low threshold. A higher threshold would remove them but could miss more true matches
+- False negatives: in 3 of 3 the candidate has half or fewer of the job's skills, so the pair looks weak although its proxy label is 1
+- Part of the error therefore comes from the proxy labels, not only from the model
+
+### All wrong predictions
 | Pair | Label | Score | Job skills | Candidate skills |
 |---|---|---|---|---|
 | senior-product-designer-289488__neg1 | 0 | 0.716 | Communication, Teamwork | Communication |
@@ -50,7 +64,8 @@ Highest test F1: pytorch-tuned (0.833). Its interval overlaps with: rule-require
 
 ## Selected model
 - Checkpoint: models/project3/matching_model_tuned.pt
-- MLflow run ID: a6592ea764e34fea8dbfd71e4317849a (model URI: runs:/a6592ea764e34fea8dbfd71e4317849a/model)
+- MLflow run ID: d33b2e58577d4c528b160d19a80cda74 (model URI: runs:/d33b2e58577d4c528b160d19a80cda74/model)
+- MLflow registered model: project3-matching-model, version 1
 
 ## Limitations
 - No real candidates or hiring outcomes; skill overlap built the labels, so overlap rules are favoured
