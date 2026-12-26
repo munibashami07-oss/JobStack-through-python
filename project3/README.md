@@ -103,3 +103,30 @@ Job data originates from:
   Project 2 output — supplementary, narrower scope)
 
 Neither file is copied. Paths are configured in `project3/features/config.py`.
+
+## Tuning, evaluation and MLflow (Person 3)
+
+Run from the repository root:
+
+```bash
+# Install
+pip install -r project3/requirements-project3.txt -r requirements-person3.txt
+
+# Everything: 30-trial Optuna study, final evaluation, model load check
+python -m project3.experiments.run_all
+
+# Or one step at a time
+python -m project3.experiments.run_study --trials 30
+python -m project3.evaluation.final_evaluation
+python -m project3.experiments.load_model      # loads the MLflow model and scores a demo pair
+
+# Open the MLflow UI, then go to http://127.0.0.1:5000
+mlflow ui --backend-store-uri sqlite:///mlflow.db
+```
+
+- MLflow experiment: `project3-matching`. Registered model: `project3-matching-model`.
+- `mlflow.db` and `mlruns/` stay on your computer and are not committed. On a new
+  computer, run `run_all` first, otherwise the UI and `load_model` have nothing to show.
+- Reports: `reports/project3/experiments/`. Selected checkpoint:
+  `models/project3/matching_model_tuned.pt`.
+- Labels are proxy/synthetic. Scores are not hiring probabilities.

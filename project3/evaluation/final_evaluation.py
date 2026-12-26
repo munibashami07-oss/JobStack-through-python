@@ -24,10 +24,39 @@ from project3.model.reference_model import LogisticReference
 from project3.model.train import train
 
 CHECKPOINT = MODEL_DIR / "matching_model_tuned.pt"
+REGISTERED_NAME = "project3-matching-model"
 
 
 def neural_scores(scorer, pairs):
     return np.array([r["score"] for r in scorer.score_pairs(pairs)])
+
+
+def skill_share(pair):
+    """Share of the job's skills that the candidate has."""
+    return len(set(pair.job_skills) & set(pair.candidate_skills)) / max(len(set(pair.job_skills)), 1)
+
+
+def error_analysis(pairs, scores, predicted, threshold):
+    """Describe the wrong predictions using counts from this run only."""
+    false_pos = [(p, s) for p, s, g in zip(pairs, scores, predicted) if g and not p.label]
+    false_neg = [(p, s) for p, s, g in zip(pairs, scores, predicted) if not g and p.label]
+    lines = [f"- {len(false_pos)} false positives and {len(false_neg)} false negatives, "
+             f"at a threshold of {threshold:.3f} chosen for F1 on validation data"]
+    if false_pos:
+        half = sum(skill_share(p) >= 0.5 for p, _ in false_pos)
+        full = sum(skill_share(p) == 1 for p, _ in false_pos)
+        low = sum(s < 0.5 for _, s in false_pos)
+        lines += [f"- False positives: in {half} of {len(false_pos)} the candidate has at least half of the job's "
+                  f"skills, and in {full} all of them. These pairs look like matches from skills alone, but the "
+                  "proxy label is 0 because the candidate was not generated from that job",
+                  f"- {low} of {len(false_pos)} false positives score below 0.5, so they come from the low threshold. "
+                  "A higher threshold would remove them but could miss more true matches"]
+    if false_neg:
+        few = sum(skill_share(p) <= 0.5 for p, _ in false_neg)
+        lines.append(f"- False negatives: in {few} of {len(false_neg)} the candidate has half or fewer of the job's skills, "
+                     "so the pair looks weak although its proxy label is 1")
+    lines.append("- Part of the error therefore comes from the proxy labels, not only from the model")
+    return "\n".join(lines)
 
 
 def main():
@@ -81,6 +110,11 @@ def main():
     errors = [f"| {p.pair_id} | {p.label} | {s:.3f} | {', '.join(p.job_skills)} | {', '.join(p.candidate_skills)} |"
               for p, s, guess in zip(test, test_scores["pytorch-tuned"], predicted) if guess != bool(p.label)]
 
+    analysis = error_analysis(test, test_scores["pytorch-tuned"], predicted, thresholds["pytorch-tuned"])
+    balance = "\n".join(f"| {name} | {len(parts[key])} | {sum(p.label for p in parts[key])} | "
+                        f"{sum(not p.label for p in parts[key])} |"
+                        for name, key in (("train", "train"), ("validation", "val"), ("test", "test")))
+
     with mlflow.start_run(run_name="final-tuned-model") as run:
         mlflow.set_tags({"stage": "final", "labels": "proxy-synthetic"})
         mlflow.log_params(best["best_params"])
@@ -88,7 +122,9 @@ def main():
             mlflow.log_metrics({"train_loss": h["train_loss"], "val_loss": h["val_loss"]}, step=h["epoch"])
         tuned_row = next(r for r in rows if r["model"] == "pytorch-tuned")
         mlflow.log_metrics({f"test_{k}": tuned_row[k] for k in ("precision", "recall", "f1", "roc_auc")})
-        mlflow.pytorch.log_model(result.model.eval(), name="model", serialization_format="pickle")
+        logged = mlflow.pytorch.log_model(result.model.eval(), name="model", serialization_format="pickle",
+                                          registered_model_name=REGISTERED_NAME)
+        version = logged.registered_model_version
         for row in rows[:-1]:
             with mlflow.start_run(run_name=row["model"], nested=True):
                 mlflow.set_tags({"stage": "baseline"})
@@ -114,6 +150,11 @@ def main():
 - Splits by job group (Person 1), seed {SEED}
 - Each model's threshold was chosen on validation data; test data was not used for tuning
 
+## Class balance
+| Split | Pairs | Match (1) | No match (0) |
+|---|---|---|---|
+{balance}
+
 ## Test results
 | Model | Precision | Recall | F1 (95% interval) | ROC-AUC | False positives | False negatives |
 |---|---|---|---|---|---|---|
@@ -128,7 +169,10 @@ def main():
 - Curves: loss_curves.png
 - Controls used: early stopping, dropout, weight decay
 
-## Errors of the tuned model
+## Error analysis of the tuned model
+{analysis}
+
+### All wrong predictions
 | Pair | Label | Score | Job skills | Candidate skills |
 |---|---|---|---|---|
 {chr(10).join(errors) if errors else '| none | | | | |'}
@@ -136,6 +180,7 @@ def main():
 ## Selected model
 - Checkpoint: models/project3/matching_model_tuned.pt
 - MLflow run ID: {run.info.run_id} (model URI: runs:/{run.info.run_id}/model)
+- MLflow registered model: {REGISTERED_NAME}, version {version}
 
 ## Limitations
 - No real candidates or hiring outcomes; skill overlap built the labels, so overlap rules are favoured
@@ -145,7 +190,8 @@ def main():
 """, encoding="utf-8")
         mlflow.log_artifacts(str(REPORT_DIR), artifact_path="reports")
         mlflow.log_artifact(str(CHECKPOINT), artifact_path="checkpoint")
-    (REPORT_DIR / "selected_run.json").write_text(json.dumps({"run_id": run.info.run_id}), encoding="utf-8")
+    (REPORT_DIR / "selected_run.json").write_text(json.dumps(
+        {"run_id": run.info.run_id, "registered_model": REGISTERED_NAME, "version": version}, indent=2), encoding="utf-8")
 
     for row in rows:
         print(f"{row['model']:<24} F1={row['f1']}  AUC={row['roc_auc']}")
