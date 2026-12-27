@@ -27,16 +27,46 @@ def test_alias_match():
     assert path == "alias"
 
 
-def test_alias_match_dotnet():
-    canon, path = normalise_skill(".net")
-    assert canon == "C#"
-    assert path == "alias"
+def test_alias_match_dotnet_family_resolves_to_dotnet_canonical():
+    """Project 1's SKILL_DICTIONARY defines '.NET' as its own canonical skill
+    with aliases '.net', 'dotnet', 'asp.net'; every spelling must resolve to
+    '.NET' and never to 'C#'."""
+    for raw, expected_path in [(".net", None), (".NET", "exact"), ("dotnet", "alias"),
+                                ("asp.net", "alias")]:
+        canon, path = normalise_skill(raw)
+        assert canon == ".NET", f"{raw!r} -> {canon!r}, expected '.NET'"
+        if expected_path:
+            assert path == expected_path, f"{raw!r} path {path!r} != {expected_path!r}"
+
+
+def test_csharp_aliases_still_resolve_to_csharp():
+    for raw in ("c sharp", "csharp", "c#", "C#"):
+        canon, _ = normalise_skill(raw)
+        assert canon == "C#", f"{raw!r} -> {canon!r}, expected 'C#'"
+
+
+def test_dotnet_no_longer_maps_to_csharp():
+    canon, _ = normalise_skill("dotnet")
+    assert canon != "C#"
 
 
 def test_unmapped_skill():
     canon, path = normalise_skill("Haskell")
     assert canon is None
     assert path == "unmapped"
+
+
+@pytest.mark.parametrize("raw", ["Accounts", "Sports", "Happy", "Documents"])
+def test_alias_is_not_matched_inside_a_word(raw):
+    assert normalise_skill(raw) == (None, "unmapped")
+
+
+@pytest.mark.parametrize("raw, expected", [
+    ("AWS cloud services", "AWS"), ("React.js developer", "React"), (".NET Core", ".NET"),
+    ("unix/linux", "Linux"), ("MS Excel (advanced)", "Excel"),
+])
+def test_alias_is_matched_as_a_whole_word_in_a_phrase(raw, expected):
+    assert normalise_skill(raw) == (expected, "alias")
 
 
 def test_empty_string_is_unmapped():
@@ -144,16 +174,3 @@ def test_vocab_skill_overlap_zero(fitted_vocab):
 def test_vocab_skill_overlap_empty_job_skills(fitted_vocab):
     result = fitted_vocab.skill_overlap([], ["Python"])
     assert result["overlap_ratio"] == 0.0  # 0 required → 0 by convention
-
-
-@pytest.mark.parametrize("raw", ["Accounts", "Sports", "Happy", "Documents"])
-def test_alias_is_not_matched_inside_a_word(raw):
-    assert normalise_skill(raw) == (None, "unmapped")
-
-
-@pytest.mark.parametrize("raw, expected", [
-    ("AWS cloud services", "AWS"), ("React.js developer", "React"), (".NET Core", "C#"),
-    ("unix/linux", "Linux"), ("MS Excel (advanced)", "Excel"),
-])
-def test_alias_is_matched_as_a_whole_word_in_a_phrase(raw, expected):
-    assert normalise_skill(raw) == (expected, "alias")
