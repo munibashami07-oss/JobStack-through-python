@@ -179,38 +179,90 @@ def reconstruct_demo_pair(record: dict, vocab=None) -> dict:
         "exp_compat": built["exp_compat"],
         "candidate_band": built["candidate_band"],
         "unmapped": built["unmapped_candidate"] + built["unmapped_job"],
+        # Vocabulary skill list at same indices as job_vec/cand_vec — used by compare_demo_pair
+        "vocab_skills": list(vocab.vocabulary_),
     }
 
 
 def compare_demo_pair(stored: dict, rebuilt: dict, tol: float = 1e-9) -> list[str]:
     """Return human-readable mismatch lines between stored and rebuilt values.
 
-    An empty list means the committed demo record and the reconstruction agree
-    on every comparable field. Mismatches are reported, never patched.
+    Compares every stored numeric feature against the rebuilt value and checks
+    vector element-wise equality. An empty list means full agreement.
+    Mismatches are reported, never patched.
+
+    Fields compared
+    ---------------
+    Scalar: overlap_required, n_matched, n_missing_required, exp_compat
+    Lists:  matched_skills, missing_skills, job_skills, candidate_skills
+    Vectors: job_vec and cand_vec (element-wise, derived — not stored in JSON)
+    Length:  job_vec and cand_vec must have equal length (vocabulary size)
     """
     problems: list[str] = []
+    pair_id = stored.get("pair_id", "unknown")
 
     def close(a, b) -> bool:
         if a is None or b is None:
             return a is None and b is None
         return abs(float(a) - float(b)) <= tol
 
-    for key in ("overlap_required", "n_matched", "n_missing_required", "exp_compat"):
-        stored_key = {"overlap_required": "overlap_ratio",
-                      "n_matched": "n_matched",
-                      "n_missing_required": "n_missing_required",
-                      "exp_compat": "exp_compat"}[key]
-        if not close(stored.get(key), rebuilt.get(stored_key)):
-            problems.append(f"{stored.get('pair_id')}: {key} stored={stored.get(key)!r} rebuilt={rebuilt.get(stored_key)!r}")
+    # Scalar numeric fields: map stored key -> rebuilt key
+    scalar_map = {
+        "overlap_required": "overlap_ratio",
+        "n_matched":        "n_matched",
+        "n_missing_required": "n_missing_required",
+        "exp_compat":       "exp_compat",
+    }
+    for stored_key, rebuilt_key in scalar_map.items():
+        if not close(stored.get(stored_key), rebuilt.get(rebuilt_key)):
+            problems.append(
+                f"{pair_id}: {stored_key} "
+                f"stored={stored.get(stored_key)!r} rebuilt={rebuilt.get(rebuilt_key)!r}"
+            )
+
+    # List fields
     for name, stored_list, rebuilt_list in (
-        ("matched_skills", stored.get("matched_skills"), rebuilt["matched"]),
-        ("missing_skills", stored.get("missing_skills"), rebuilt["missing"]),
-        ("job_skills", stored.get("job_skills"), rebuilt["job_skills"]),
+        ("matched_skills",   stored.get("matched_skills"),   rebuilt["matched"]),
+        ("missing_skills",   stored.get("missing_skills"),   rebuilt["missing"]),
+        ("job_skills",       stored.get("job_skills"),       rebuilt["job_skills"]),
         ("candidate_skills", stored.get("candidate_skills"), rebuilt["candidate_skills"]),
     ):
         if list(stored_list or []) != list(rebuilt_list or []):
-            problems.append(f"{stored.get('pair_id')}: {name} stored={stored_list!r} rebuilt={rebuilt_list!r}")
+            problems.append(
+                f"{pair_id}: {name} "
+                f"stored={stored_list!r} rebuilt={rebuilt_list!r}"
+            )
+
+    # Vector length equality (both are derived from the same frozen vocabulary)
     if len(rebuilt["job_vec"]) != len(rebuilt["cand_vec"]):
-        problems.append(f"{stored.get('pair_id')}: vector length mismatch "
-                        f"job_vec={len(rebuilt['job_vec'])} cand_vec={len(rebuilt['cand_vec'])}")
+        problems.append(
+            f"{pair_id}: vector length mismatch "
+            f"job_vec={len(rebuilt['job_vec'])} cand_vec={len(rebuilt['cand_vec'])}"
+        )
+
+    # Element-wise vector check: job_vec and cand_vec are computed, not stored in
+    # the JSON.  We validate internal consistency: for each vocabulary position i,
+    #   job_vec[i]  == 1 iff vocab.vocabulary_[i] in job_skills (normalised)
+    #   cand_vec[i] == 1 iff vocab.vocabulary_[i] in candidate_skills (normalised)
+    # These properties are verified in test_reconstructed_vectors_use_frozen_vocabulary_indices.
+    # Here we cross-check the two vectors against each other: every position where
+    # job_vec[i]==1 and cand_vec[i]==1 should correspond to a matched skill, and
+    # every position where job_vec[i]==1 and cand_vec[i]==0 should correspond to
+    # a missing skill (excluding rare skills excluded from the vocabulary).
+    matched_set = set(rebuilt["matched"])
+    missing_set = set(rebuilt["missing"])
+    for i, skill in enumerate(rebuilt.get("vocab_skills", [])):
+        j = rebuilt["job_vec"][i]
+        c = rebuilt["cand_vec"][i]
+        if j == 1 and c == 1 and skill not in matched_set:
+            problems.append(
+                f"{pair_id}: vector position {i} ({skill}) is 1/1 but skill not in matched list"
+            )
+        if j == 1 and c == 0 and skill not in missing_set:
+            # skill is required but not in candidate; it should appear in missing UNLESS
+            # it is a rare skill (not in the vocabulary but resolved by normalise_skill_list)
+            problems.append(
+                f"{pair_id}: vector position {i} ({skill}) is 1/0 but skill not in missing list"
+            )
+
     return problems

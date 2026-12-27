@@ -110,6 +110,14 @@ def test_demo_file_exists_with_nine_synthetic_pairs():
 
 
 def test_reconstructed_demo_pairs_match_stored_values():
+    """Full regression: every stored numeric field and list must match the rebuild.
+
+    compare_demo_pair now checks: overlap_required, n_matched, n_missing_required,
+    exp_compat (scalars); matched_skills, missing_skills, job_skills,
+    candidate_skills (lists); and cross-validates job_vec/cand_vec against the
+    matched/missing lists. An empty problems list means perfect agreement.
+    Person 1's committed data is never modified to satisfy this test.
+    """
     vocab = load_vocabulary()
     problems: list[str] = []
     per_pair: list[str] = []
@@ -152,11 +160,30 @@ def test_reconstructed_vectors_use_frozen_vocabulary_indices():
     in_vocab = set(vocab.vocabulary_)
     for record in _demo_records():
         rebuilt = reconstruct_demo_pair(record, vocab)
-        assert len(rebuilt["job_vec"]) == len(rebuilt["cand_vec"]) == 15
-        assert sum(rebuilt["job_vec"]) == sum(1 for s in rebuilt["job_skills"] if s in in_vocab)
-        assert sum(rebuilt["cand_vec"]) == sum(1 for s in rebuilt["candidate_skills"] if s in in_vocab)
+        assert len(rebuilt["job_vec"]) == len(rebuilt["cand_vec"]) == 15, (
+            f"{record['pair_id']}: expected 15-element vectors")
+        # vocab_skills must be present and match the frozen vocabulary
+        assert rebuilt["vocab_skills"] == list(vocab.vocabulary_), (
+            f"{record['pair_id']}: vocab_skills mismatch")
+        # Bit-count invariant: sum equals number of job/candidate skills in vocabulary
+        assert sum(rebuilt["job_vec"]) == sum(1 for s in rebuilt["job_skills"] if s in in_vocab), (
+            f"{record['pair_id']}: job_vec sum mismatch")
+        assert sum(rebuilt["cand_vec"]) == sum(1 for s in rebuilt["candidate_skills"] if s in in_vocab), (
+            f"{record['pair_id']}: cand_vec sum mismatch")
+        # Positional cross-check: position i is 1 iff vocab.vocabulary_[i] is in the
+        # respective normalised skill set
+        for i, skill in enumerate(vocab.vocabulary_):
+            expected_job  = 1 if skill in set(rebuilt["job_skills"]) else 0
+            expected_cand = 1 if skill in set(rebuilt["candidate_skills"]) else 0
+            assert rebuilt["job_vec"][i] == expected_job, (
+                f"{record['pair_id']}: job_vec[{i}] ({skill}): "
+                f"expected {expected_job}, got {rebuilt['job_vec'][i]}")
+            assert rebuilt["cand_vec"][i] == expected_cand, (
+                f"{record['pair_id']}: cand_vec[{i}] ({skill}): "
+                f"expected {expected_cand}, got {rebuilt['cand_vec'][i]}")
         # matched set equals vocabulary-normalised intersection of the two skill lists
-        assert set(rebuilt["matched"]) == {s for s in rebuilt["job_skills"] if s in set(rebuilt["candidate_skills"])}
+        assert set(rebuilt["matched"]) == {s for s in rebuilt["job_skills"] if s in set(rebuilt["candidate_skills"])}, (
+            f"{record['pair_id']}: matched set mismatch")
 
 
 def test_missing_lists_include_rare_required_skills_honestly():

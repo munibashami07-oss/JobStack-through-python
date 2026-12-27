@@ -116,6 +116,13 @@ def predict_match(data: object) -> dict:
     )
 
     score, score_notes = explainer.interim_score(built)
+    # score_source is always "interim_feature_formula" here because this service
+    # only calls explainer.interim_score(). It stays "interim_feature_formula"
+    # regardless of model_loader.model_status(), because a loaded artifact is not
+    # used anywhere in this code path yet. That prevents the response from
+    # falsely claiming "trained_model" while the formula drives the number.
+    # When Person 2's model-call branch is actually wired in, this line changes.
+    score_source = "interim_feature_formula"
     warnings = explainer.skill_warnings(built) + list(score_notes)
     if not resolved["candidate_skills"] and resolved["candidate_exp_years"] is None:
         warnings.append("candidate supplied no skills and no experience; overlap and experience terms "
@@ -136,7 +143,7 @@ def predict_match(data: object) -> dict:
         "pair_id": resolved["pair_id"],
         "compatibility_score": score,
         "score_semantics": SCORE_SEMANTICS,
-        "score_source": "trained_model" if model_block["available"] else "interim_feature_formula",
+        "score_source": score_source,
         "matched_skills": built["matched"],
         "missing_skills": built["missing"],
         "contributing_features": explainer.explain_pair(built),

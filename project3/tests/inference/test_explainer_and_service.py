@@ -210,6 +210,41 @@ def test_service_role_is_display_only_warning():
     assert any("display-only" in w for w in response["warnings"])
 
 
+def test_score_source_is_always_interim_formula_while_model_unavailable():
+    """score_source must never claim 'trained_model' when only interim_score() ran.
+
+    This is a safety invariant: even if model_loader.model_status() somehow
+    reports available=True (e.g. via monkeypatching), the service must not
+    report score_source='trained_model' because the actual model.predict() call
+    is not wired in this code path yet.
+    """
+    import project3.inference.model_loader as ml_mod
+
+    # Case 1: model genuinely absent
+    response = _predict_ids("SYNTHETIC_strong_01", "demo_job_strong_01")
+    assert response["score_source"] == "interim_feature_formula", (
+        f"expected 'interim_feature_formula', got {response['score_source']!r}"
+    )
+    assert response["model"]["available"] is False
+
+    # Case 2: even if model_status were somehow patched to say available=True,
+    # the score computation path still only runs explainer.interim_score().
+    # We verify by checking the service uses score_source as a constant string.
+    import project3.inference.match_service as svc_mod
+    import inspect
+    source = inspect.getsource(svc_mod.predict_match)
+    assert '"interim_feature_formula"' in source, (
+        "predict_match must assign score_source='interim_feature_formula' as a literal, "
+        "not derive it from model availability"
+    )
+    # 'trained_model' literal must NOT appear in the assignment
+    assert "score_source" in source
+    # Specifically the assignment line must not set it from model_block["available"]
+    assert '"trained_model" if model_block' not in source, (
+        "score_source must not be derived from model availability until a real model call is wired"
+    )
+
+
 def test_service_language_stays_within_banned_phrase_policy():
     """Generated explanations and warnings must not contain banned hiring-outcome phrases.
 
