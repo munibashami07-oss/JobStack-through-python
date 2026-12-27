@@ -19,11 +19,10 @@ class InvalidMatchInput(MatchServiceError, ValueError):
 
 
 class MatchArtifactUnavailable(MatchServiceError):
-    """The trained matching artifact or its contract is not usable yet.
+    """The tuned trained-model checkpoint is missing or unusable.
 
-    This is the honest, expected state until Person 2 ships the model contract
-    and artifact, and until Person 3 ships the selected artifact. It must map
-    to HTTP 503 later, never to a fabricated score.
+    This maps to HTTP 503 later; inference must never replace it with a
+    fabricated score.
     """
 
 

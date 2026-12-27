@@ -72,6 +72,7 @@ def _response_payload(**overrides):
         "job_id": "demo_job_strong_01",
         "pair_id": "strong_01",
         "compatibility_score": 1.0,
+        "model_logit": 3.25,
         "matched_skills": ["Git", "JavaScript", "Python", "SQL"],
         "missing_skills": [],
         "contributing_features": [
@@ -81,8 +82,8 @@ def _response_payload(**overrides):
         "experience": {"candidate_years": 4.0, "job_minimum_years": 3.0,
                         "band": "junior", "compat_years": 1.0},
         "warnings": [],
-        "model": {"name": None, "available": False,
-                  "artifact_status": "trained artifact absent"},
+        "model": {"name": "matching_model_tuned", "available": True,
+                  "artifact_status": "loaded"},
         "data_provenance": {"job_source": "jobs_featurised.csv",
                             "vocabulary": "skill_vocabulary.json",
                             "labels": "synthetic_demo_only"},
@@ -95,7 +96,8 @@ def _response_payload(**overrides):
 def test_full_response_validates_and_defaults_fill():
     resp = MatchPredictResponse.model_validate(_response_payload())
     assert resp.score_semantics == SCORE_SEMANTICS
-    assert resp.score_source == "interim_feature_formula"
+    assert resp.score_source == "trained_model"
+    assert resp.model_logit == 3.25
     assert resp.limitations == list(LIMITATIONS)
     assert resp.is_synthetic is True
 
@@ -119,13 +121,13 @@ def test_response_rejects_unknown_fields_and_bad_direction():
 
 def test_health_and_model_info_shapes_validate():
     health = MatchHealth.model_validate({
-        "status": "unavailable", "available": False, "model": "match_interim",
+        "status": "unavailable", "available": False, "model": "matching_model_tuned",
         "file_exists": False, "loadable": False, "vocabulary_loadable": True,
         "message": "No trained matching artifact exists yet; interim scoring only.",
     })
     assert health.status == "unavailable"
-    info = MatchModelInfo.model_validate({"model": "match_interim",
+    info = MatchModelInfo.model_validate({"model": "matching_model_tuned",
                                          "interim_score": {"formula": "f"}})
     assert info.evaluation.status == "pending" and info.evaluation.value is None
-    assert info.algorithm == "pending Person 2 contract"
+    assert info.algorithm == "PyTorch MatchingNetwork (p3-model-1)"
     assert "NOT" in " ".join(info.limitations) or "not" in " ".join(info.limitations)

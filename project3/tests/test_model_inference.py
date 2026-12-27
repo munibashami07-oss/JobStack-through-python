@@ -60,6 +60,35 @@ def test_unknown_skills_are_reported_not_dropped_silently(scorer):
     assert any("not in the model vocabulary" in w for w in r["warnings"])
 
 
+def test_scorer_encoding_uses_checkpoint_compatibility_counts(scorer):
+    from project3.model.inference import _validate_pair
+
+    example = _validate_pair({
+        "job_skills": ["Python", ".NET", "Haskell"],
+        "candidate_skills": ["Python", ".NET"],
+    })
+    _, encoded = scorer._logits([example])
+
+    assert encoded.numeric_raw[0, :4].tolist() == [1.0, 0.0, 2.0, 2.0]
+    assert set(encoded.unmapped_job[0]) == {".NET", "Haskell"}
+
+
+def test_tuned_checkpoint_scores_with_training_compatible_numeric_counts():
+    from project3.model.config import MODEL_DIR
+    from project3.model.inference import _validate_pair
+
+    tuned = MatchScorer.from_checkpoint(MODEL_DIR / "matching_model_tuned.pt")
+    pair = {
+        "job_skills": ["Python", ".NET", "Haskell"],
+        "candidate_skills": ["Python", ".NET"],
+    }
+    result = tuned.score(pair)
+
+    assert 0.0 <= result["score"] <= 1.0
+    encoded = tuned._logits([_validate_pair(pair)])[1]
+    assert encoded.numeric_raw[0, :4].tolist() == [1.0, 0.0, 2.0, 2.0]
+
+
 def test_overlong_skill_lists_are_truncated_with_a_warning(scorer):
     many = [f"Skill{i}" for i in range(60)]
     r = scorer.score({"job_skills": ["Python"], "candidate_skills": many})

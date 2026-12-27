@@ -10,16 +10,17 @@ Rules enforced by this module and by its tests:
 * hiring-outcome language is banned outright (see BANNED_PHRASES); the score
   is described only as a feature-based compatibility proxy.
 
-The interim score formula (documented, deterministic, frozen until the
-trained model lands):
+The legacy interim score formula remains documented for reproducibility, but
+`predict_match` no longer calls it. Its outputs are descriptive Person 1
+feature summaries, not attributions for the trained model:
 
     fit = 1.0                      if exp_compat >= 0
         = 0.5                      if exp_compat is unknown
         = max(0, 1 + exp_compat/5) if exp_compat < 0   (compat is clamped to >= -10)
     score = clip(0.7 * overlap_ratio + 0.3 * fit, 0, 1)   # rounded to 4 decimals
 
-`score_source` stays "interim_feature_formula"; it becomes "trained_model"
-only when Person 2's artifact is actually loaded.
+`score_source` is "trained_model" only after the trained scorer returns a
+score. The service reports model unavailability instead of using this formula.
 """
 from __future__ import annotations
 
@@ -87,8 +88,7 @@ def _wording(key: str, built: dict) -> tuple[str | None, str]:
 
     if key == "f_exp_compat":
         if raw is None or (isinstance(raw, float) and math.isnan(raw)):
-            return None, ("Experience comparison is unavailable because one side is unknown; "
-                          f"a neutral {UNKNOWN_EXPERIENCE_FIT:.1f} experience-fit term is used.")
+            return None, "Experience comparison is unavailable because one side is unknown."
         value = float(raw)
         if value >= 0:
             return round(value, 2), f"Candidate experience meets or exceeds the job minimum by {value:.1f} year(s)."

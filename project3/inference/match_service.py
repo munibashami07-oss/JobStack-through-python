@@ -6,17 +6,16 @@ Pipeline for one request:
       -> resolve job side   (synthetic demo record OR real posting in jobs_featurised.csv)
       -> resolve candidate side (request overrides, else the synthetic demo record)
       -> rebuild Person 1 features via features_io (frozen vocabulary)
-      -> explain via explainer (wording tables + honesty warnings)
-      -> interim deterministic score (documented formula only)
-      -> attach honest model-availability block from model_loader
+      -> score via Person 2's cached MatchScorer
+      -> describe Person 1 features without claiming model attribution
       -> validate the full response against schemas.MatchPredictResponse
 
-The trained neural model is NOT used anywhere here. While the artifact and
-its contract are absent the response reports model.available=false and
-score_source="interim_feature_formula", exactly as agreed. No metric, label
-or availability value is ever fabricated.
+The trained neural model is required. A missing or unusable checkpoint raises
+MatchArtifactUnavailable; inference never falls back to an interim formula.
 """
 from __future__ import annotations
+
+import math
 
 from . import explainer, model_loader, vocab_loader
 from .demo_service import (
@@ -28,7 +27,7 @@ from .demo_service import (
     demo_job_candidates,
     get_demo_pair,
 )
-from .errors import InvalidMatchInput, MatchPredictionError
+from .errors import InvalidMatchInput, MatchArtifactUnavailable, MatchPredictionError
 from .features_io import build_pair_features, get_job
 from .schemas import (
     LIMITATIONS,
@@ -105,6 +104,11 @@ def predict_match(data: object) -> dict:
     request = parse_request(data)
 
     resolved = _resolve_pair(request)
+    if not any(
+        isinstance(skill, str) and skill.strip()
+        for skill in resolved["job_skills"]
+    ):
+        raise InvalidMatchInput("job_skills must contain at least one skill")
     vocab = vocab_loader.load_vocabulary()
 
     built = build_pair_features(
@@ -115,19 +119,50 @@ def predict_match(data: object) -> dict:
         vocab,
     )
 
-    score, score_notes = explainer.interim_score(built)
-    warnings = explainer.skill_warnings(built) + list(score_notes)
-    if not resolved["candidate_skills"] and resolved["candidate_exp_years"] is None:
-        warnings.append("candidate supplied no skills and no experience; overlap and experience terms "
-                        "are scored as zero/neutral rather than guessed")
+    scorer = model_loader.load_model()
+    try:
+        model_result = scorer.score({
+            "pair_id": resolved["pair_id"],
+            "job_id": request.job_id,
+            "job_skills": resolved["job_skills"],
+            "candidate_skills": resolved["candidate_skills"],
+            "job_exp_years": resolved["job_exp_years"],
+            "candidate_exp_years": resolved["candidate_exp_years"],
+        })
+    except ValueError as exc:
+        from project3.model.inference import InvalidPairInput
+        if isinstance(exc, InvalidPairInput):
+            raise InvalidMatchInput(str(exc)) from exc
+        raise
+
+    score = model_result["score"]
+    logit = model_result["logit"]
+    if not isinstance(score, (int, float)) or not isinstance(logit, (int, float)):
+        raise MatchPredictionError("trained model returned a non-numeric score or logit")
+    if not (0.0 <= float(score) <= 1.0) or not math.isfinite(float(logit)):
+        raise MatchPredictionError("trained model returned an invalid score or logit")
+
+    warnings = explainer.skill_warnings(built) + list(model_result["warnings"])
+    if model_result["unmapped_job_skills"]:
+        warnings.append(
+            "job skills treated as unknown by the model: "
+            + ", ".join(sorted(set(model_result["unmapped_job_skills"])))
+        )
+    if model_result["unmapped_candidate_skills"]:
+        warnings.append(
+            "candidate skills treated as unknown by the model: "
+            + ", ".join(sorted(set(model_result["unmapped_candidate_skills"])))
+        )
+    warnings.append(
+        "Feature descriptions are application-facing summaries, not explanations of the trained model's score."
+    )
     if request.role:
         warnings.append("role is display-only and does not affect the compatibility score")
 
-    status = model_loader.model_status()
     model_block = {
-        "name": status["model"] if status.get("available") else None,
-        "available": bool(status.get("available")),
-        "artifact_status": status.get("artifact_status", "unknown"),
+        "name": model_loader.MODEL_NAME,
+        "available": True,
+        "artifact_status": "loaded",
     }
 
     response_payload = {
@@ -135,10 +170,11 @@ def predict_match(data: object) -> dict:
         "job_id": request.job_id,
         "pair_id": resolved["pair_id"],
         "compatibility_score": score,
+        "model_logit": logit,
         "score_semantics": SCORE_SEMANTICS,
-        "score_source": "trained_model" if model_block["available"] else "interim_feature_formula",
-        "matched_skills": built["matched"],
-        "missing_skills": built["missing"],
+        "score_source": "trained_model",
+        "matched_skills": model_result["matched_skills"],
+        "missing_skills": model_result["missing_skills"],
         "job_excluded_skills": built["job_excluded"],
         "candidate_excluded_skills": built["candidate_excluded"],
         "job_unmapped_skills": built["job_unmapped"],
@@ -188,7 +224,7 @@ def model_health() -> dict:
 
 
 def model_info() -> dict:
-    """MatchModelInfo-shaped payload; every Person 3 metric stays pending."""
+    """MatchModelInfo-shaped payload; evaluation metrics remain pending."""
     info = MatchModelInfo(
         model=model_loader.model_status()["model"],
         interim_score={
@@ -196,7 +232,7 @@ def model_info() -> dict:
             "fit_rule": "1.0 when exp_compat >= 0; 0.5 when unknown; "
                         "max(0, 1 + exp_compat/5) when negative",
             "rounding": 4,
-            "source": "interim_feature_formula until the Person 2 artifact and contract load",
+            "source": "historical formula only; predict_match requires the tuned trained model",
         },
     )
     return info.model_dump()

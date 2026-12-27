@@ -7,12 +7,11 @@ Style and strictness follow backend/app/schemas/salary.py:
 * json_schema_extra examples for /docs,
 * an explicit ErrorResponse shape.
 
-The response carries the full agreed structure: identifiers, a bounded
-compatibility score with declared semantics, matched/missing skills,
-contributing features with explanations, experience detail, warnings, an
-honest model-availability block, provenance, limitations and the synthetic
-flag. Compatibility score is a feature-based proxy — never a hiring
-probability — and `score_semantics` says so on every response.
+The response carries the full agreed structure: identifiers, the trained
+model's bounded compatibility score and logit, matched/missing skills,
+descriptive feature details, experience detail, warnings, model status,
+provenance, limitations and the synthetic flag. The score is not calibrated
+and is never a hiring probability.
 """
 from __future__ import annotations
 
@@ -32,16 +31,15 @@ Number = StrictInt | StrictFloat
 Direction = Literal["positive", "negative", "neutral", "context"]
 
 SCORE_SEMANTICS = (
-    "Feature-based compatibility proxy derived from required-skill overlap and "
-    "experience fit. It is NOT a probability of hiring or of any employment "
-    "outcome, and it is not produced by the trained neural model while that "
-    "model is unavailable."
+    "Uncalibrated compatibility score produced by the tuned PyTorch model, "
+    "trained with synthetic/proxy matching labels. It is NOT a probability of "
+    "hiring or of any employment outcome."
 )
 
 LIMITATIONS = [
     "No real candidate profiles or verified match labels exist; every score shown through this interface is a demonstration value.",
     "The job side covers 300 postings, of which 62% list no extracted skills; that bounds what any explanation can state.",
-    "Only the frozen 15-skill vocabulary is encoded; rare skills (Docker, Linux, Pandas, Django, Problem Solving) are reported as warnings instead of being scored.",
+    "Only the frozen 15-skill vocabulary has individual skill identities in the model; rare/out-of-vocabulary skills map to the unknown token, remain visible for explainability, and can affect the model's broad skill-count features.",
     "compatibility_score is not a hiring probability and must not be presented as one.",
 ]
 
@@ -82,8 +80,8 @@ class ContributingFeature(BaseModel):
 
     feature: str = Field(..., description="Feature key, e.g. f_overlap_required.")
     value: float | None = Field(..., description="Exact feature value used (None when unknown/NaN).")
-    direction: Direction = Field(..., description="Effect of this feature on the interim compatibility score.")
-    explanation: str = Field(..., description="Plain-language sentence that references this value; never a hiring claim.")
+    direction: Direction = Field(..., description="Descriptive direction for the feature; not model attribution.")
+    explanation: str = Field(..., description="Plain-language feature description; not an attribution or hiring claim.")
 
 
 class ExperienceDetail(BaseModel):
@@ -98,9 +96,9 @@ class ExperienceDetail(BaseModel):
 class ModelBlock(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    name: str | None = Field(None, description="Trained model name once available; null while pending.")
-    available: bool = Field(..., description="True only when a trained artifact plus its contract loads.")
-    artifact_status: str = Field(..., description="Human-readable artifact state, e.g. 'pending Person 2 model contract'.")
+    name: str | None = Field(None, description="Loaded trained model name.")
+    available: bool = Field(..., description="True only when the tuned trained checkpoint loads.")
+    artifact_status: str = Field(..., description="Human-readable tuned checkpoint state.")
 
 
 class Provenance(BaseModel):
@@ -118,11 +116,13 @@ class MatchPredictResponse(BaseModel):
     job_id: str
     pair_id: str = Field(..., description="Demo pair_id when the pair matches a demo record, else candidate_id__job_id.")
     compatibility_score: float = Field(..., ge=0.0, le=1.0,
-                                       description="Bounded [0,1] interim compatibility proxy; see score_semantics.")
+                                       description="Bounded sigmoid compatibility score from the tuned model; see score_semantics.")
+    model_logit: float | None = Field(
+        None, description="Raw logit from the tuned model before sigmoid; null only for legacy responses.")
     score_semantics: str = Field(default=SCORE_SEMANTICS)
-    score_source: Literal["interim_feature_formula", "trained_model"] = Field(
-        "interim_feature_formula",
-        description="'interim_feature_formula' until the Person 2 artifact is available.")
+    score_source: Literal["trained_model"] = Field(
+        "trained_model",
+        description="The trained model is required by current inference; no formula fallback is used.")
     matched_skills: list[str] = Field(default_factory=list)
     missing_skills: list[str] = Field(default_factory=list)
     job_excluded_skills: list[str] = Field(default_factory=list)
@@ -166,7 +166,7 @@ class MatchModelInfo(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     model: str
-    algorithm: str = Field("pending Person 2 contract")
+    algorithm: str = Field("PyTorch MatchingNetwork (p3-model-1)")
     target: str = Field("candidate-job compatibility (proxy labels only)")
     feature_contract: dict[str, object] = Field(
         default_factory=lambda: {
@@ -177,7 +177,8 @@ class MatchModelInfo(BaseModel):
             "vectors": {"job_vec": 15, "cand_vec": 15, "index": "project3/data/processed/skill_vocabulary.json"},
             "missing_value_convention": "NaN in feature dicts; None in API responses",
         })
-    interim_score: dict[str, object]
+    interim_score: dict[str, object] = Field(
+        description="Historical formula documentation only; the formula is not used by inference.")
     evaluation: MatchEvaluation = Field(default_factory=MatchEvaluation)
     training_data: str = Field("job side: project3/data/processed/jobs_featurised.csv (300 rows); "
                                "labels: project3/data/demo/demo_pairs_SYNTHETIC.json (9 synthetic pairs)")

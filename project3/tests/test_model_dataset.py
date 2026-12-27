@@ -5,9 +5,11 @@ import numpy as np
 import pytest
 
 from project3.model.config import NAN_ABLE_FEATURES, NUMERIC_DIM, NUMERIC_FEATURES
+from project3.features.feature_engineering import skill_overlap_features
 from project3.model.dataset import (
-    NumericPreprocessor, PairDataset, PairExample, collate, encode_pairs, fit_preprocessor, load_demo_pairs,
-    load_vocabulary, make_loader, pair_numeric_features,
+    NumericPreprocessor, PairDataset, PairExample, checkpoint_compatibility_numeric_features,
+    collate, encode_pairs, fit_preprocessor, load_demo_pairs, load_vocabulary, make_loader,
+    pair_numeric_features,
 )
 from project3.tests._model_helpers import make_pairs, tiny_vocab
 
@@ -22,6 +24,63 @@ def test_numeric_features_match_person1_demo_records():
         f = pair_numeric_features(ex.job_skills, ex.candidate_skills, ex.job_exp_years, ex.candidate_exp_years, vocab)
         assert f["f_overlap_required"] == pytest.approx(records[ex.pair_id]["overlap_required"])
         assert f["f_n_missing_required"] == records[ex.pair_id]["n_missing_required"]
+
+
+def test_checkpoint_compatibility_counts_rare_canonical_but_not_unresolved_skills():
+    vocab = tiny_vocab()
+    job_skills = ["Python", ".NET", "Haskell", ".NET"]
+    candidate_skills = ["Python", ".NET", "Unlisted Tool"]
+
+    features = checkpoint_compatibility_numeric_features(
+        job_skills, candidate_skills, 3, 4, vocab
+    )
+
+    assert list(features) == NUMERIC_FEATURES
+    assert features["f_overlap_required"] == 1.0
+    assert features["f_n_missing_required"] == 0.0
+    assert features["f_n_job_skills"] == 2.0
+    assert features["f_n_candidate_skills"] == 2.0
+    assert features["f_exp_compat"] == 1.0
+    assert features["f_candidate_exp_years"] == 4.0
+    assert features["f_job_exp_years"] == 3.0
+
+
+def test_application_features_keep_supported_counts_and_explain_excluded_skills():
+    vocab = tiny_vocab()
+    result = skill_overlap_features(
+        ["Python", ".NET", "Haskell"],
+        ["Python", ".NET", "Unlisted Tool"],
+        vocab,
+    )
+
+    assert result["n_job_skills"] == 1
+    assert result["n_candidate_skills"] == 1
+    assert result["overlap_required"] == 1.0
+    assert sum(result["job_vec"]) == 1
+    assert sum(result["cand_vec"]) == 1
+    assert ".NET" in result["job_excluded_skills"]
+    assert ".NET" in result["candidate_excluded_skills"]
+    assert "Haskell" in result["job_unmapped_skills"]
+    assert "Unlisted Tool" in result["candidate_unmapped_skills"]
+
+
+def test_pair_encoding_uses_checkpoint_compatibility_feature_order_and_values():
+    vocab = tiny_vocab()
+    example = PairExample(
+        "p", "j", ["Python", ".NET", "Haskell"], ["Python", ".NET"],
+        job_exp_years=None, candidate_exp_years=3,
+    )
+    encoded = encode_pairs(
+        [example],
+        vocab,
+        numeric_feature_fn=checkpoint_compatibility_numeric_features,
+    )
+
+    assert encoded.numeric_raw.shape == (1, 7)
+    assert encoded.numeric_raw[0, :4].tolist() == [1.0, 0.0, 2.0, 2.0]
+    assert np.isnan(encoded.numeric_raw[0, 4])
+    assert encoded.numeric_raw[0, 5] == 3.0
+    assert np.isnan(encoded.numeric_raw[0, 6])
 
 
 def test_demo_pairs_are_marked_synthetic():
@@ -56,6 +115,24 @@ def test_missing_values_are_imputed_and_flagged():
     out = pre.transform(raw)
     assert out.shape == (1, NUMERIC_DIM) and np.isfinite(out).all()
     assert out[0, len(NUMERIC_FEATURES):].tolist() == [1.0] * len(NAN_ABLE_FEATURES)
+
+
+def test_checkpoint_preprocessor_preserves_saved_statistics_and_returns_float32_ten_features():
+    import json
+    from project3.model.config import MODEL_DIR
+
+    metadata = json.loads((MODEL_DIR / "matching_model_tuned.json").read_text(encoding="utf-8"))
+    pre = NumericPreprocessor.from_dict(metadata["preprocessor"])
+    saved_statistics = pre.to_dict()
+    raw = np.array([[1.0, 0.0, 2.0, 2.0, np.nan, np.nan, 4.0]])
+
+    out = pre.transform(raw)
+
+    assert out.shape == (1, NUMERIC_DIM)
+    assert out.dtype == np.float32
+    assert np.isfinite(out).all()
+    assert out[0, len(NUMERIC_FEATURES):].tolist() == [1.0, 1.0, 0.0]
+    assert pre.to_dict() == saved_statistics
 
 
 def test_all_missing_column_does_not_break_fit():

@@ -1,101 +1,78 @@
 # Model Card — Project 3 Matching System
 
-**Status:** Interim scoring active. No trained neural model is available yet.
+**Status:** Tuned PyTorch model is used for inference. Evaluation labels and
+candidate profiles remain synthetic/proxy; this is an academic demonstration.
 
 | Item | Value |
 |---|---|
-| Project | JobStack Project 3 — Candidate–Job Matching |
-| Person 4 scope | Inference, explainability, demo |
-| Score source | `interim_feature_formula` (deterministic, documented below) |
-| Neural model | **Pending Person 2 architecture + Person 3 artifact selection** |
-| Evaluation | **Pending Person 3 results** |
-
----
+| Inference model | `MatchScorer` (`project3/model/inference.py`) |
+| Checkpoint | `models/project3/matching_model_tuned.pt` |
+| Score source | `trained_model` only after the checkpoint loads and scoring succeeds |
+| Evaluation | Person 3 evaluation is based on proxy/synthetic labels |
 
 ## Intended use
 
-Demonstrate how the Project 3 feature set can be used to rank or explain the
-compatibility between a synthetic candidate profile and a job posting from the
-Project 1 corpus. The system is an **academic demonstration** only.
+Demonstrate candidate-job compatibility scoring using synthetic candidate
+profiles and job postings from the Project 1 corpus. This system is **not
+intended for real hiring decisions, production screening, or employment
+compliance purposes**.
 
-**Not intended for:** real hiring decisions, production screening, legal or
-employment compliance purposes.
+## Score meaning
 
----
+`MatchScorer.score()` returns a sigmoid compatibility score in `[0, 1]` and
+the raw model logit. The score is **not calibrated** and is **not a probability
+of hiring or any employment outcome**. The API returns the score in
+`compatibility_score`, the raw value in `model_logit`, and
+`score_source="trained_model"`.
 
-## What the compatibility score represents
+There is no interim-formula fallback. If the checkpoint is missing, corrupt,
+or incompatible, inference reports model unavailable. A job with no nonblank
+skills is invalid for this scorer. An empty candidate skill list is accepted
+and produces the scorer's warning.
 
-The score is a **feature-based compatibility proxy** in [0, 1]. It is computed
-from two signals:
+## Inference flow
 
-```
-fit = 1.0                       if exp_compat >= 0
-    = 0.5                       if exp_compat is unknown
-    = max(0, 1 + exp_compat/5)  if exp_compat < 0
-score = round(clip(0.7 * f_overlap_required + 0.3 * fit, 0, 1), 4)
-```
+`project3/inference/model_loader.py` lazily loads and caches
+`MatchScorer.from_checkpoint()` for the tuned checkpoint. Person 4 resolves the
+job/candidate pair, builds the existing Person 1 application features for
+descriptive explanations, and passes skills and experience to
+`MatchScorer.score()`. The scorer applies its checkpoint-compatible numeric
+features and the preprocessing statistics embedded in the checkpoint.
 
-**It is NOT a probability of hiring or of any employment outcome.**
-Every API response includes `score_semantics` that states this explicitly.
+Person 4's `contributing_features` remain descriptive application-feature
+summaries; they are not model attributions. The response warns users of this.
+The trained model's score is not explained by claiming a causal effect for any
+one feature.
 
-The weights (0.7 / 0.3) are a reasonable prior, not empirically optimised.
-Once Person 2's neural model and Person 3's selected artifact are available, the
-score field will be replaced by the model output and `score_source` will change
-from `"interim_feature_formula"` to `"trained_model"`.
+## Feature and skill limitations
 
----
+The saved 15-skill vocabulary is used for individual skill identities.
+Vocabulary-supported overlap features use only supported skills. Rare or
+out-of-vocabulary canonical skills are mapped to the model's unknown token,
+included in the checkpoint-compatible broad skill-count inputs, and retained
+in the response's excluded-skill/explainability fields. Unresolved strings are
+reported and are not included in canonical counts.
 
-## Input features (Person 1 contract — frozen)
+The numeric input order is:
 
-| Feature | Type | Missing convention |
-|---|---|---|
-| `f_overlap_required` | float [0–1] | 0.0 when no required skills |
-| `f_n_missing_required` | float | 0.0 when none missing |
-| `f_n_job_skills` | float | 0.0 |
-| `f_n_candidate_skills` | float | 0.0 |
-| `f_exp_compat` | float [−10, +10] | NaN → `null` in API, neutral 0.5 fit term in score |
-| `f_candidate_exp_years` | float ≥ 0 | NaN → `null` |
-| `f_job_exp_years` | float ≥ 0 | NaN → `null` |
+1. `f_overlap_required`
+2. `f_n_missing_required`
+3. `f_n_job_skills`
+4. `f_n_candidate_skills`
+5. `f_exp_compat`
+6. `f_candidate_exp_years`
+7. `f_job_exp_years`
 
-Skill encoding: frozen 15-skill vocabulary from
-`project3/data/processed/skill_vocabulary.json`. Both `job_vec` and `cand_vec`
-must use the same vocabulary object (identical length and index).
+Missing experience remains NaN until the checkpoint preprocessor applies its
+stored medians, means, standard deviations, and missing indicators. Inference
+does not fit new preprocessing statistics.
 
-Rare excluded skills (reported as warnings, not scored):
-Django, Docker, Linux, Pandas, Problem Solving.
+## Training data and labels
 
----
+- Job source: `project3/data/processed/jobs_featurised.csv` (300 postings).
+- Labels: proxy/synthetic pairs; no genuine matching labels are available.
+- Candidate profiles: no real candidate profiles are present.
 
-## Training data (job side only)
-
-- **Job source:** `project3/data/processed/jobs_featurised.csv`
-  (300 postings, Project 1 output from `data/transformed/jobs_final.csv`)
-- **Split:** GroupShuffleSplit seed 42, company-stratified — train 210 / val 44 / test 46
-- **Labels:** `synthetic_demo_only` — 9 hand-constructed SYNTHETIC pairs
-  (`project3/data/demo/demo_pairs_SYNTHETIC.json`).
-  No real candidate profiles and no verified hiring outcomes exist.
-- **Candidate profiles:** None — the demo uses synthetic profiles only.
-
----
-
-## Evaluation (pending)
-
-| Metric | Value |
-|---|---|
-| Primary metric | **Pending Person 3** |
-| Test score | **Pending Person 3** |
-| CV score | **Pending Person 3** |
-| Test rows | **Pending Person 3** |
-
-These fields will be populated when Person 3 delivers MLflow results.
-
----
-
-## Known limitations
-
-1. **No real candidate profiles or verified match labels exist.** All scores shown through this interface are demonstration values.
-2. The job side covers 300 postings, 62% of which list no extracted skills; that bounds what any explanation can state.
-3. Only 15 vocabulary skills are encoded. Rare skills (Docker, Linux, Pandas, Django, Problem Solving) produce warnings instead of being scored.
-4. All 300 postings are sourced from a narrow 2026 snapshot; generalisability is unknown.
-5. The compatibility score is not a hiring probability and must not be presented as one.
-6. The 15-skill vocabulary was fitted on training-split jobs only. Never refit it.
+The score must not be interpreted as a validated estimate of candidate
+quality, hiring likelihood, or employment outcome. Generalisability is
+unknown.

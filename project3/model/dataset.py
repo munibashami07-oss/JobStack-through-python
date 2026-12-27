@@ -10,7 +10,7 @@ import json
 import math
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Iterable, Mapping, Sequence
+from typing import Any, Callable, Iterable, Mapping, Sequence
 
 import numpy as np
 import torch
@@ -94,6 +94,28 @@ def pair_numeric_features(job_skills, candidate_skills, job_exp, candidate_exp, 
         overlap["n_job_skills"], overlap["n_candidate_skills"],
         exp_compat(_clean_years(candidate_exp), _clean_years(job_exp)),
         _clean_years(candidate_exp), _clean_years(job_exp),
+    )
+
+
+def checkpoint_compatibility_numeric_features(
+    job_skills, candidate_skills, job_exp, candidate_exp, vocab: SkillVocabulary
+) -> dict[str, float]:
+    """Reproduce the tuned checkpoint's pre-fix training-time numeric feature semantics.
+
+    Overlap features remain restricted to the saved vocabulary. Skill counts include every
+    unique resolved canonical skill, including rare/out-of-vocabulary skills, as in the
+    checkpoint's training snapshot. Unresolved strings are not counted.
+    """
+    job_c, _ = canonical_skills(job_skills)
+    cand_c, _ = canonical_skills(candidate_skills)
+    overlap = skill_overlap_features(job_c, cand_c, vocab)
+    candidate_years = _clean_years(candidate_exp)
+    job_years = _clean_years(job_exp)
+    return build_numeric_feature_vector(
+        overlap["overlap_required"], overlap["n_missing_required"],
+        len(job_c), len(cand_c),
+        exp_compat(candidate_years, job_years),
+        candidate_years, job_years,
     )
 
 
@@ -182,14 +204,22 @@ class EncodedPairs:
         return len(self.pair_ids)
 
 
-def encode_pairs(examples: Iterable[PairExample], vocab: SkillVocabulary, max_skills: int = 32) -> EncodedPairs:
-    """Encode examples with the saved vocabulary. Identical code is used for training and inference."""
+def encode_pairs(
+    examples: Iterable[PairExample],
+    vocab: SkillVocabulary,
+    max_skills: int = 32,
+    *,
+    numeric_feature_fn: Callable[..., dict[str, float]] = pair_numeric_features,
+) -> EncodedPairs:
+    """Encode skill sequences and numeric features using the selected feature contract."""
     index = {s: i for i, s in enumerate(vocab.vocabulary_)}
     ids, jobs, cands, nums, labels, uj, uc, trunc = [], [], [], [], [], [], [], []
     for ex in examples:
         j, ujx, tj = skills_to_indices(ex.job_skills, index, max_skills)
         c, ucx, tc = skills_to_indices(ex.candidate_skills, index, max_skills)
-        feats = pair_numeric_features(ex.job_skills, ex.candidate_skills, ex.job_exp_years, ex.candidate_exp_years, vocab)
+        feats = numeric_feature_fn(
+            ex.job_skills, ex.candidate_skills, ex.job_exp_years, ex.candidate_exp_years, vocab
+        )
         ids.append(ex.pair_id); jobs.append(j); cands.append(c)
         nums.append([feats[name] for name in NUMERIC_FEATURES])
         labels.append(float("nan") if ex.label is None else float(ex.label))

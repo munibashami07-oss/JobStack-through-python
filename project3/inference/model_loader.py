@@ -1,50 +1,26 @@
-"""Model artifact loading for Project 3 matching (Person 4).
-
-Design mirrors backend/app/services/salary_service.py:
-
-* lazy, thread-safe, cached loader,
-* typed MatchArtifactUnavailable for every failure mode (missing artifact,
-  missing contract, malformed contract, corrupt/unloadable artifact),
-* an environment-variable override for the artifact path so tests can point
-  at temp copies without touching real files,
-* a cheap model_status() that never raises.
-
-Crucially, this loader REFUSES to treat any file as the trained model until
-Person 2's contract ships alongside it. A bare artifact with no
-model_contract.json is reported as unavailable with an explicit
-"pending Person 2 model contract" status — availability is never inferred,
-guessed, or fabricated.
-"""
+"""Cached loading of Person 2's tuned Project 3 PyTorch scorer."""
 from __future__ import annotations
 
-import json
 import threading
 from pathlib import Path
 
 from .errors import MatchArtifactUnavailable
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-MODEL_DIR = REPO_ROOT / "project3" / "models" / "matching"
-DEFAULT_MODEL_PATH = MODEL_DIR / "match_model.joblib"
-DEFAULT_CONTRACT_PATH = MODEL_DIR / "model_contract.json"
-
+MODEL_DIR = REPO_ROOT / "models" / "project3"
+DEFAULT_MODEL_PATH = MODEL_DIR / "matching_model_tuned.pt"
 MODEL_PATH_ENV = "JOBSTACK_MATCH_MODEL"
-CONTRACT_PATH_ENV = "JOBSTACK_MATCH_MODEL_CONTRACT"
-
-INTERIM_MODEL_NAME = "match_interim"
-PENDING_CONTRACT_STATUS = "pending Person 2 model contract"
-
-REQUIRED_CONTRACT_KEYS = ("input_order", "output_semantics", "artifact_format")
+MODEL_NAME = "matching_model_tuned"
 
 _lock = threading.Lock()
-_model = None
+_scorer = None
 
 
 def reset_model_cache() -> None:
-    """Forget the cached model (used by tests; harmless otherwise)."""
-    global _model
+    """Forget the cached scorer (used by tests; harmless otherwise)."""
+    global _scorer
     with _lock:
-        _model = None
+        _scorer = None
 
 
 def _model_path() -> Path:
@@ -53,90 +29,61 @@ def _model_path() -> Path:
     return Path(override) if override else DEFAULT_MODEL_PATH
 
 
-def _contract_path() -> Path:
-    import os
-    override = os.environ.get(CONTRACT_PATH_ENV)
-    return Path(override) if override else DEFAULT_CONTRACT_PATH
-
-
-def _load_contract(path: Path) -> dict:
-    """Read and structurally validate Person 2's contract file."""
-    if not path.is_file():
-        raise MatchArtifactUnavailable(f"model contract not found: {PENDING_CONTRACT_STATUS}")
+def _load_scorer(path: Path):
+    """Import PyTorch lazily and translate checkpoint failures to the service error."""
     try:
-        contract = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
-        raise MatchArtifactUnavailable(f"model contract unreadable at {path}: {exc}") from exc
-    if not isinstance(contract, dict):
-        raise MatchArtifactUnavailable("model contract must be a JSON object")
-    missing = [key for key in REQUIRED_CONTRACT_KEYS if key not in contract]
-    if missing:
-        raise MatchArtifactUnavailable(
-            f"model contract missing required key(s): {missing}; {PENDING_CONTRACT_STATUS}")
-    return contract
+        from project3.model.inference import MatchScorer, ModelLoadError
+    except ImportError as exc:
+        raise MatchArtifactUnavailable(f"PyTorch model dependencies are unavailable: {exc}") from exc
+
+    try:
+        return MatchScorer.from_checkpoint(path)
+    except ModelLoadError as exc:
+        raise MatchArtifactUnavailable(f"could not load tuned matching checkpoint {path.name}: {exc}") from exc
 
 
 def load_model():
-    """Load the trained matching model once, or raise MatchArtifactUnavailable.
-
-    Availability requires BOTH the artifact and its contract; anything less is
-    reported honestly as unavailable rather than degraded.
-    """
-    global _model
-    if _model is not None:
-        return _model
+    """Load and cache the tuned neural scorer, or raise MatchArtifactUnavailable."""
+    global _scorer
+    if _scorer is not None:
+        return _scorer
     with _lock:
-        if _model is not None:
-            return _model
+        if _scorer is not None:
+            return _scorer
 
-        artifact = _model_path()
-        if not artifact.is_file():
-            raise MatchArtifactUnavailable(f"trained matching artifact not found: {artifact}")
-
-        contract = _load_contract(_contract_path())
-
-        try:
-            import joblib
-            model = joblib.load(artifact)
-        except Exception as exc:  # import errors, corrupt pickles, ABI mismatches
-            raise MatchArtifactUnavailable(f"could not load matching artifact {artifact.name}: {exc}") from exc
-
-        if not hasattr(model, "predict"):
-            raise MatchArtifactUnavailable(f"{artifact.name} is not a model with a predict interface")
-
-        model.match_contract = contract  # surfaced for Person 4's future wiring
-        _model = model
-        return _model
+        checkpoint = _model_path()
+        if not checkpoint.is_file():
+            raise MatchArtifactUnavailable(f"trained matching checkpoint not found: {checkpoint}")
+        _scorer = _load_scorer(checkpoint)
+        return _scorer
 
 
 def model_status() -> dict:
-    """Cheap, non-raising health snapshot for the match artifact."""
-    artifact = _model_path()
-    contract = _contract_path()
+    """Return a non-raising status snapshot for the tuned checkpoint."""
+    checkpoint = _model_path()
     status = {
-        "model": INTERIM_MODEL_NAME,
-        "path": str(artifact),
-        "file_exists": artifact.is_file(),
+        "model": MODEL_NAME,
+        "path": str(checkpoint),
+        "file_exists": checkpoint.is_file(),
         "loadable": False,
         "available": False,
-        "artifact_status": PENDING_CONTRACT_STATUS,
-        "message": "Interim feature-formula scoring is active; the trained model is not yet available.",
+        "artifact_status": "checkpoint absent",
+        "message": "The tuned matching checkpoint is not available.",
     }
-    if not artifact.is_file():
-        status["artifact_status"] = "trained artifact absent"
-        status["message"] = "No trained matching artifact exists yet; interim scoring only."
-        return status
-    if not contract.is_file():
-        status["artifact_status"] = PENDING_CONTRACT_STATUS
-        status["message"] = "Artifact present but its contract is missing; refusing to use it."
+    if not checkpoint.is_file():
         return status
     try:
         load_model()
     except MatchArtifactUnavailable as exc:
-        status["artifact_status"] = f"unusable artifact or contract: {exc}"
-        status["message"] = str(exc)
+        status.update(
+            artifact_status=f"unusable checkpoint: {exc}",
+            message=str(exc),
+        )
         return status
-    status.update(loadable=True, available=True,
-                  artifact_status="loaded",
-                  message="Trained matching model is ready")
+    status.update(
+        loadable=True,
+        available=True,
+        artifact_status="loaded",
+        message="Tuned PyTorch matching model is ready.",
+    )
     return status

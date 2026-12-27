@@ -23,7 +23,8 @@ import torch
 
 from project3.model.config import SCHEMA_VERSION, ModelConfig, TrainConfig
 from project3.model.dataset import (
-    NumericPreprocessor, PairDataset, PairExample, collate, encode_pairs, vocabulary_from_list,
+    NumericPreprocessor, PairDataset, PairExample, checkpoint_compatibility_numeric_features,
+    collate, encode_pairs, vocabulary_from_list,
 )
 from project3.model.masking import canonical_skills
 from project3.model.network import MatchingNetwork
@@ -148,7 +149,12 @@ class MatchScorer:
     # ------------------------------------------------------------------ core
     @torch.no_grad()
     def _logits(self, examples: Sequence[PairExample], batch_size: int = 256) -> tuple[np.ndarray, Any]:
-        encoded = encode_pairs(examples, self.vocab, self.model.config.max_skills)
+        encoded = encode_pairs(
+            examples,
+            self.vocab,
+            self.model.config.max_skills,
+            numeric_feature_fn=checkpoint_compatibility_numeric_features,
+        )
         ds = PairDataset(encoded, self.preprocessor)
         out = []
         for start in range(0, len(ds), batch_size):
