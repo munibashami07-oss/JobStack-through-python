@@ -13,7 +13,7 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from .api.routes import analytics, jobs, locations, salary, skills
+from .api.routes import analytics, jobs, locations, match, salary, skills
 
 app = FastAPI(title="JobStack API", version="0.1.0")
 
@@ -34,6 +34,7 @@ app.include_router(locations.router, prefix="/locations", tags=["locations"])
 app.include_router(skills.router, prefix="/skills", tags=["skills"])
 app.include_router(analytics.router, prefix="/analytics", tags=["analytics"])
 app.include_router(salary.router, prefix="/api/salary", tags=["salary"])
+app.include_router(match.router, prefix="/api/match", tags=["match"])
 
 
 @app.get("/health", tags=["meta"])

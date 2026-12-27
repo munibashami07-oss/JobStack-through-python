@@ -10,7 +10,6 @@ from project3.inference.errors import InvalidMatchInput, MatchArtifactUnavailabl
 from project3.inference.features_io import build_pair_features
 from project3.inference.match_service import model_health, model_info, predict_match
 from project3.inference.model_loader import (
-    CONTRACT_PATH_ENV,
     MODEL_PATH_ENV,
     reset_model_cache,
 )
@@ -22,12 +21,18 @@ DEMO_PATH = Path(__file__).resolve().parents[2] / "data" / "demo" / "demo_pairs_
 @pytest.fixture(autouse=True)
 def _fresh_state(monkeypatch):
     monkeypatch.delenv(MODEL_PATH_ENV, raising=False)
-    monkeypatch.delenv(CONTRACT_PATH_ENV, raising=False)
     model_loader.reset_model_cache()
     vocab_loader.reset_cache()
     yield
     model_loader.reset_model_cache()
     vocab_loader.reset_cache()
+
+
+@pytest.fixture
+def _missing_checkpoint(monkeypatch, tmp_path):
+    """Force the explicit missing-checkpoint interim baseline mode."""
+    monkeypatch.setenv(MODEL_PATH_ENV, str(tmp_path / "missing_checkpoint.pt"))
+    model_loader.reset_model_cache()
 
 
 # ------------------------------------------------------------------ explainer wording
@@ -160,32 +165,35 @@ def _predict_ids(candidate_id, job_id, **extra):
 
 @pytest.mark.parametrize("pair_id,expected_score", [
     ("strong_01", 1.0), ("strong_02", 1.0), ("strong_03", 1.0),
-    ("partial_01", 0.59), ("partial_02", 0.7667), ("partial_03", 0.79),
+    ("partial_01", 0.59), ("partial_02", 0.7667), ("partial_03", 0.91),
     ("weak_01", 0.06), ("weak_02", 0.0), ("weak_03", 0.15),
 ])
-def test_service_scores_every_demo_pair_with_expected_interim_value(pair_id, expected_score):
+def test_service_scores_every_demo_pair_with_expected_interim_value(_missing_checkpoint, pair_id, expected_score):
     record = next(r for r in json.loads(DEMO_PATH.read_text(encoding="utf-8")) if r["pair_id"] == pair_id)
     response = _predict_ids(record["candidate_id"], record["job_id"])
     assert response["pair_id"] == pair_id
     assert response["compatibility_score"] == pytest.approx(expected_score, abs=1e-9)
+    assert response["logit"] is None
     assert set(response["matched_skills"]) == set(record["matched_skills"])
     assert set(response["missing_skills"]) == set(record["missing_skills"])
     assert response["model"]["available"] is False
     assert response["score_source"] == "interim_feature_formula"
+    assert any("baseline fallback active" in w.lower() for w in response["warnings"])
     assert response["is_synthetic"] is True
     MatchPredictResponse.model_validate(response)
 
 
-def test_service_reports_pending_artifact_status_and_semantics():
+def test_service_reports_missing_checkpoint_status_and_semantics(_missing_checkpoint):
     response = _predict_ids("SYNTHETIC_strong_01", "demo_job_strong_01")
     assert response["model"]["name"] is None
-    assert "artifact absent" in response["model"]["artifact_status"]
+    assert response["model"]["artifact_status"] == "checkpoint not found"
+    assert response["logit"] is None
     assert "NOT a probability of hiring" in response["score_semantics"]
     assert len(response["limitations"]) >= 4
     assert response["data_provenance"]["labels"] == "synthetic_demo_only"
 
 
-def test_service_unknown_experience_case_is_explicit():
+def test_service_unknown_experience_case_is_explicit(_missing_checkpoint):
     response = _predict_ids("SYNTHETIC_weak_03", "demo_job_weak_03")
     assert response["experience"]["candidate_years"] is None
     assert response["experience"]["compat_years"] is None
@@ -194,7 +202,7 @@ def test_service_unknown_experience_case_is_explicit():
     assert any("experience_years is unknown" in w for w in response["warnings"])
 
 
-def test_service_unmapped_candidate_skill_is_warned_and_excluded():
+def test_service_unmapped_candidate_skill_is_warned_and_excluded(_missing_checkpoint):
     response = _predict_ids("SYNTHETIC_strong_02", "demo_job_strong_02",
                             candidate_skills=["JavaScript", "React", "TypeScript", "Haskell"],
                             candidate_experience_years=3)
@@ -204,7 +212,7 @@ def test_service_unmapped_candidate_skill_is_warned_and_excluded():
     assert response["compatibility_score"] == pytest.approx(1.0, abs=1e-9)
 
 
-def test_service_real_job_posting_path_and_pair_id():
+def test_service_real_job_posting_path_and_pair_id(_missing_checkpoint):
     response = _predict_ids("SYNTHETIC_strong_01", "2091130",
                             candidate_skills=["Python", "SQL"],
                             candidate_experience_years=5)
@@ -231,39 +239,32 @@ def test_service_role_is_display_only_warning():
     assert any("display-only" in w for w in response["warnings"])
 
 
-def test_score_source_is_always_interim_formula_while_model_unavailable():
-    """score_source must never claim 'trained_model' when only interim_score() ran.
+def test_score_source_matches_actual_scorer_used(monkeypatch, tmp_path):
+    """score_source must report 'interim_feature_formula' when checkpoint is missing
+    (with logit=None) and 'trained_model_v1' only when the real checkpoint runs."""
+    # Case 1: trained model active (default checkpoint present)
+    trained_response = _predict_ids("SYNTHETIC_strong_01", "demo_job_strong_01")
+    assert trained_response["score_source"] == "trained_model_v1"
+    assert isinstance(trained_response["logit"], float)
+    assert trained_response["model"]["available"] is True
+    assert "not neural-network attributions" in trained_response["score_semantics"].lower()
 
-    This is a safety invariant: even if model_loader.model_status() somehow
-    reports available=True (e.g. via monkeypatching), the service must not
-    report score_source='trained_model' because the actual model.predict() call
-    is not wired in this code path yet.
-    """
-    import project3.inference.model_loader as ml_mod
+    # Case 2: checkpoint missing -> interim baseline only, logit is None
+    monkeypatch.setenv(MODEL_PATH_ENV, str(tmp_path / "missing.pt"))
+    model_loader.reset_model_cache()
+    baseline_response = _predict_ids("SYNTHETIC_strong_01", "demo_job_strong_01")
+    assert baseline_response["score_source"] == "interim_feature_formula"
+    assert baseline_response["logit"] is None
+    assert baseline_response["model"]["available"] is False
+    assert any("not by a trained ml model" in w.lower() for w in baseline_response["warnings"])
 
-    # Case 1: model genuinely absent
-    response = _predict_ids("SYNTHETIC_strong_01", "demo_job_strong_01")
-    assert response["score_source"] == "interim_feature_formula", (
-        f"expected 'interim_feature_formula', got {response['score_source']!r}"
-    )
-    assert response["model"]["available"] is False
-
-    # Case 2: even if model_status were somehow patched to say available=True,
-    # the score computation path still only runs explainer.interim_score().
-    # We verify by checking the service uses score_source as a constant string.
-    import project3.inference.match_service as svc_mod
-    import inspect
-    source = inspect.getsource(svc_mod.predict_match)
-    assert '"interim_feature_formula"' in source, (
-        "predict_match must assign score_source='interim_feature_formula' as a literal, "
-        "not derive it from model availability"
-    )
-    # 'trained_model' literal must NOT appear in the assignment
-    assert "score_source" in source
-    # Specifically the assignment line must not set it from model_block["available"]
-    assert '"trained_model" if model_block' not in source, (
-        "score_source must not be derived from model availability until a real model call is wired"
-    )
+    # Case 3: client requires trained model when checkpoint is missing -> raises
+    with pytest.raises(MatchArtifactUnavailable, match="require_trained_model"):
+        predict_match({
+            "candidate_id": "SYNTHETIC_strong_01",
+            "job_id": "demo_job_strong_01",
+            "require_trained_model": True,
+        })
 
 
 def test_service_language_stays_within_banned_phrase_policy():
@@ -285,13 +286,32 @@ def test_service_language_stays_within_banned_phrase_policy():
         )
 
 
-def test_health_and_model_info_report_pending_state():
+def test_health_and_model_info_report_active_checkpoint_state():
+    health = model_health()
+    assert health["status"] == "ok" and health["available"] is True
+    assert health["vocabulary_loadable"] is True and health["loadable"] is True
+    assert health["model"] == model_loader.TRAINED_MODEL_NAME
+    info = model_info()
+    assert info["score_source_active"] == "trained_model_v1"
+    assert info["checkpoint_path"] == "models/project3/matching_model_v1.pt"
+    assert info["checkpoint_schema"] == "p3-model-1"
+    assert info["evaluation"]["status"] == "reported_proxy_val"
+    assert info["evaluation"]["metric"] == "val_auc"
+    assert info["evaluation"]["value"] == pytest.approx(0.9861, abs=1e-4)
+    assert info["evaluation"]["rows"] == 48
+    assert info["evaluation"]["is_synthetic"] is True
+    assert "0.7" in info["interim_score"]["formula"]
+
+
+def test_health_and_model_info_report_missing_checkpoint_state(_missing_checkpoint):
     health = model_health()
     assert health["status"] == "unavailable" and health["available"] is False
     assert health["vocabulary_loadable"] is True and health["loadable"] is False
+    assert health["file_exists"] is False
     info = model_info()
+    assert info["score_source_active"] == "interim_feature_formula"
     assert info["evaluation"]["status"] == "pending" and info["evaluation"]["value"] is None
-    assert info["algorithm"] == "pending Person 2 contract"
+    assert "baseline" in info["algorithm"].lower()
     assert "0.7" in info["interim_score"]["formula"]
 
 
@@ -311,94 +331,43 @@ def test_demo_job_candidates_use_train_split_with_skills():
     assert all(len(j["job_id"]) > 0 and not j["job_id"].startswith("demo_job_") for j in jobs)
 
 
-# ------------------------------------------------------------------ loader failure paths
-class _TinyModel:
-    def predict(self, X):  # pragma: no cover - interface marker only
-        return [0.5]
-
-
-def _contract(tmp_path, **fields):
-    path = tmp_path / "model_contract.json"
-    path.write_text(json.dumps(fields), encoding="utf-8")
-    return path
-
-
-def test_loader_defaults_report_absent_artifact():
-    status = model_loader.model_status()
-    assert status["available"] is False and status["loadable"] is False
-    assert status["artifact_status"] == "trained artifact absent"
-    assert "interim" in status["model"]
-
-
-def test_loader_missing_artifact_path_is_typed_unavailable(tmp_path, monkeypatch):
-    monkeypatch.setenv(MODEL_PATH_ENV, str(tmp_path / "nope.joblib"))
-    with pytest.raises(MatchArtifactUnavailable, match="artifact not found"):
-        model_loader.load_model()
-
-
-def test_loader_artifact_without_contract_refuses_with_pending_status(tmp_path, monkeypatch):
-    artifact = tmp_path / "m.joblib"
-    artifact.write_bytes(b"whatever")
-    monkeypatch.setenv(MODEL_PATH_ENV, str(artifact))
-    monkeypatch.setenv(CONTRACT_PATH_ENV, str(tmp_path / "missing_contract.json"))
-    with pytest.raises(MatchArtifactUnavailable, match="pending Person 2 model contract"):
-        model_loader.load_model()
-    assert "pending Person 2 model contract" in model_loader.model_status()["artifact_status"]
-
-
-def test_loader_malformed_contract_is_typed_unavailable(tmp_path, monkeypatch):
-    artifact = tmp_path / "m.joblib"
-    artifact.write_bytes(b"x")
-    bad_contract = tmp_path / "contract.json"
-    bad_contract.write_text("{oops", encoding="utf-8")
-    monkeypatch.setenv(MODEL_PATH_ENV, str(artifact))
-    monkeypatch.setenv(CONTRACT_PATH_ENV, str(bad_contract))
-    with pytest.raises(MatchArtifactUnavailable, match="unreadable"):
-        model_loader.load_model()
-
-
-def test_loader_contract_missing_keys_is_typed_unavailable(tmp_path, monkeypatch):
-    artifact = tmp_path / "m.joblib"
-    artifact.write_bytes(b"x")
-    monkeypatch.setenv(MODEL_PATH_ENV, str(artifact))
-    monkeypatch.setenv(CONTRACT_PATH_ENV, str(_contract(tmp_path, input_order=["a"])))
-    with pytest.raises(MatchArtifactUnavailable, match="missing required key"):
-        model_loader.load_model()
-
-
-def test_loader_corrupt_artifact_with_valid_contract_is_typed_unavailable(tmp_path, monkeypatch):
-    artifact = tmp_path / "m.joblib"
-    artifact.write_bytes(b"this is not a model")
-    monkeypatch.setenv(MODEL_PATH_ENV, str(artifact))
-    monkeypatch.setenv(CONTRACT_PATH_ENV, str(_contract(
-        tmp_path, input_order=["f_overlap_required"], output_semantics="sigmoid",
-        artifact_format="joblib")))
-    with pytest.raises(MatchArtifactUnavailable, match="could not load"):
-        model_loader.load_model()
-
-
-def test_loader_non_model_object_is_rejected(tmp_path, monkeypatch):
-    import joblib
-    artifact = tmp_path / "m.joblib"
-    joblib.dump({"not": "a model"}, artifact)
-    monkeypatch.setenv(MODEL_PATH_ENV, str(artifact))
-    monkeypatch.setenv(CONTRACT_PATH_ENV, str(_contract(
-        tmp_path, input_order=["f_overlap_required"], output_semantics="sigmoid",
-        artifact_format="joblib")))
-    with pytest.raises(MatchArtifactUnavailable, match="not a model with a predict"):
-        model_loader.load_model()
-
-
-def test_loader_accepts_wellformed_artifact_and_contract(tmp_path, monkeypatch):
-    import joblib
-    artifact = tmp_path / "m.joblib"
-    joblib.dump(_TinyModel(), artifact)
-    monkeypatch.setenv(MODEL_PATH_ENV, str(artifact))
-    monkeypatch.setenv(CONTRACT_PATH_ENV, str(_contract(
-        tmp_path, input_order=["f_overlap_required"], output_semantics="sigmoid",
-        artifact_format="joblib")))
-    model = model_loader.load_model()
-    assert hasattr(model, "match_contract")
+# ------------------------------------------------------------------ PyTorch loader paths
+def test_loader_default_checkpoint_loads_and_caches():
+    scorer1 = model_loader.load_model()
+    scorer2 = model_loader.load_model()
+    assert scorer1 is scorer2
+    assert scorer1.model.training is False
+    assert not any(p.requires_grad for p in scorer1.model.parameters())
     status = model_loader.model_status()
     assert status["available"] is True and status["loadable"] is True
     assert status["artifact_status"] == "loaded"
+    assert status["model"] == model_loader.TRAINED_MODEL_NAME
+
+
+def test_loader_missing_checkpoint_path_is_typed_unavailable(tmp_path, monkeypatch):
+    monkeypatch.setenv(MODEL_PATH_ENV, str(tmp_path / "missing.pt"))
+    with pytest.raises(MatchArtifactUnavailable, match="checkpoint not found"):
+        model_loader.load_model()
+    status = model_loader.model_status()
+    assert status["file_exists"] is False and status["loadable"] is False and status["available"] is False
+
+
+def test_loader_corrupt_checkpoint_is_typed_unavailable(tmp_path, monkeypatch):
+    corrupt = tmp_path / "corrupt.pt"
+    corrupt.write_bytes(b"this is not a PyTorch checkpoint")
+    monkeypatch.setenv(MODEL_PATH_ENV, str(corrupt))
+    with pytest.raises(MatchArtifactUnavailable, match="checkpoint loading failed"):
+        model_loader.load_model()
+    status = model_loader.model_status()
+    assert status["file_exists"] is True and status["loadable"] is False and status["available"] is False
+
+
+def test_loader_wrong_schema_checkpoint_is_rejected(tmp_path, monkeypatch):
+    import torch
+    bad = tmp_path / "wrong_schema.pt"
+    torch.save({"schema_version": "obsolete-0"}, bad)
+    monkeypatch.setenv(MODEL_PATH_ENV, str(bad))
+    with pytest.raises(MatchArtifactUnavailable, match="schema"):
+        model_loader.load_model()
+    status = model_loader.model_status()
+    assert status["file_exists"] is True and status["loadable"] is False and status["available"] is False

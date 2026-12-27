@@ -38,6 +38,14 @@ SCORE_SEMANTICS = (
     "model is unavailable."
 )
 
+TRAINED_SCORE_SEMANTICS = (
+    "Neural-network compatibility proxy produced by trained_model_v1 "
+    "(MatchingNetwork on skill embeddings and engineered numeric features; "
+    "trained on synthetic/proxy pairs). It is NOT a probability of hiring or "
+    "of any employment outcome. contributing_features are deterministic "
+    "descriptive summaries of the input features, not neural-network attributions."
+)
+
 LIMITATIONS = [
     "No real candidate profiles or verified match labels exist; every score shown through this interface is a demonstration value.",
     "The job side covers 300 postings, of which 62% list no extracted skills; that bounds what any explanation can state.",
@@ -75,6 +83,13 @@ class MatchPredictRequest(BaseModel):
         description="Candidate total experience in years (0-50). Omit when unknown; unknown stays unknown.")
     role: str | None = Field(None, max_length=MAX_TEXT_LENGTH,
                              description="Optional display-only job title echo. Not a model feature.")
+    require_trained_model: bool = Field(
+        False,
+        description=(
+            "When true, return HTTP 503 if the trained checkpoint is missing instead of "
+            "falling back to the interim_feature_formula baseline."
+        ),
+    )
 
 
 class ContributingFeature(BaseModel):
@@ -82,7 +97,7 @@ class ContributingFeature(BaseModel):
 
     feature: str = Field(..., description="Feature key, e.g. f_overlap_required.")
     value: float | None = Field(..., description="Exact feature value used (None when unknown/NaN).")
-    direction: Direction = Field(..., description="Effect of this feature on the interim compatibility score.")
+    direction: Direction = Field(..., description="Effect direction of this feature (descriptive feature summary, not a neural-network attribution).")
     explanation: str = Field(..., description="Plain-language sentence that references this value; never a hiring claim.")
 
 
@@ -118,11 +133,15 @@ class MatchPredictResponse(BaseModel):
     job_id: str
     pair_id: str = Field(..., description="Demo pair_id when the pair matches a demo record, else candidate_id__job_id.")
     compatibility_score: float = Field(..., ge=0.0, le=1.0,
-                                       description="Bounded [0,1] interim compatibility proxy; see score_semantics.")
+                                       description="Bounded [0,1] compatibility proxy; see score_semantics.")
+    logit: float | None = Field(
+        None,
+        description="Raw neural network output (unbounded); only present when trained model used (score_source='trained_model_v1')."
+    )
     score_semantics: str = Field(default=SCORE_SEMANTICS)
-    score_source: Literal["interim_feature_formula", "trained_model"] = Field(
+    score_source: Literal["interim_feature_formula", "trained_model_v1"] = Field(
         "interim_feature_formula",
-        description="'interim_feature_formula' until the Person 2 artifact is available.")
+        description="'interim_feature_formula' or 'trained_model_v1' (Person 2's matching_model_v1.pt).")
     matched_skills: list[str] = Field(default_factory=list)
     missing_skills: list[str] = Field(default_factory=list)
     contributing_features: list[ContributingFeature] = Field(default_factory=list)
@@ -147,15 +166,32 @@ class MatchHealth(BaseModel):
 
 
 class MatchEvaluation(BaseModel):
-    """Person 3 evaluation numbers. Every field stays explicitly pending."""
+    """Evaluation metadata from the loaded checkpoint (never fabricated).
+
+    When the checkpoint is unavailable, all metric fields stay null with
+    status='pending'. When matching_model_v1.pt is loaded, only the proxy
+    validation/train metrics embedded in the checkpoint are exposed with
+    status='reported_proxy_val'; held-out test metrics stay omitted because
+    they are not stored in the checkpoint.
+    """
 
     model_config = ConfigDict(extra="forbid")
 
-    metric: str = Field("pending", description="Primary metric name; pending until Person 3 reports it.")
-    value: float | None = Field(None, description="Pending Person 3 results. Never fabricated.")
-    rows: int | None = Field(None, description="Held-out rows; pending Person 3.")
+    metric: str = Field("pending", description="Primary metric name; 'val_auc' when checkpoint metrics are loaded.")
+    value: float | None = Field(None, description="Primary metric value from checkpoint metadata; null when unavailable.")
+    rows: int | None = Field(None, description="Number of pairs in the validation split for the primary metric.")
     unit: str = Field("pending")
-    status: Literal["pending"] = "pending"
+    status: Literal["pending", "reported_proxy_val"] = "pending"
+    best_epoch: int | None = Field(None, description="Training epoch selected by validation loss.")
+    val_accuracy: float | None = Field(None, description="Proxy validation accuracy embedded in checkpoint.")
+    val_loss: float | None = Field(None, description="Proxy validation loss embedded in checkpoint.")
+    train_auc: float | None = Field(None, description="Proxy training ROC-AUC embedded in checkpoint.")
+    train_accuracy: float | None = Field(None, description="Proxy training accuracy embedded in checkpoint.")
+    train_loss: float | None = Field(None, description="Proxy training loss embedded in checkpoint.")
+    train_rows: int | None = Field(None, description="Number of pairs in the training split.")
+    label_source: str | None = Field(None, description="Label provenance embedded in checkpoint.")
+    is_synthetic: bool | None = Field(None, description="Whether training/validation pairs are synthetic/proxy.")
+    note: str | None = Field(None, description="Scope and limitation note for the reported metrics.")
 
 
 class MatchModelInfo(BaseModel):
@@ -164,6 +200,14 @@ class MatchModelInfo(BaseModel):
     model: str
     algorithm: str = Field("pending Person 2 contract")
     target: str = Field("candidate-job compatibility (proxy labels only)")
+    checkpoint_path: str | None = Field(None, description="Relative path to the active model checkpoint when loaded.")
+    checkpoint_schema: str | None = Field(None, description="Checkpoint schema version when loaded.")
+    created_utc: str | None = Field(None, description="UTC timestamp when the checkpoint was saved.")
+    score_source_active: Literal["trained_model_v1", "interim_feature_formula", "unavailable"] = Field(
+        "interim_feature_formula",
+        description="Which scorer /api/match/predict currently uses.",
+    )
+    score_semantics: str = Field(default=SCORE_SEMANTICS)
     feature_contract: dict[str, object] = Field(
         default_factory=lambda: {
             "numeric_features": [

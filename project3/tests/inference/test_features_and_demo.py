@@ -219,8 +219,8 @@ def test_missing_lists_and_dual_counters_are_consistent_across_all_pairs():
     vocab = load_vocabulary()
     for record in _demo_records():
         rebuilt = reconstruct_demo_pair(record, vocab)
-        # Model-facing trio
-        assert record["overlap_required"] == pytest.approx(rebuilt["overlap_ratio"], abs=1e-9)
+        # Model-facing trio: pair_schema.py rounds overlap_required to 6 decimals on write
+        assert record["overlap_required"] == pytest.approx(round(rebuilt["overlap_ratio"], 6), abs=1e-9)
         assert record["n_matched"] == rebuilt["n_matched"]
         assert record["n_missing_required"] == rebuilt["n_missing_required"]
         # FULL lists preserved
@@ -237,14 +237,14 @@ def test_missing_lists_and_dual_counters_are_consistent_across_all_pairs():
             assert record["n_required_vocab"] == rebuilt["n_required"]
         if record.get("n_required_full") is not None:
             assert record["n_required_full"] == rebuilt["n_required_full"]
-        # Vocabulary-derived overlap equals stored model-facing overlap exactly
+        # Vocabulary-derived overlap equals stored model-facing overlap rounded to 6 decimals (pair_schema.py:121)
         jv, _ = vocab.encode(record["job_skills"])
         cv, _ = vocab.encode(record["candidate_skills"])
         encoded_matches = sum(1 for a, b in zip(jv, cv) if a == 1 and b == 1)
         derived = encoded_matches / sum(jv) if sum(jv) else 0.0
-        assert record["overlap_required"] == pytest.approx(derived, abs=1e-9), (
+        assert record["overlap_required"] == pytest.approx(round(derived, 6), abs=1e-9), (
             f"{record['pair_id']}: stored overlap {record['overlap_required']} "
-            f"!= vector-derived {derived}"
+            f"!= round(vector-derived, 6) {round(derived, 6)}"
         )
 
 

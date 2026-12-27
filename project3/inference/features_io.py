@@ -264,7 +264,13 @@ def compare_demo_pair(stored: dict, rebuilt: dict, tol: float = 1e-9) -> list[st
         "exp_compat":         "exp_compat",
     }
     for stored_key, rebuilt_key in scalar_map.items():
-        if not close(stored.get(stored_key), rebuilt.get(rebuilt_key)):
+        rebuilt_val = rebuilt.get(rebuilt_key)
+        # project3/features/pair_schema.py rounds overlap_required to 6 decimals
+        # during serialisation (return round(v, 6)); match that exact precision
+        # while keeping tol=1e-9 for all unrounded fields.
+        if stored_key == "overlap_required" and rebuilt_val is not None:
+            rebuilt_val = round(float(rebuilt_val), 6)
+        if not close(stored.get(stored_key), rebuilt_val):
             problems.append(
                 f"{pair_id}: {stored_key} "
                 f"stored={stored.get(stored_key)!r} rebuilt={rebuilt.get(rebuilt_key)!r}"
