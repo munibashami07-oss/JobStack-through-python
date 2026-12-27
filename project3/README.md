@@ -59,6 +59,20 @@ python -m pytest project3/tests/ -v
   Team/instructor approval is required before using synthetic proxy labels
   in any evaluation reported as real-world performance.
 
+## Missing skills and model-facing skill counts
+
+Jobs with no extracted skills produce an empty supported-skill list and
+`f_n_job_skills = 0`. Their model-facing `f_overlap_required` is `0.0`.
+
+Unknown or rare skills are not invented as vocabulary entries. They remain
+visible in pair records as `job_excluded_skills`,
+`candidate_excluded_skills`, `job_unmapped_skills`, and
+`candidate_unmapped_skills`.
+
+Overlap, matched/missing counts, and candidate/job skill counts are calculated
+only from skills present in the saved 15-skill vocabulary. The original job
+and candidate skill lists are preserved.
+
 ## Handoff note for Person 2 — candidate vectors (`cand_vec`)
 
 `job_vec` is precomputed in `project3/data/processed/jobs_featurised.csv` as a

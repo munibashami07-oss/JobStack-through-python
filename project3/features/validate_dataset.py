@@ -9,10 +9,11 @@ Usage (from repository root):
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 from dataclasses import dataclass, field
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Literal
 
 import numpy as np
@@ -24,6 +25,7 @@ if str(_REPO_ROOT) not in sys.path:
 
 from project3.features.config import (
     P3_PROCESSED_DIR, P3_SPLITS_DIR, P3_DEMO_DIR, COL_SPLIT, COL_JOB_ID,
+    JOBS_FINAL_CSV,
 )
 
 
@@ -205,6 +207,40 @@ def check_no_duplicate_pairs(records: list[dict]) -> list[ValidationIssue]:
     return []
 
 
+def check_source_hash(manifest_path: Path, source_path: Path) -> list[ValidationIssue]:
+    """Detect a stale split-manifest SHA-256 or a machine-specific source path."""
+    if not manifest_path.exists():
+        return [ValidationIssue("warning", "manifest_missing",
+                                f"Manifest not found: {manifest_path}")]
+    if not source_path.exists():
+        return [ValidationIssue("error", "source_missing",
+                                f"Source dataset not found: {source_path}")]
+
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    actual = hashlib.sha256(source_path.read_bytes()).hexdigest()
+    recorded = manifest.get("source_sha256")
+    issues = []
+    if recorded != actual:
+        issues.append(ValidationIssue(
+            "error", "source_hash_stale",
+            "Manifest source SHA-256 does not match the current source dataset",
+            {"recorded": recorded, "actual": actual},
+        ))
+
+    source_file = manifest.get("source_file")
+    if (
+        not isinstance(source_file, str)
+        or Path(source_file).is_absolute()
+        or PureWindowsPath(source_file).is_absolute()
+    ):
+        issues.append(ValidationIssue(
+            "error", "source_path_not_portable",
+            "source_file must be a portable repository-relative path",
+            {"source_file": source_file},
+        ))
+    return issues
+
+
 # ---------------------------------------------------------------------------
 # Main validation runner
 # ---------------------------------------------------------------------------
@@ -253,6 +289,8 @@ def run_validation() -> list[ValidationIssue]:
             "warning", "file_missing",
             f"split_manifest.json not found at {manifest_path}.",
         ))
+    else:
+        all_issues += check_source_hash(manifest_path, JOBS_FINAL_CSV)
 
     return all_issues
 

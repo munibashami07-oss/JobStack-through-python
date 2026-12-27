@@ -208,7 +208,7 @@ def main():
         "train_frac": TRAIN_FRAC,
         "val_frac": VAL_FRAC,
         "test_frac": TEST_FRAC,
-        "source_file": str(JOBS_FINAL_CSV),
+        "source_file": "data/transformed/jobs_final.csv",
         "source_sha256": _file_sha256(JOBS_FINAL_CSV),
         "split_counts": {k: int(v) for k, v in split_counts.items()},
         "group_leakage_check": {

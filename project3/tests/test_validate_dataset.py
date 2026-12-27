@@ -2,6 +2,7 @@
 import json
 import pytest
 import pandas as pd
+from pathlib import Path
 
 from project3.features.validate_dataset import (
     check_required_columns,
@@ -11,6 +12,7 @@ from project3.features.validate_dataset import (
     check_no_group_leakage,
     check_label_distribution,
     check_no_duplicate_pairs,
+    check_source_hash,
     ValidationIssue,
 )
 
@@ -166,3 +168,41 @@ def test_duplicate_pair_id_is_error():
     records = [{"pair_id": "p1"}, {"pair_id": "p1"}]
     issues = check_no_duplicate_pairs(records)
     assert any(i.severity == "error" for i in issues)
+
+
+def test_source_hash_detects_stale_manifest(tmp_path):
+    source = tmp_path / "jobs_final.csv"
+    source.write_text("posting_id,title\nj1,Engineer\n", encoding="utf-8")
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(json.dumps({
+        "source_file": "data/transformed/jobs_final.csv",
+        "source_sha256": "0" * 64,
+    }), encoding="utf-8")
+    issues = check_source_hash(manifest, source)
+    assert any(i.check == "source_hash_stale" for i in issues)
+
+
+def test_source_path_must_be_portable(tmp_path):
+    source = tmp_path / "jobs_final.csv"
+    source.write_text("posting_id,title\nj1,Engineer\n", encoding="utf-8")
+    import hashlib
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(json.dumps({
+        "source_file": str(source),
+        "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
+    }), encoding="utf-8")
+    issues = check_source_hash(manifest, source)
+    assert any(i.check == "source_path_not_portable" for i in issues)
+
+
+def test_source_hash_rejects_windows_absolute_path(tmp_path):
+    source = tmp_path / "jobs_final.csv"
+    source.write_text("posting_id,title\nj1,Engineer\n", encoding="utf-8")
+    import hashlib
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(json.dumps({
+        "source_file": r"C:\Users\someone\JobStack\data\jobs_final.csv",
+        "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
+    }), encoding="utf-8")
+    issues = check_source_hash(manifest, source)
+    assert any(i.check == "source_path_not_portable" for i in issues)

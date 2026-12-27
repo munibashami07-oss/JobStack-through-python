@@ -112,9 +112,9 @@ def test_no_required_skills_case_is_contextual():
 def test_interim_score_matches_documented_formula():
     cases = [
         (_built(["Python", "SQL", "Git", "JavaScript"], ["Python", "SQL", "Git", "JavaScript", "React"], 4.0, 3.0), 1.0),
-        (_built(["Python", "SQL", "Excel", "Pandas"], ["SQL", "Excel"], 2.5, 2.0), 0.65),
+        (_built(["Python", "SQL", "Excel", "Pandas"], ["SQL", "Excel"], 2.5, 2.0), 0.7667),
         (_built(["JavaScript", "React", "Node.js", "SQL"], ["JavaScript", "React"], 2.0, 3.0), 0.59),
-        (_built(["Python", "Django", "SQL", "Docker"], ["Python", "SQL"], 1.5, 3.0), 0.56),
+        (_built(["Python", "Django", "SQL", "Docker"], ["Python", "SQL"], 1.5, 3.0), 0.91),
         (_built(["Python", "SQL", "Pandas", "Docker", "AWS"], ["Communication", "Excel"], 1.0, 5.0), 0.06),
         (_built(["AWS", "Docker", "Linux", "Python"], ["Communication"], 0.5, 6.0), 0.0),
         (_built(["TypeScript", "React", "Node.js"], ["Problem Solving"], None, 2.0), 0.15),
@@ -139,7 +139,7 @@ def _predict_ids(candidate_id, job_id, **extra):
 
 @pytest.mark.parametrize("pair_id,expected_score", [
     ("strong_01", 1.0), ("strong_02", 1.0), ("strong_03", 1.0),
-    ("partial_01", 0.59), ("partial_02", 0.65), ("partial_03", 0.56),
+    ("partial_01", 0.59), ("partial_02", 0.7667), ("partial_03", 0.91),
     ("weak_01", 0.06), ("weak_02", 0.0), ("weak_03", 0.15),
 ])
 def test_service_scores_every_demo_pair_with_expected_interim_value(pair_id, expected_score):

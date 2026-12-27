@@ -83,8 +83,8 @@ def skill_overlap_features(
         cand_vec           list[int]  multi-hot of candidate skills
     """
     overlap = vocab.skill_overlap(job_skills, candidate_skills)
-    job_vec, _   = vocab.encode(job_skills)
-    cand_vec, _  = vocab.encode(candidate_skills)
+    job_vec, job_unmapped = vocab.encode(job_skills)
+    cand_vec, candidate_unmapped = vocab.encode(candidate_skills)
     return {
         "overlap_required":  overlap["overlap_ratio"],
         "n_missing_required": len(overlap["missing"]),
@@ -93,6 +93,12 @@ def skill_overlap_features(
         "missing_skills":     overlap["missing"],
         "job_vec":            job_vec,
         "cand_vec":           cand_vec,
+        "n_job_skills":       overlap["n_required"],
+        "n_candidate_skills": overlap["n_candidate"],
+        "job_excluded_skills": overlap["job_excluded"],
+        "candidate_excluded_skills": overlap["candidate_excluded"],
+        "job_unmapped_skills": overlap["job_unmapped"],
+        "candidate_unmapped_skills": overlap["candidate_unmapped"],
     }
 
 

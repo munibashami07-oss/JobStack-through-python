@@ -3,8 +3,8 @@
   "train_frac": 0.7,
   "val_frac": 0.15,
   "test_frac": 0.15,
-  "source_file": "C:\\Users\\munib\\JobStack-through-python\\data\\transformed\\jobs_final.csv",
-  "source_sha256": "a78198db6c820c4b06e8f629bfcaf12a327602a2b10cc8452c7f7e76fd7735be",
+  "source_file": "data/transformed/jobs_final.csv",
+  "source_sha256": "4a51197dcacfa83846601fbdfe9df0d5ba51beb8dfb2a0a22960d109e1d6906e",
   "split_counts": {
     "train": 210,
     "test": 46,

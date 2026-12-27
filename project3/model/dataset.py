@@ -90,7 +90,8 @@ def pair_numeric_features(job_skills, candidate_skills, job_exp, candidate_exp, 
     cand_c, _ = canonical_skills(candidate_skills)
     overlap = skill_overlap_features(job_c, cand_c, vocab)
     return build_numeric_feature_vector(
-        overlap["overlap_required"], overlap["n_missing_required"], len(job_c), len(cand_c),
+        overlap["overlap_required"], overlap["n_missing_required"],
+        overlap["n_job_skills"], overlap["n_candidate_skills"],
         exp_compat(_clean_years(candidate_exp), _clean_years(job_exp)),
         _clean_years(candidate_exp), _clean_years(job_exp),
     )

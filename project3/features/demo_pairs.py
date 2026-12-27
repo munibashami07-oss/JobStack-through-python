@@ -33,7 +33,7 @@ from __future__ import annotations
 
 from project3.features.pair_schema import CandidatePairRecord
 from project3.features.skill_vocab import SkillVocabulary, normalise_skill_list
-from project3.features.feature_engineering import exp_compat
+from project3.features.feature_engineering import exp_compat, skill_overlap_features
 
 
 def _make_pair(
@@ -49,7 +49,7 @@ def _make_pair(
     cand_id  = f"SYNTHETIC_{pair_id}"
     job_norm, _ = normalise_skill_list(job_skills)
     cand_norm, _ = normalise_skill_list(candidate_skills)
-    overlap = vocab.skill_overlap(job_skills, candidate_skills)
+    overlap = skill_overlap_features(job_skills, candidate_skills, vocab)
     ec = exp_compat(candidate_exp_years, job_exp_years)
     return CandidatePairRecord(
         pair_id=pair_id,
@@ -62,16 +62,24 @@ def _make_pair(
         job_category="Software Development",
         candidate_skills=cand_norm,
         candidate_exp_years=candidate_exp_years,
-        overlap_required=overlap["overlap_ratio"],
-        n_missing_required=len(overlap["missing"]),
+        overlap_required=overlap["overlap_required"],
+        n_missing_required=overlap["n_missing_required"],
         n_matched=overlap["n_matched"],
-        matched_skills=overlap["matched"],
-        missing_skills=overlap["missing"],
+        matched_skills=overlap["matched_skills"],
+        missing_skills=overlap["missing_skills"],
+        n_job_skills=overlap["n_job_skills"],
+        n_candidate_skills=overlap["n_candidate_skills"],
         exp_compat=ec,
         label=label,
         label_source="synthetic_demo",
         split="unassigned",
         is_synthetic=True,
+        job_excluded_skills=overlap["job_excluded_skills"],
+        candidate_excluded_skills=overlap["candidate_excluded_skills"],
+        job_unmapped_skills=overlap["job_unmapped_skills"],
+        candidate_unmapped_skills=overlap["candidate_unmapped_skills"],
+        job_vec=overlap["job_vec"],
+        cand_vec=overlap["cand_vec"],
     )
 
 

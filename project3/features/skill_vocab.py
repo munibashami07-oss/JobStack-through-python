@@ -253,10 +253,12 @@ class SkillVocabulary:
             matched           sorted list of canonical matched skills
             missing           sorted list of canonical required skills not matched
         """
-        job_norm, _   = normalise_skill_list(job_skills)
-        cand_norm, _  = normalise_skill_list(candidate_skills)
-        required_set  = set(job_norm)
-        candidate_set = set(cand_norm)
+        job_norm, job_unmapped = normalise_skill_list(job_skills)
+        cand_norm, cand_unmapped = normalise_skill_list(candidate_skills)
+        self._check_fitted()
+
+        required_set = set(job_norm) & set(self.vocabulary_)
+        candidate_set = set(cand_norm) & set(self.vocabulary_)
         matched       = sorted(required_set & candidate_set)
         missing       = sorted(required_set - candidate_set)
         n_req         = len(required_set)
@@ -267,6 +269,12 @@ class SkillVocabulary:
             "n_candidate":   len(candidate_set),
             "matched":       matched,
             "missing":       missing,
+            "job_supported": sorted(required_set),
+            "candidate_supported": sorted(candidate_set),
+            "job_excluded": sorted(set(job_norm) - required_set),
+            "candidate_excluded": sorted(set(cand_norm) - candidate_set),
+            "job_unmapped": list(job_unmapped),
+            "candidate_unmapped": list(cand_unmapped),
         }
 
     # ------------------------------------------------------------------

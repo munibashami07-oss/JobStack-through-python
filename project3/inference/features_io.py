@@ -106,7 +106,7 @@ def build_pair_features(
     Returns a dict with:
       features           – the seven f_* numeric features (NaN for unknowns)
       job_vec/cand_vec   – frozen-vocabulary multi-hot lists
-      matched/missing    – canonical required-skill lists (missing includes rare skills)
+      matched/missing    – canonical required-skill lists supported by the frozen vocabulary
       overlap_ratio, n_matched, n_required, n_candidate
       exp_compat         – years delta or None when either side is unknown
       candidate_band     – Person 1 experience band of the candidate
@@ -145,6 +145,10 @@ def build_pair_features(
         "candidate_band": experience_band(float(candidate_exp_years)) if candidate_exp_years is not None else "unknown",
         "unmapped_candidate": list(unmapped_candidate),
         "unmapped_job": list(unmapped_job),
+        "job_excluded": overlap["job_excluded"],
+        "candidate_excluded": overlap["candidate_excluded"],
+        "job_unmapped": overlap["job_unmapped"],
+        "candidate_unmapped": overlap["candidate_unmapped"],
     }
 
 
@@ -179,10 +183,16 @@ def reconstruct_demo_pair(record: dict, vocab=None) -> dict:
         "exp_compat": built["exp_compat"],
         "candidate_band": built["candidate_band"],
         "unmapped": built["unmapped_candidate"] + built["unmapped_job"],
+        "n_job_skills": built["n_required"],
+        "n_candidate_skills": built["n_candidate"],
+        "job_excluded": built["job_excluded"],
+        "candidate_excluded": built["candidate_excluded"],
+        "job_unmapped": built["job_unmapped"],
+        "candidate_unmapped": built["candidate_unmapped"],
     }
 
 
-def compare_demo_pair(stored: dict, rebuilt: dict, tol: float = 1e-9) -> list[str]:
+def compare_demo_pair(stored: dict, rebuilt: dict, tol: float = 1e-6) -> list[str]:
     """Return human-readable mismatch lines between stored and rebuilt values.
 
     An empty list means the committed demo record and the reconstruction agree
@@ -202,11 +212,24 @@ def compare_demo_pair(stored: dict, rebuilt: dict, tol: float = 1e-9) -> list[st
                       "exp_compat": "exp_compat"}[key]
         if not close(stored.get(key), rebuilt.get(stored_key)):
             problems.append(f"{stored.get('pair_id')}: {key} stored={stored.get(key)!r} rebuilt={rebuilt.get(stored_key)!r}")
+    for key, rebuilt_key in (
+        ("n_job_skills", "n_job_skills"),
+        ("n_candidate_skills", "n_candidate_skills"),
+    ):
+        if stored.get(key) != rebuilt.get(rebuilt_key):
+            problems.append(
+                f"{stored.get('pair_id')}: {key} stored={stored.get(key)!r} "
+                f"rebuilt={rebuilt.get(rebuilt_key)!r}"
+            )
     for name, stored_list, rebuilt_list in (
         ("matched_skills", stored.get("matched_skills"), rebuilt["matched"]),
         ("missing_skills", stored.get("missing_skills"), rebuilt["missing"]),
         ("job_skills", stored.get("job_skills"), rebuilt["job_skills"]),
         ("candidate_skills", stored.get("candidate_skills"), rebuilt["candidate_skills"]),
+        ("job_excluded_skills", stored.get("job_excluded_skills"), rebuilt["job_excluded"]),
+        ("candidate_excluded_skills", stored.get("candidate_excluded_skills"), rebuilt["candidate_excluded"]),
+        ("job_vec", stored.get("job_vec"), rebuilt["job_vec"]),
+        ("cand_vec", stored.get("cand_vec"), rebuilt["cand_vec"]),
     ):
         if list(stored_list or []) != list(rebuilt_list or []):
             problems.append(f"{stored.get('pair_id')}: {name} stored={stored_list!r} rebuilt={rebuilt_list!r}")

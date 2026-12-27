@@ -125,6 +125,10 @@ class MatchPredictResponse(BaseModel):
         description="'interim_feature_formula' until the Person 2 artifact is available.")
     matched_skills: list[str] = Field(default_factory=list)
     missing_skills: list[str] = Field(default_factory=list)
+    job_excluded_skills: list[str] = Field(default_factory=list)
+    candidate_excluded_skills: list[str] = Field(default_factory=list)
+    job_unmapped_skills: list[str] = Field(default_factory=list)
+    candidate_unmapped_skills: list[str] = Field(default_factory=list)
     contributing_features: list[ContributingFeature] = Field(default_factory=list)
     experience: ExperienceDetail
     warnings: list[str] = Field(default_factory=list)

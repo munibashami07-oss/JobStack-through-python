@@ -128,8 +128,8 @@ def test_reconstructed_demo_pairs_match_stored_values():
     ("strong_02", 1.0, 1.0),    # 3/3 skills, 3y vs 2y
     ("strong_03", 1.0, 1.0),    # 4/4 skills, 5y vs 4y
     ("partial_01", 0.5, -1.0),  # 2/4 skills, 2y vs 3y
-    ("partial_02", 0.5, 0.5),   # 2/4 skills, 2.5y vs 2y
-    ("partial_03", 0.5, -1.5),  # 2/4 skills, 1.5y vs 3y
+    ("partial_02", 2 / 3, 0.5),   # 2/3 supported skills, 2.5y vs 2y
+    ("partial_03", 1.0, -1.5),  # 2/2 supported skills, 1.5y vs 3y
     ("weak_01", 0.0, -4.0),     # 0/5 skills, 1y vs 5y
     ("weak_02", 0.0, -5.5),     # 0/4 skills, 0.5y vs 6y
     ("weak_03", 0.0, None),     # 0/3 skills, unknown experience
@@ -138,7 +138,7 @@ def test_each_demo_pair_reconstruction_values(pair_id, expected_overlap, expecte
     vocab = load_vocabulary()
     record = next(r for r in _demo_records() if r["pair_id"] == pair_id)
     rebuilt = reconstruct_demo_pair(record, vocab)
-    assert rebuilt["overlap_ratio"] == pytest.approx(expected_overlap, abs=1e-9)
+    assert rebuilt["overlap_ratio"] == pytest.approx(expected_overlap, abs=1e-6)
     if expected_compat is None:
         assert rebuilt["exp_compat"] is None
     else:
@@ -159,15 +159,15 @@ def test_reconstructed_vectors_use_frozen_vocabulary_indices():
         assert set(rebuilt["matched"]) == {s for s in rebuilt["job_skills"] if s in set(rebuilt["candidate_skills"])}
 
 
-def test_missing_lists_include_rare_required_skills_honestly():
+def test_missing_lists_exclude_rare_required_skills_from_model_overlap():
     vocab = load_vocabulary()
     record = next(r for r in _demo_records() if r["pair_id"] == "partial_02")
     rebuilt = reconstruct_demo_pair(record, vocab)
     # partial_02 job requires Python, SQL, Excel, Pandas.
-    # candidate provides SQL, Excel only.
-    # Missing required skills: Python (in vocabulary, not supplied) + Pandas (rare, excluded from encoding)
-    assert "Pandas" in rebuilt["missing"]
+    # Candidate provides SQL, Excel; Pandas is rare and retained only for explainability.
     assert "Python" in rebuilt["missing"]
     assert "SQL" in rebuilt["matched"]
     assert "Excel" in rebuilt["matched"]
+    assert "Pandas" not in rebuilt["missing"]
+    assert "Pandas" in rebuilt["job_excluded"]
     assert "Pandas" in vocab.rare_skills

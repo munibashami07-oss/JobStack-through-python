@@ -115,6 +115,31 @@ def test_overlap_empty_job_skills(vocab):
     assert result["overlap_required"] == 0.0
 
 
+def test_overlap_counts_only_vocabulary_supported_skills():
+    v = SkillVocabulary(min_count=3)
+    v.fit([
+        ["Python", "SQL", "Pandas"],
+        ["Python", "SQL"],
+        ["Python", "SQL"],
+    ])
+    result = skill_overlap_features(
+        ["Python", "SQL", "Pandas", "Django"],
+        ["Python", "Docker"],
+        v,
+    )
+    assert result["n_job_skills"] == 2
+    assert result["n_candidate_skills"] == 1
+    assert result["n_missing_required"] == 1
+    assert result["overlap_required"] == pytest.approx(0.5)
+    assert len(result["job_vec"]) == v.size
+    assert len(result["cand_vec"]) == v.size
+    assert sum(result["job_vec"]) == 2
+    assert sum(result["cand_vec"]) == 1
+    assert "Pandas" in result["job_excluded_skills"]
+    assert "Django" in result["job_excluded_skills"]
+    assert "Docker" in result["candidate_excluded_skills"]
+
+
 # ---------------------------------------------------------------------------
 # build_numeric_feature_vector
 # ---------------------------------------------------------------------------

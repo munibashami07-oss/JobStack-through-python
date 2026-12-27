@@ -184,12 +184,23 @@ def skill_warnings(built: dict) -> list[str]:
     warnings: list[str] = []
     unmapped_candidate = built.get("unmapped_candidate") or []
     unmapped_job = built.get("unmapped_job") or []
-    if unmapped_candidate:
-        warnings.append("candidate skills not encodable by the frozen vocabulary (excluded from the score, reported as-is): "
-                        + ", ".join(sorted(set(unmapped_candidate))))
-    if unmapped_job:
-        warnings.append("job-required skills outside the frozen vocabulary (reported as missing, not scored): "
-                        + ", ".join(sorted(set(unmapped_job))))
+    candidate_excluded = built.get("candidate_excluded") or []
+    job_excluded = built.get("job_excluded") or []
+    candidate_unmapped = built.get("candidate_unmapped") or []
+    job_unmapped = built.get("job_unmapped") or []
+    warnings = []
+    if candidate_excluded:
+        warnings.append("candidate skills outside the frozen vocabulary (retained for explainability, excluded from model features): "
+                        + ", ".join(sorted(set(candidate_excluded))))
+    if job_excluded:
+        warnings.append("job-required skills outside the frozen vocabulary (retained for explainability, excluded from model features): "
+                        + ", ".join(sorted(set(job_excluded))))
+    if candidate_unmapped:
+        warnings.append("candidate raw skills could not be canonicalized (reported as-is): "
+                        + ", ".join(sorted(set(candidate_unmapped))))
+    if job_unmapped:
+        warnings.append("job raw skills could not be canonicalized (reported as-is): "
+                        + ", ".join(sorted(set(job_unmapped))))
     return warnings
 
 

@@ -1,7 +1,10 @@
 """Tests for project3/features/demo_pairs.py"""
 import pytest
+import json
+from pathlib import Path
 from project3.features.skill_vocab import SkillVocabulary
 from project3.features.demo_pairs import generate_demo_pairs
+from project3.features.feature_engineering import skill_overlap_features, exp_compat
 
 
 @pytest.fixture(scope="module")
@@ -80,3 +83,43 @@ def test_no_real_data_mixed_in(demo_pairs):
     """Confirm none of the demo pair job_ids reference real posting_ids."""
     for p in demo_pairs:
         assert p.job_id.startswith("demo_job_")
+
+
+def test_saved_demo_pairs_reconstruct_from_saved_vocabulary():
+    repo = Path(__file__).resolve().parents[2]
+    vocab_data = json.loads(
+        (repo / "project3/data/processed/skill_vocabulary.json").read_text(encoding="utf-8")
+    )
+    vocab = SkillVocabulary(min_count=vocab_data["min_count"])
+    vocab.vocabulary_ = list(vocab_data["vocabulary"])
+    vocab._index = {name: i for i, name in enumerate(vocab.vocabulary_)}
+    vocab._is_fitted = True
+
+    records = json.loads(
+        (repo / "project3/data/demo/demo_pairs_SYNTHETIC.json").read_text(encoding="utf-8")
+    )
+    assert len(records) == 9
+
+    for record in records:
+        overlap = skill_overlap_features(
+            record["job_skills"], record["candidate_skills"], vocab
+        )
+        exp = exp_compat(record["candidate_exp_years"], record["job_exp_years"])
+
+        assert record["overlap_required"] == pytest.approx(overlap["overlap_required"])
+        assert record["n_missing_required"] == overlap["n_missing_required"]
+        assert record["n_matched"] == overlap["n_matched"]
+        assert record["n_job_skills"] == overlap["n_job_skills"]
+        assert record["n_candidate_skills"] == overlap["n_candidate_skills"]
+        assert record["matched_skills"] == overlap["matched_skills"]
+        assert record["missing_skills"] == overlap["missing_skills"]
+        assert record["job_excluded_skills"] == overlap["job_excluded_skills"]
+        assert record["candidate_excluded_skills"] == overlap["candidate_excluded_skills"]
+        assert record["job_vec"] == overlap["job_vec"]
+        assert record["cand_vec"] == overlap["cand_vec"]
+        assert len(record["job_vec"]) == 15
+        assert len(record["cand_vec"]) == 15
+        if exp is None:
+            assert record["exp_compat"] is None
+        else:
+            assert record["exp_compat"] == pytest.approx(exp)

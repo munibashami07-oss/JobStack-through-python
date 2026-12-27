@@ -88,11 +88,19 @@ class CandidatePairRecord(BaseModel):
     n_matched:            int = 0
     matched_skills:       list[str] = []
     missing_skills:       list[str] = []
+    n_job_skills:         int = 0
+    n_candidate_skills:   int = 0
     exp_compat:           Optional[float] = None
     label:                Optional[int] = None
     label_source:         str = "none"
     split:                str = "unassigned"
     is_synthetic:         bool = True
+    job_excluded_skills:  list[str] = []
+    candidate_excluded_skills: list[str] = []
+    job_unmapped_skills:  list[str] = []
+    candidate_unmapped_skills: list[str] = []
+    job_vec:              list[int] = []
+    cand_vec:             list[int] = []
 
     # ------------------------------------------------------------------
     @field_validator("overlap_required")
