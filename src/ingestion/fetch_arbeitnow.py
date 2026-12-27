@@ -8,6 +8,7 @@ import time
 import requests
 
 from src.config import settings
+from src.ingestion.retry_after import retry_after_seconds
 
 URL = str(settings.arbeitnow_url)
 MAX_PAGES = settings.max_pages
@@ -34,7 +35,7 @@ def _get_with_retry(url, params=None, timeout=30, headers=None):
             return r
 
         if r.status_code in (429, 503):
-            retry_after = float(r.headers.get("Retry-After", delay))
+            retry_after = retry_after_seconds(r.headers.get("Retry-After"), delay)
             wait = max(retry_after, delay)
             print(f"HTTP {r.status_code}; waiting {wait:.0f}s before retry …")
             time.sleep(wait)

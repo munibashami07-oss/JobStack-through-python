@@ -37,7 +37,12 @@ matplotlib    3.11.0
 > **Important:** Running under scikit-learn 1.9.1 gives different CV numbers
 > (baseline_global_median 737,953 vs committed 720,894) because GroupKFold
 > fold assignment changed between minor versions on small datasets.
-> Stay on 1.8.0 to keep the CV results comparable with the committed figures.
+> Stay on 1.8.0, the version the saved model was fitted with.
+>
+> The scikit-learn version alone is not enough to reproduce the CV table. With scikit-learn 1.8.0,
+> numpy 2.5.4, pandas 3.0.6 and Python 3.12, Ridge CV MAE is 638,119 (committed 634,125) and nested
+> tuned Ridge is 682,924 (committed 625,502). Ridge still has the lowest CV MAE, and the saved
+> `ridge_final.joblib` still gives the committed test MAE of 361,052.
 
 Install the ML dependencies (from repo root):
 
@@ -71,7 +76,7 @@ plus a `.json` metadata file for each.
 ### 3. Run nested CV comparison (Person 3)
 
 ```bash
-python -m project2.src.ml.evaluation.cross_validation   # (called from _run_comparison.py)
+python -m project2.src.ml.evaluation.cross_validation
 ```
 
 Outputs `reports/evaluation/model_comparison.csv`.
@@ -147,7 +152,7 @@ result = predict_salary({
     "experience_years": 2,
     "skills": ["Communication", "CRM"],
 })
-# {"estimate": 840000, "currency": "PKR", "period": "year",
+# {"estimate": 430000, "currency": "PKR", "period": "year",
 #  "model": "ridge_final", "note": "..."}
 ```
 

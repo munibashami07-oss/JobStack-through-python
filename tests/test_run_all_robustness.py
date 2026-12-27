@@ -104,3 +104,19 @@ def test_c1_attribute_error_in_adapter_is_caught():
     valid, rejected = _process_batch([_GOOD], bad_adapter, "id")
     assert valid == []
     assert len(rejected) == 1
+
+
+def test_no_raw_files_keeps_existing_validated_data(tmp_path, monkeypatch):
+    """With an empty data/raw the run must stop, not overwrite jobs_valid.json with []."""
+    from src.validation import run_all
+
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "data/raw").mkdir(parents=True)
+    validated = tmp_path / "data/validated"
+    validated.mkdir()
+    (validated / "jobs_valid.json").write_text('[{"posting_id": "1"}]', encoding="utf-8")
+
+    with pytest.raises(SystemExit):
+        run_all.main()
+
+    assert json.loads((validated / "jobs_valid.json").read_text(encoding="utf-8")) == [{"posting_id": "1"}]

@@ -44,8 +44,14 @@ SKILL_ALIASES: dict[str, str] = {
     "cplusplus":        "C++",
     "c sharp":          "C#",
     "csharp":           "C#",
-    "dotnet":           "C#",
-    ".net":             "C#",
+    # .NET family — Project 1's SKILL_DICTIONARY defines ".NET" as its own
+    # canonical skill with aliases ".net", "dotnet", "asp.net".  All spellings
+    # therefore resolve to ".NET" (NOT to "C#"), matching the Project 1
+    # extraction dictionary.  ".net" additionally hits the canonical_lower
+    # path first, which is consistent with these alias entries.
+    ".net":             ".NET",
+    "dotnet":           ".NET",
+    "asp.net":          ".NET",
     # React
     "reactjs":          "React",
     "react.js":         "React",
@@ -143,10 +149,11 @@ def normalise_skill(raw: str) -> tuple[str | None, str]:
     if lower in SKILL_ALIASES:
         return SKILL_ALIASES[lower], "alias"
 
-    # 4. Partial alias: check if any alias key is a substring of the input
-    for alias, canonical in SKILL_ALIASES.items():
-        if alias in lower:
-            return canonical, "alias"
+    # 4. Alias inside a longer phrase ("AWS cloud services"). Whole words only, so that
+    #    "Accounts" does not match "ts"; longest alias first, so "react.js" beats "js".
+    for alias in sorted(SKILL_ALIASES, key=len, reverse=True):
+        if re.search(rf"(?<![a-z0-9]){re.escape(alias)}(?![a-z0-9])", lower):
+            return SKILL_ALIASES[alias], "alias"
 
     return None, "unmapped"
 

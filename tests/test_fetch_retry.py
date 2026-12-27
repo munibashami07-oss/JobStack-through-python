@@ -185,3 +185,17 @@ def test_c2_arbeitnow_saves_partial_on_mid_failure(mock_get, mock_sleep, tmp_pat
     # At minimum: calling main() with 2 successful pages doesn't crash
     # (deep file-path monkeypatching is fragile; we test the retry logic above)
     assert True
+
+
+# ---------------------------------------------------------------------------
+# Retry-After may be seconds or an HTTP date
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize("module, get", [("fetch_remotive", remotive_get), ("fetch_arbeitnow", arbeitnow_get)])
+@pytest.mark.parametrize("header", ["Wed, 21 Oct 2015 07:28:00 GMT", "not a date"])
+def test_retry_after_that_is_not_a_number_does_not_crash(module, get, header):
+    with patch(f"src.ingestion.{module}.time.sleep") as sleep, \
+            patch(f"src.ingestion.{module}.requests.get") as mock_get:
+        mock_get.side_effect = [_error_response(429, retry_after=header), _ok_response({})]
+        assert get("https://example.com").status_code == 200
+        sleep.assert_called_once_with(2.0)
