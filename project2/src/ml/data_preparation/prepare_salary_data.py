@@ -1,27 +1,9 @@
-"""Build the ML-ready salary dataset (Person 1).
-
-Usage (from repo root):
-    python -m project2.src.ml.data_preparation.prepare_salary_data \
-        --input data/transformed/jobs_final.csv
-
-Rules (see project2/reports/data_preparation/data_audit.md):
-* Source data is read-only; outputs go to project2/data/prepared and project2/data/splits.
-* A row is usable for salary training only if min/max are numeric, ordered,
-  sane, the currency is known, the period is explicit and the pay is base pay.
-* Currencies are never converted. One target currency is kept; rows in other
-  currencies are excluded and counted.
-* Period conversion only month->year (x12) and year->year. Hourly is excluded
-  because annualising needs an hours assumption the source does not support.
-* Missing salary is never converted to zero.
-"""
-
 from __future__ import annotations
 
-import argparse
-import json
-import re
-from pathlib import Path
-
+import argparse #Allows users to pass arguments when running the script from the terminal.
+import json 
+import re #Provides regular expressions for text cleaning.
+from pathlib import Path 
 import numpy as np
 import pandas as pd
 
