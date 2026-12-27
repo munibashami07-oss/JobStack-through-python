@@ -7,16 +7,46 @@ Key names are prefixed `f_` for clarity.
 
 | Feature key | Type | Description | Missing-value convention |
 |-------------|------|-------------|--------------------------|
-| `f_overlap_required` | float [0–1] | Fraction of required job skills the candidate has | 0.0 (no skills = no overlap) |
-| `f_n_missing_required` | float | Required skills the candidate does not have | 0.0 |
-| `f_n_job_skills` | float | Total required skills in the job posting | 0.0 |
-| `f_n_candidate_skills` | float | Total canonical skills the candidate holds | 0.0 |
+| `f_overlap_required` | float [0–1] | MODEL-FACING fraction of **vocabulary-encodable** required skills matched (`matched_encodable / required_encodable`) | 0.0 (no encodable required skills) |
+| `f_n_missing_required` | float | MODEL-FACING count of encodable required skills not held | 0.0 |
+| `f_n_job_skills` | float | MODEL-FACING count of encodable required skills (== `sum(job_vec)`) | 0.0 |
+| `f_n_candidate_skills` | float | MODEL-FACING count of encodable candidate skills (== `sum(cand_vec)`) | 0.0 |
 | `f_exp_compat` | float [-10, +10] | Candidate experience − job minimum requirement | NaN |
 | `f_candidate_exp_years` | float ≥ 0 | Candidate total experience in years | NaN |
 | `f_job_exp_years` | float ≥ 0 | Job minimum experience requirement in years | NaN |
 
 Downstream models (Person 2) must handle NaN values through imputation inside
 their Pipeline, not by assuming a default.
+
+## Skill-overlap rule (single, documented)
+
+There is exactly ONE rule for model-facing overlap and skill counts, and it is
+vocabulary-restricted so it can never disagree with the multi-hot vectors:
+
+* `n_required`  counts only required skills the frozen vocabulary can encode —
+  therefore `n_required == sum(job_vec)` by construction.
+* `n_candidate` counts only encodable candidate skills — `n_candidate == sum(cand_vec)`.
+* `matched` counts only vocabulary-encoded matches — it equals the number of
+  positions where `job_vec[i] == cand_vec[i] == 1`.
+* `overlap_ratio = matched / n_required` (0.0 when nothing encodable).
+
+Rare required skills (below `SKILL_MIN_COUNT`: Django, Docker, Linux, Pandas,
+Problem Solving — and any canonical skill absent from the frozen vocabulary,
+such as `.NET`) are therefore **never counted in the model-facing ratio**.
+They remain fully visible for explainability:
+
+* FULL canonical lists (`matched_skills`, `missing_skills`) still include them,
+  alongside explicit dual counters (`overlap_required_full`, `n_matched_full`,
+  `n_missing_full`, `n_required_vocab`, `n_required_full`) stored on every demo
+  pair record.
+* Unmapped raw spellings are reported via `SkillVocabulary.encode` unmapped and
+  surface as API warnings; nothing original is silently dropped.
+
+This rule is implemented once in `SkillVocabulary.skill_overlap_model` /
+`restrict_to_vocab` (`project3/features/skill_vocab.py`) and reused by
+`skill_overlap_features`, `demo_pairs._make_pair`, and Person 4's
+`features_io.build_pair_features`. Assertions inside `build_pair_features`
+fail loudly if the vector popcounts ever drift from these counts.
 
 ## Multi-hot skill vectors
 
@@ -89,13 +119,17 @@ Reuses `project2.src.ml.data_preparation.features.parse_experience_years()`:
 
 ## Skill normalisation
 
-Three resolution levels (in order):
+Four resolution levels (in order):
 
-1. **Exact**: raw string is already a canonical name (e.g. `"Python"`)
-2. **Canonical-lower**: lower-cased match to a canonical name (e.g. `"python"`)
-3. **Alias**: matches `SKILL_ALIASES` (e.g. `"nodejs"` → `"Node.js"`)
+1. **Exact**: raw string is already a canonical name (e.g. `"Python"`, `".NET"`)
+2. **Canonical-lower**: lower-cased match to a canonical name (e.g. `"python"`, `".net" → ".NET"`)
+3. **Alias**: matches `SKILL_ALIASES` (e.g. `"nodejs"` → `"Node.js"`, `"dotnet"/"asp.net"` → `".NET"`, `"csharp"` → `"C#"`)
+4. **Partial alias substring**: any alias key contained in the lower-cased input
 
-Unresolved skills are returned in the `unmapped` list, never silently dropped.
+The `.NET` family resolves to the canonical skill `.NET` (never to `C#`),
+matching Project 1's `SKILL_DICTIONARY`, which defines `.NET` with aliases
+`.net`, `dotnet`, `asp.net`. Unresolved skills are returned in the `unmapped`
+list, never silently dropped.
 
 ## Experience compatibility
 

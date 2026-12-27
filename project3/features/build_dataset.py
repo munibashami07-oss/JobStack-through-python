@@ -208,7 +208,8 @@ def main():
         "train_frac": TRAIN_FRAC,
         "val_frac": VAL_FRAC,
         "test_frac": TEST_FRAC,
-        "source_file": str(JOBS_FINAL_CSV),
+        # Portable, machine-independent reference to the source dataset.
+        "source_file": str(JOBS_FINAL_CSV.relative_to(Path(__file__).resolve().parents[2]).as_posix()),
         "source_sha256": _file_sha256(JOBS_FINAL_CSV),
         "split_counts": {k: int(v) for k, v in split_counts.items()},
         "group_leakage_check": {

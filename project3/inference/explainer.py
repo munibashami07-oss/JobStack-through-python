@@ -64,26 +64,42 @@ def _wording(key: str, built: dict) -> tuple[str | None, str]:
     if key == "f_overlap_required":
         n_matched, n_required = built["n_matched"], built["n_required"]
         ratio = _num(raw)
-        if n_required == 0:
+        outside = built.get("required_outside_vocab") or []
+        if n_required == 0 and not outside:
             return 0.0, "The job lists no required skills, so required-skill overlap contributes nothing to the score."
-        text = (f"Candidate holds {n_matched} of {n_required} required skills "
+        text = (f"Candidate holds {n_matched} of {n_required} vocabulary-encodable required skills "
                 f"(overlap {float(raw):.2f}).")
+        if outside:
+            text += (f" {len(outside)} further required skill(s) sit outside the encodable "
+                     f"vocabulary and are listed as missing but not scored: "
+                     + ", ".join(sorted(outside)) + ".")
         return ratio, text
 
     if key == "f_n_missing_required":
         count = int(raw or 0)
+        full_missing = built.get("n_missing_full")
         if count == 0:
-            return 0.0, "No required skills are missing (0 missing)."
-        return float(raw), f"The candidate is missing {count} required skill(s)."
+            text = "No vocabulary-encodable required skills are missing (0 missing)."
+            if full_missing:
+                text += (f" {full_missing} further missing required skill(s) are outside the "
+                         f"encodable vocabulary and are reported in the missing-skills list.")
+            return 0.0, text
+        text = f"The candidate is missing {count} vocabulary-encodable required skill(s)."
+        if full_missing and full_missing > count:
+            text += (f" A further {full_missing - count} missing required skill(s) are outside "
+                     f"the encodable vocabulary and appear only in the missing-skills list.")
+        return float(raw), text
 
     if key == "f_n_job_skills":
-        return float(raw or 0), f"The job requires {int(raw or 0)} skill(s) in total."
+        return float(raw or 0), (f"The job requires {int(raw or 0)} vocabulary-encodable skill(s) "
+                                 f"in total; {built.get('n_required_full', int(raw or 0))} including skills "
+                                 f"outside the encodable vocabulary.")
 
     if key == "f_n_candidate_skills":
         required = built["n_required"]
         extra = max(0, int(raw or 0) - required)
         return (float(raw or 0),
-                f"The candidate holds {int(raw or 0)} canonical skill(s); {extra} beyond this job's requirements.")
+                f"The candidate holds {int(raw or 0)} vocabulary-encodable skill(s); {extra} beyond this job's encodable requirements.")
 
     if key == "f_exp_compat":
         if raw is None or (isinstance(raw, float) and math.isnan(raw)):

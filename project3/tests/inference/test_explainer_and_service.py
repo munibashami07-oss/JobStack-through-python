@@ -41,12 +41,15 @@ def test_full_overlap_explanation_references_actual_counts():
     entries = {e["feature"]: e for e in explainer.explain_pair(built)}
     overlap = entries["f_overlap_required"]
     assert overlap["value"] == 1.0 and overlap["direction"] == "positive"
-    assert "2 of 2 required skills (overlap 1.00)" in overlap["explanation"]
+    assert "2 of 2 vocabulary-encodable required skills (overlap 1.00)" in overlap["explanation"]
     assert entries["f_n_missing_required"]["direction"] == "neutral"
-    assert "No required skills are missing (0 missing)" in entries["f_n_missing_required"]["explanation"]
+    assert "No vocabulary-encodable required skills are missing (0 missing)" in entries["f_n_missing_required"]["explanation"]
     assert entries["f_exp_compat"]["value"] == 1.0 and entries["f_exp_compat"]["direction"] == "positive"
     assert "exceeds the job minimum by 1.0 year(s)" in entries["f_exp_compat"]["explanation"]
-    assert entries["f_n_job_skills"]["value"] == 2.0 and "requires 2 skill(s)" in entries["f_n_job_skills"]["explanation"]
+    assert entries["f_n_job_skills"]["value"] == 2.0
+    assert "requires 2 vocabulary-encodable skill(s)" in entries["f_n_job_skills"]["explanation"]
+    assert entries["f_n_candidate_skills"]["value"] == 3.0
+    assert "holds 3 vocabulary-encodable skill(s)" in entries["f_n_candidate_skills"]["explanation"]
 
 
 def test_zero_overlap_and_missing_counts_are_stated():
@@ -54,10 +57,27 @@ def test_zero_overlap_and_missing_counts_are_stated():
     entries = {e["feature"]: e for e in explainer.explain_pair(built)}
     assert entries["f_overlap_required"]["value"] == 0.0
     assert entries["f_overlap_required"]["direction"] == "neutral"
-    assert "0 of 2 required skills (overlap 0.00)" in entries["f_overlap_required"]["explanation"]
+    assert "0 of 2 vocabulary-encodable required skills (overlap 0.00)" in entries["f_overlap_required"]["explanation"]
     missing = entries["f_n_missing_required"]
     assert missing["value"] == 2.0 and missing["direction"] == "negative"
-    assert "missing 2 required skill(s)" in missing["explanation"]
+    assert "missing 2 vocabulary-encodable required skill(s)" in missing["explanation"]
+
+
+def test_rare_required_skills_are_excluded_from_score_but_still_explained():
+    """Dual-rule honesty: rare requireds never inflate the model-facing ratio,
+    yet the explanation names them and the FULL counters keep them visible."""
+    built = _built(["Python", "SQL", "Pandas"], ["Python", "React"], 2.5, 2.0)
+    entries = {e["feature"]: e for e in explainer.explain_pair(built)}
+    overlap = entries["f_overlap_required"]
+    assert built["overlap_ratio"] == pytest.approx(0.5)          # 1 of 2 encodable
+    assert built["required_outside_vocab"] == ["Pandas"]
+    assert "1 of 2 vocabulary-encodable required skills (overlap 0.50)" in overlap["explanation"]
+    assert "1 further required skill(s) sit outside the encodable vocabulary" in overlap["explanation"]
+    assert "Pandas" in overlap["explanation"]
+    missing = entries["f_n_missing_required"]
+    assert missing["value"] == 1.0 and missing["direction"] == "negative"
+    assert "A further 1 missing required skill(s) are outside" in missing["explanation"]
+    assert built["n_missing_full"] == 2 and "Pandas" in built["missing"]
 
 
 def test_negative_experience_wording_uses_actual_delta():
@@ -112,12 +132,13 @@ def test_no_required_skills_case_is_contextual():
 def test_interim_score_matches_documented_formula():
     cases = [
         (_built(["Python", "SQL", "Git", "JavaScript"], ["Python", "SQL", "Git", "JavaScript", "React"], 4.0, 3.0), 1.0),
-        (_built(["Python", "SQL", "Excel", "Pandas"], ["SQL", "Excel"], 2.5, 2.0), 0.65),
+        (_built(["Python", "SQL", "Excel", "Pandas"], ["SQL", "Excel"], 2.5, 2.0), 0.7667),  # encodable 2/3 matched
         (_built(["JavaScript", "React", "Node.js", "SQL"], ["JavaScript", "React"], 2.0, 3.0), 0.59),
-        (_built(["Python", "Django", "SQL", "Docker"], ["Python", "SQL"], 1.5, 3.0), 0.56),
+        (_built(["Python", "Django", "SQL", "Docker"], ["Python", "SQL"], 1.5, 3.0), 0.91),   # encodable 2/2 matched
         (_built(["Python", "SQL", "Pandas", "Docker", "AWS"], ["Communication", "Excel"], 1.0, 5.0), 0.06),
         (_built(["AWS", "Docker", "Linux", "Python"], ["Communication"], 0.5, 6.0), 0.0),
         (_built(["TypeScript", "React", "Node.js"], ["Problem Solving"], None, 2.0), 0.15),
+        (_built([], [], None, None), 0.15),                                                  # empty skills + unknown experience
     ]
     for built, expected in cases:
         score, _notes = explainer.interim_score(built)
@@ -139,7 +160,7 @@ def _predict_ids(candidate_id, job_id, **extra):
 
 @pytest.mark.parametrize("pair_id,expected_score", [
     ("strong_01", 1.0), ("strong_02", 1.0), ("strong_03", 1.0),
-    ("partial_01", 0.59), ("partial_02", 0.65), ("partial_03", 0.56),
+    ("partial_01", 0.59), ("partial_02", 0.7667), ("partial_03", 0.79),
     ("weak_01", 0.06), ("weak_02", 0.0), ("weak_03", 0.15),
 ])
 def test_service_scores_every_demo_pair_with_expected_interim_value(pair_id, expected_score):

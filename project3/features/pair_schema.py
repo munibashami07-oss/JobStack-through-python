@@ -48,15 +48,24 @@ class CandidatePairRecord(BaseModel):
     candidate_exp_years : Optional[float]
         Candidate's total experience in years; None if unknown.
     overlap_required : float
-        Fraction of job-required skills the candidate has [0.0, 1.0].
+        MODEL-FACING fraction of vocabulary-encodable required skills the
+        candidate holds [0.0, 1.0].  Agrees exactly with job_vec/cand_vec
+        (matched_encodable / required_encodable).  Rare required skills are
+        excluded from this ratio and remain visible in missing_skills and in
+        the *_full counters below.
     n_missing_required : int
-        Number of required skills the candidate is missing.
+        MODEL-FACING count of encodable required skills the candidate is missing.
     n_matched : int
-        Number of required skills matched.
+        MODEL-FACING matched count (vocabulary-encoded matches only).
     matched_skills : list[str]
-        Canonical names of matched skills.
+        FULL canonical matched names (may include rare matches).
     missing_skills : list[str]
-        Canonical names of required skills not held by the candidate.
+        FULL canonical required skills not held by the candidate, including
+        rare/unmapped ones such as Pandas, Django or Docker.
+    overlap_required_full : Optional[float]
+        FULL overlap ratio including rare required skills (explainability only).
+    n_matched_full / n_missing_full / n_required_vocab / n_required_full
+        Explicit dual counters for the two rules above.
     exp_compat : Optional[float]
         candidate_exp_years − job_exp_years (can be negative).
         None when either side is unknown.
@@ -84,10 +93,19 @@ class CandidatePairRecord(BaseModel):
     candidate_skills:     list[str] = []
     candidate_exp_years:  Optional[float] = None
     overlap_required:     float = 0.0
-    n_missing_required:   int = 0
-    n_matched:            int = 0
-    matched_skills:       list[str] = []
+    n_missing_required:  int = 0
+    n_matched:           int = 0
+    matched_skills:      list[str] = []
     missing_skills:       list[str] = []
+    # Explicit dual bookkeeping (model-facing vs full) so stored demo data is
+    # self-documenting.  The three fields above are MODEL-FACING (vocabulary-
+    # restricted, consistent with job_vec/cand_vec); matched/missing lists are
+    # FULL canonical lists including rare required skills.
+    overlap_required_full: Optional[float] = None
+    n_matched_full:        Optional[int] = None
+    n_missing_full:       Optional[int] = None
+    n_required_vocab:     Optional[int] = None
+    n_required_full:      Optional[int] = None
     exp_compat:           Optional[float] = None
     label:                Optional[int] = None
     label_source:         str = "none"

@@ -132,15 +132,15 @@ def test_reconstructed_demo_pairs_match_stored_values():
 
 
 @pytest.mark.parametrize("pair_id,expected_overlap,expected_compat", [
-    ("strong_01", 1.0, 1.0),    # 4/4 skills, 4y vs 3y requirement
-    ("strong_02", 1.0, 1.0),    # 3/3 skills, 3y vs 2y
-    ("strong_03", 1.0, 1.0),    # 4/4 skills, 5y vs 4y
-    ("partial_01", 0.5, -1.0),  # 2/4 skills, 2y vs 3y
-    ("partial_02", 0.5, 0.5),   # 2/4 skills, 2.5y vs 2y
-    ("partial_03", 0.5, -1.5),  # 2/4 skills, 1.5y vs 3y
-    ("weak_01", 0.0, -4.0),     # 0/5 skills, 1y vs 5y
-    ("weak_02", 0.0, -5.5),     # 0/4 skills, 0.5y vs 6y
-    ("weak_03", 0.0, None),     # 0/3 skills, unknown experience
+    ("strong_01", 1.0, 1.0),    # 4/4 encodable skills, 4y vs 3y requirement
+    ("strong_02", 1.0, 1.0),    # 3/3 encodable skills, 3y vs 2y
+    ("strong_03", 1.0, 1.0),    # 4/4 encodable skills, 5y vs 4y
+    ("partial_01", 0.5, -1.0),  # 2/4 encodable skills, 2y vs 3y
+    ("partial_02", 2/3, 0.5),   # 2/3 encodable (Pandas rare, excluded), 2.5y vs 2y
+    ("partial_03", 1.0, -1.5),  # 2/2 encodable (Django+Docker rare), 1.5y vs 3y
+    ("weak_01", 0.0, -4.0),     # 0 encodable matches, 1y vs 5y
+    ("weak_02", 0.0, -5.5),     # 0 encodable matches, 0.5y vs 6y
+    ("weak_03", 0.0, None),     # 0 encodable matches, unknown experience
 ])
 def test_each_demo_pair_reconstruction_values(pair_id, expected_overlap, expected_compat):
     vocab = load_vocabulary()
@@ -162,16 +162,15 @@ def test_reconstructed_vectors_use_frozen_vocabulary_indices():
         rebuilt = reconstruct_demo_pair(record, vocab)
         assert len(rebuilt["job_vec"]) == len(rebuilt["cand_vec"]) == 15, (
             f"{record['pair_id']}: expected 15-element vectors")
-        # vocab_skills must be present and match the frozen vocabulary
         assert rebuilt["vocab_skills"] == list(vocab.vocabulary_), (
-            f"{record['pair_id']}: vocab_skills mismatch")
-        # Bit-count invariant: sum equals number of job/candidate skills in vocabulary
-        assert sum(rebuilt["job_vec"]) == sum(1 for s in rebuilt["job_skills"] if s in in_vocab), (
-            f"{record['pair_id']}: job_vec sum mismatch")
-        assert sum(rebuilt["cand_vec"]) == sum(1 for s in rebuilt["candidate_skills"] if s in in_vocab), (
-            f"{record['pair_id']}: cand_vec sum mismatch")
-        # Positional cross-check: position i is 1 iff vocab.vocabulary_[i] is in the
-        # respective normalised skill set
+            f"{record['pair_id']}: vocab_skills mismatch (ordering must be frozen)")
+        assert sum(rebuilt["job_vec"]) == rebuilt["n_required"], (
+            f"{record['pair_id']}: sum(job_vec) must equal model-facing n_required")
+        assert sum(rebuilt["cand_vec"]) == rebuilt["n_candidate"]
+        encoded_matches = sum(1 for a, b in zip(rebuilt["job_vec"], rebuilt["cand_vec"]) if a == 1 and b == 1)
+        assert encoded_matches == rebuilt["n_matched"], (
+            f"{record['pair_id']}: vector matches must equal model-facing n_matched")
+        # Positional semantics: bit set iff that vocabulary skill appears in the list
         for i, skill in enumerate(vocab.vocabulary_):
             expected_job  = 1 if skill in set(rebuilt["job_skills"]) else 0
             expected_cand = 1 if skill in set(rebuilt["candidate_skills"]) else 0
@@ -181,20 +180,89 @@ def test_reconstructed_vectors_use_frozen_vocabulary_indices():
             assert rebuilt["cand_vec"][i] == expected_cand, (
                 f"{record['pair_id']}: cand_vec[{i}] ({skill}): "
                 f"expected {expected_cand}, got {rebuilt['cand_vec'][i]}")
-        # matched set equals vocabulary-normalised intersection of the two skill lists
+        # FULL matched set equals canonical intersection incl. rare skills
         assert set(rebuilt["matched"]) == {s for s in rebuilt["job_skills"] if s in set(rebuilt["candidate_skills"])}, (
             f"{record['pair_id']}: matched set mismatch")
 
 
-def test_missing_lists_include_rare_required_skills_honestly():
+def test_strong_01_vectors_verified_index_by_index():
+    """Explicit strong_01 ground truth: React is a CANDIDATE-only skill.
+
+    The audit claimed the job vector contained React; the reconstruction proves
+    the opposite and this test pins it: job_vec[React]=0, cand_vec[React]=1.
+    """
+    vocab = load_vocabulary()
+    record = next(r for r in _demo_records() if r["pair_id"] == "strong_01")
+    rebuilt = reconstruct_demo_pair(record, vocab)
+    react_index = vocab.vocabulary_.index("React")
+    assert rebuilt["job_vec"][react_index] == 0, "React must NOT be set in strong_01 job_vec"
+    assert rebuilt["cand_vec"][react_index] == 1, "React MUST be set in strong_01 cand_vec"
+    expected_job_hot  = sorted({"Git", "JavaScript", "Python", "SQL"})
+    expected_cand_hot = sorted({"Git", "JavaScript", "Python", "React", "SQL"})
+    job_hot  = sorted(vocab.vocabulary_[i] for i, v in enumerate(rebuilt["job_vec"]) if v == 1)
+    cand_hot = sorted(vocab.vocabulary_[i] for i, v in enumerate(rebuilt["cand_vec"]) if v == 1)
+    assert job_hot == expected_job_hot
+    assert cand_hot == expected_cand_hot
+    assert rebuilt["overlap_ratio"] == pytest.approx(1.0, abs=1e-9)
+    assert rebuilt["n_required"] == 4 and rebuilt["n_matched"] == 4
+
+
+def test_missing_lists_and_dual_counters_are_consistent_across_all_pairs():
+    """Single-rule regression across all nine pairs.
+
+    For each stored record:
+      * stored model-facing trio equals the rebuilt vocabulary-restricted trio;
+      * stored FULL lists equal rebuilt FULL lists (rare requireds preserved);
+      * stored explicit dual counters, when present, equal rebuilt dual values;
+      * stored overlap equals the vocabulary-derived overlap (no rare inflation).
+    """
+    vocab = load_vocabulary()
+    for record in _demo_records():
+        rebuilt = reconstruct_demo_pair(record, vocab)
+        # Model-facing trio
+        assert record["overlap_required"] == pytest.approx(rebuilt["overlap_ratio"], abs=1e-9)
+        assert record["n_matched"] == rebuilt["n_matched"]
+        assert record["n_missing_required"] == rebuilt["n_missing_required"]
+        # FULL lists preserved
+        assert sorted(record["matched_skills"]) == sorted(rebuilt["matched"])
+        assert sorted(record["missing_skills"]) == sorted(rebuilt["missing"])
+        # Dual counters when stored
+        if record.get("overlap_required_full") is not None:
+            assert record["overlap_required_full"] == pytest.approx(rebuilt["overlap_ratio_full"], abs=1e-9)
+        if record.get("n_matched_full") is not None:
+            assert record["n_matched_full"] == rebuilt["n_matched_full"]
+        if record.get("n_missing_full") is not None:
+            assert record["n_missing_full"] == rebuilt["n_missing_full"]
+        if record.get("n_required_vocab") is not None:
+            assert record["n_required_vocab"] == rebuilt["n_required"]
+        if record.get("n_required_full") is not None:
+            assert record["n_required_full"] == rebuilt["n_required_full"]
+        # Vocabulary-derived overlap equals stored model-facing overlap exactly
+        jv, _ = vocab.encode(record["job_skills"])
+        cv, _ = vocab.encode(record["candidate_skills"])
+        encoded_matches = sum(1 for a, b in zip(jv, cv) if a == 1 and b == 1)
+        derived = encoded_matches / sum(jv) if sum(jv) else 0.0
+        assert record["overlap_required"] == pytest.approx(derived, abs=1e-9), (
+            f"{record['pair_id']}: stored overlap {record['overlap_required']} "
+            f"!= vector-derived {derived}"
+        )
+
+
+def test_rare_required_skills_stay_visible_but_never_inflate_model_counts():
     vocab = load_vocabulary()
     record = next(r for r in _demo_records() if r["pair_id"] == "partial_02")
     rebuilt = reconstruct_demo_pair(record, vocab)
-    # partial_02 job requires Python, SQL, Excel, Pandas.
-    # candidate provides SQL, Excel only.
-    # Missing required skills: Python (in vocabulary, not supplied) + Pandas (rare, excluded from encoding)
-    assert "Pandas" in rebuilt["missing"]
-    assert "Python" in rebuilt["missing"]
-    assert "SQL" in rebuilt["matched"]
-    assert "Excel" in rebuilt["matched"]
+    # Model-facing rule: Pandas (rare) excluded from the denominator.
+    assert rebuilt["n_required"] == 3                       # Excel, Python, SQL encodable
+    assert rebuilt["n_matched"] == 2                          # Excel, SQL
+    assert rebuilt["n_missing_required"] == 1                 # Python encodable-missing
+    assert rebuilt["overlap_ratio"] == pytest.approx(2 / 3)
+    assert rebuilt["required_outside_vocab"] == ["Pandas"]
+    # FULL rule: Pandas and Python both remain visible in missing_skills.
+    assert "Pandas" in rebuilt["missing"] and "Python" in rebuilt["missing"]
+    assert rebuilt["n_missing_full"] == 2
+    assert rebuilt["n_required_full"] == 4
+    assert rebuilt["overlap_ratio_full"] == pytest.approx(0.5)
+    assert rebuilt["missing_vocab"] == ["Python"]
+    assert rebuilt["matched_vocab"] == ["Excel", "SQL"]
     assert "Pandas" in vocab.rare_skills

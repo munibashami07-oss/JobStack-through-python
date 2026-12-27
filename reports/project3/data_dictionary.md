@@ -53,10 +53,15 @@ All 300 job records from `jobs_final.csv` with additional feature columns.
   "test_frac":  0.15,
   "source_file": "data/transformed/jobs_final.csv",
   "source_sha256": "<hash>",
-  "split_counts": {"train": N, "val": N, "test": N},
+  "split_counts": {"train": 210, "val": 44, "test": 46},
   "group_leakage_check": { ... }
 }
 ```
+
+`source_file` is a **portable relative POSIX path** resolved against the
+repository root (never a machine-specific absolute path). A stale-hash guard
+test (`project3/tests/test_split_manifest.py`) fails whenever
+`data/transformed/jobs_final.csv` changes without regenerating the manifest.
 
 ## Candidate–job pair schema (`CandidatePairRecord`)
 
@@ -74,11 +79,16 @@ One record = one candidate compared against one job.
 | `job_category` | str \| None | Industry category |
 | `candidate_skills` | list[str] | Candidate's canonical skills |
 | `candidate_exp_years` | float \| None | Total experience years |
-| `overlap_required` | float | Fraction of required skills matched [0–1] |
-| `n_missing_required` | int | Count of unmatched required skills |
-| `n_matched` | int | Count of matched required skills |
-| `matched_skills` | list[str] | Canonical names of matched skills |
-| `missing_skills` | list[str] | Canonical names of missing skills |
+| `overlap_required` | float | MODEL-FACING fraction of vocabulary-encodable required skills matched [0–1]; agrees exactly with `job_vec`/`cand_vec` |
+| `n_missing_required` | int | MODEL-FACING count of encodable required skills not held |
+| `n_matched` | int | MODEL-FACING matched count (vocabulary-encoded matches only) |
+| `matched_skills` | list[str] | FULL canonical matched names (may include rare matches) |
+| `missing_skills` | list[str] | FULL canonical required skills not held, including rare/unmapped ones (e.g. Pandas, Django, Docker) |
+| `overlap_required_full` | float \| null | FULL overlap ratio including rare required skills (explainability only) |
+| `n_matched_full` | int \| null | FULL matched count including rare matches |
+| `n_missing_full` | int \| null | FULL missing count including rare required skills |
+| `n_required_vocab` | int \| null | encodable required-skill count (== `sum(job_vec)`) |
+| `n_required_full` | int \| null | FULL required-skill count including rare/unencodable ones |
 | `exp_compat` | float \| None | candidate_exp − job_exp (clamped ±10) |
 | `label` | int \| None | 0 = no match, 1 = match; None = no label |
 | `label_source` | str | "none" / "synthetic_demo" / "proxy_*" |

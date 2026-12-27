@@ -3,6 +3,13 @@
 All candidate profiles in this document are **SYNTHETIC**. No real personal
 information is used. Labels are assigned by construction, not from hiring data.
 
+Score rule used throughout: `compatibility_score` uses the MODEL-FACING
+`f_overlap_required`, i.e. the fraction of **vocabulary-encodable** required
+skills matched. Rare required skills (Pandas, Django, Docker, Linux) are
+excluded from that ratio yet remain listed in `missing_skills` and in the FULL
+counters stored on each demo record — so every number below is reproducible
+from `job_vec`/`cand_vec` alone.
+
 ---
 
 ## Scenario 1 — Strong match (pair_id: `strong_01`)
@@ -32,8 +39,8 @@ extra experience applies for a Python data-engineering role.
 | `model.available` | `false` |
 
 **Expected explanation highlights**
-- `f_overlap_required`: direction=positive — "Candidate holds 4 of 4 required skills (overlap 1.00)."
-- `f_n_missing_required`: direction=neutral — "No required skills are missing (0 missing)."
+- `f_overlap_required`: direction=positive — "Candidate holds 4 of 4 vocabulary-encodable required skills (overlap 1.00)."
+- `f_n_missing_required`: direction=neutral — "No vocabulary-encodable required skills are missing (0 missing)."
 - `f_exp_compat`: direction=positive — "Candidate experience meets or exceeds the job minimum by 1.0 year(s)."
 - `React` appears in `warnings` as a candidate skill beyond the job's requirements.
 
@@ -101,8 +108,8 @@ year short of the minimum experience.
 | `experience.compat_years` | `-1.0` |
 
 **Expected explanation highlights**
-- `f_overlap_required`: direction=positive — "Candidate holds 2 of 4 required skills (overlap 0.50)."
-- `f_n_missing_required`: direction=negative — "The candidate is missing 2 required skill(s)."
+- `f_overlap_required`: direction=positive — "Candidate holds 2 of 4 vocabulary-encodable required skills (overlap 0.50)."
+- `f_n_missing_required`: direction=negative — "The candidate is missing 2 vocabulary-encodable required skill(s)."
 - `f_exp_compat`: direction=negative — "Candidate experience is 1.0 year(s) below the job minimum."
 
 **What to point out:** Score drops because of both skill gap and experience
@@ -122,8 +129,16 @@ shortfall. The two missing skills are named explicitly.
 }
 ```
 
-**Key response values** — score 0.65, matched `["Excel","SQL"]`,
+**Key response values** — score **0.7667**, matched `["Excel","SQL"]`,
 missing `["Pandas","Python"]`, exp_compat=+0.5.
+
+**Encodable-vs-full accounting:** `Pandas` is a rare skill excluded from the
+frozen vocabulary, so the model-facing ratio counts 2 of **3** encodable
+required skills (`overlap_required = 0.666667`,
+`n_required_vocab = 3`, `n_required_full = 4`). The FULL missing list still
+names both `Pandas` and `Python`, and the stored dual counters
+(`n_missing_required = 1` model-facing vs `n_missing_full = 2`) make the two
+rules explicit. Score = `0.7 × 0.6667 + 0.3 × 1.0 = 0.7667`.
 
 **Note on `Pandas`:** Pandas is a rare skill (below `min_count=3` in the
 frozen vocabulary). It is reported as a missing required skill by the overlap
@@ -145,8 +160,15 @@ card and in every response's `limitations` list.
 }
 ```
 
-**Key response values** — score 0.56, matched `["Python","SQL"]`,
+**Key response values** — score **0.79**, matched `["Python","SQL"]`,
 missing `["Django","Docker"]` (both rare), exp_compat=−1.5.
+
+**Encodable-vs-full accounting:** `Django` and `Docker` are rare and excluded
+from the frozen vocabulary, so the model-facing ratio counts 2 of **2**
+encodable required skills (`overlap_required = 1.0`, `n_required_vocab = 2`,
+`n_required_full = 4`). Both rare required skills stay visible in the FULL
+missing list and in `n_missing_full = 2`, while `n_missing_required = 0`.
+Score = `0.7 × 1.0 + 0.3 × 0.7 = 0.79`.
 
 **What to point out:** `Django` and `Docker` are listed as missing because they
 are canonical required skills; the warning mentions they are outside the frozen
@@ -166,7 +188,9 @@ vocabulary. This is the honest rare-skill path.
 }
 ```
 
-**Key response values** — score 0.06, 0 of 5 skills matched, exp_compat=−4.0.
+**Key response values** — score 0.06, 0 encodable skills matched
+(`n_required_vocab = 3` of `n_required_full = 5`; `Docker`/`Pandas` rare),
+FULL missing list of 5, exp_compat=−4.0.
 
 **What to point out:** Even with moderate experience the score is very low
 because no required technical skills are present. The score approaches 0 but
@@ -188,7 +212,8 @@ max(0, 1 − 4/5) = 0.2`, score = `0.7×0 + 0.3×0.2 = 0.06`.
 ```
 
 **Key response values** — score 0.0 (clamped; `fit = max(0, 1 − 5.5/5) = 0`),
-0 of 4 skills matched, exp_compat=−5.5.
+0 encodable skills matched (`n_required_vocab = 2` of `n_required_full = 4`;
+`Docker`/`Linux` rare), FULL missing list of 4, exp_compat=−5.5.
 
 ---
 
@@ -213,7 +238,7 @@ guessed; a neutral 0.5 fit term is used and a warning is emitted.
 |---|---|
 | `compatibility_score` | 0.15 |
 | `matched_skills` | `[]` |
-| `missing_skills` | `["React","TypeScript"]` + "Node.js" (rare) |
+| `missing_skills` | `["Node.js","React","TypeScript"]` (all encodable; `n_missing_required = 3`) |
 | `experience.candidate_years` | `null` |
 | `experience.compat_years` | `null` |
 | Score breakdown | `0.7×0 + 0.3×0.5 = 0.15` |

@@ -103,18 +103,44 @@ def build_pair_features(
 ) -> dict:
     """Assemble every Person-1 feature artefact for one pair.
 
+    Single documented consistency rule (see reports/project3/feature_specification.md):
+
+    MODEL-FACING numbers are vocabulary-restricted and therefore agree exactly
+    with the multi-hot vectors — ``n_required == sum(job_vec)``,
+    ``n_candidate == sum(cand_vec)``, ``matched`` counts only encoded matches,
+    and ``overlap_ratio == n_matched / n_required``.  These drive the numeric
+    features ``f_overlap_required`` and ``f_n_missing_required``.
+
+    FULL canonical lists keep rare/unmapped required skills visible for
+    explainability; they are returned as ``matched``/``missing`` and as the
+    ``*_full`` counters.  Nothing original is silently dropped: unmapped
+    spellings are reported through ``unmapped_candidate``/``unmapped_job`` and
+    ``required_outside_vocab``.
+
     Returns a dict with:
       features           – the seven f_* numeric features (NaN for unknowns)
       job_vec/cand_vec   – frozen-vocabulary multi-hot lists
-      matched/missing    – canonical required-skill lists (missing includes rare skills)
-      overlap_ratio, n_matched, n_required, n_candidate
+      matched/missing    – FULL canonical lists (missing includes rare skills)
+      matched_vocab/missing_vocab – MODEL-FACING lists
+      overlap_ratio, n_matched, n_required, n_candidate – MODEL-FACING numbers
+      overlap_ratio_full, n_matched_full, n_missing_full, n_required_full
+      required_outside_vocab – canonical required skills the vocabulary cannot encode
       exp_compat         – years delta or None when either side is unknown
       candidate_band     – Person 1 experience band of the candidate
       unmapped_candidate/unmapped_job – skills the frozen vocabulary cannot encode
     """
-    overlap = vocab.skill_overlap(job_skills, candidate_skills)
+    overlap_model = vocab.skill_overlap_model(job_skills, candidate_skills)
+    overlap_full  = vocab.skill_overlap(job_skills, candidate_skills)
     job_vec, unmapped_job = vocab.encode(job_skills)
     cand_vec, unmapped_candidate = vocab.encode(candidate_skills)
+
+    # Vector/count agreement guard: the model-facing counts must equal the
+    # vector popcounts by construction.  Kept as an assertion so any future
+    # drift fails loudly here instead of producing inconsistent features.
+    assert overlap_model["n_required"]  == sum(job_vec),  "n_required must equal sum(job_vec)"
+    assert overlap_model["n_candidate"] == sum(cand_vec), "n_candidate must equal sum(cand_vec)"
+    encoded_matches = sum(1 for a, b in zip(job_vec, cand_vec) if a == 1 and b == 1)
+    assert overlap_model["n_matched"] == encoded_matches, "n_matched must equal vector matches"
 
     exp_compat_value = None
     if candidate_exp_years is not None and job_exp_years is not None:
@@ -122,10 +148,10 @@ def build_pair_features(
         exp_compat_value = exp_compat(float(candidate_exp_years), float(job_exp_years))
 
     features = build_numeric_feature_vector(
-        overlap["overlap_ratio"],
-        len(overlap["missing"]),
-        overlap["n_required"],
-        overlap["n_candidate"],
+        overlap_model["overlap_ratio"],
+        len(overlap_model["missing"]),
+        overlap_model["n_required"],
+        overlap_model["n_candidate"],
         exp_compat_value,
         float(candidate_exp_years) if candidate_exp_years is not None else None,
         float(job_exp_years) if job_exp_years is not None else None,
@@ -135,12 +161,19 @@ def build_pair_features(
         "features": features,
         "job_vec": job_vec,
         "cand_vec": cand_vec,
-        "matched": overlap["matched"],
-        "missing": overlap["missing"],
-        "overlap_ratio": overlap["overlap_ratio"],
-        "n_matched": overlap["n_matched"],
-        "n_required": overlap["n_required"],
-        "n_candidate": overlap["n_candidate"],
+        "matched": overlap_full["matched"],
+        "missing": overlap_full["missing"],
+        "matched_vocab": overlap_model["matched"],
+        "missing_vocab": overlap_model["missing"],
+        "overlap_ratio": overlap_model["overlap_ratio"],
+        "n_matched": overlap_model["n_matched"],
+        "n_required": overlap_model["n_required"],
+        "n_candidate": overlap_model["n_candidate"],
+        "overlap_ratio_full": overlap_full["overlap_ratio"],
+        "n_matched_full": overlap_full["n_matched"],
+        "n_missing_full": len(overlap_full["missing"]),
+        "n_required_full": overlap_full["n_required"],
+        "required_outside_vocab": overlap_model["required_outside_vocab"],
         "exp_compat": exp_compat_value,
         "candidate_band": experience_band(float(candidate_exp_years)) if candidate_exp_years is not None else "unknown",
         "unmapped_candidate": list(unmapped_candidate),
@@ -173,9 +206,18 @@ def reconstruct_demo_pair(record: dict, vocab=None) -> dict:
         "cand_vec": built["cand_vec"],
         "matched": built["matched"],
         "missing": built["missing"],
+        "matched_vocab": built["matched_vocab"],
+        "missing_vocab": built["missing_vocab"],
         "overlap_ratio": built["overlap_ratio"],
         "n_matched": built["n_matched"],
-        "n_missing_required": len(built["missing"]),
+        "n_required": built["n_required"],
+        "n_missing_required": len(built["missing_vocab"]),
+        "n_candidate": built["n_candidate"],
+        "overlap_ratio_full": built["overlap_ratio_full"],
+        "n_matched_full": built["n_matched_full"],
+        "n_missing_full": built["n_missing_full"],
+        "n_required_full": built["n_required_full"],
+        "required_outside_vocab": built["required_outside_vocab"],
         "exp_compat": built["exp_compat"],
         "candidate_band": built["candidate_band"],
         "unmapped": built["unmapped_candidate"] + built["unmapped_job"],
@@ -187,16 +229,24 @@ def reconstruct_demo_pair(record: dict, vocab=None) -> dict:
 def compare_demo_pair(stored: dict, rebuilt: dict, tol: float = 1e-9) -> list[str]:
     """Return human-readable mismatch lines between stored and rebuilt values.
 
-    Compares every stored numeric feature against the rebuilt value and checks
-    vector element-wise equality. An empty list means full agreement.
-    Mismatches are reported, never patched.
+    Applies the single documented consistency rule end-to-end:
 
-    Fields compared
-    ---------------
-    Scalar: overlap_required, n_matched, n_missing_required, exp_compat
-    Lists:  matched_skills, missing_skills, job_skills, candidate_skills
-    Vectors: job_vec and cand_vec (element-wise, derived — not stored in JSON)
-    Length:  job_vec and cand_vec must have equal length (vocabulary size)
+    * MODEL-FACING trio (overlap_required, n_matched, n_missing_required) must
+      equal the rebuilt vocabulary-restricted numbers, which by construction
+      satisfy ``n_required == sum(job_vec)`` and vector-match equality.
+    * Explicit dual counters stored on the record (overlap_required_full,
+      n_matched_full, n_missing_full, n_required_vocab, n_required_full) are
+      compared when present.
+    * FULL lists (matched_skills, missing_skills, job_skills,
+      candidate_skills) must equal the rebuilt FULL lists — rare required skills
+      stay visible here and are never silently dropped.
+    * Vectors are checked position-by-position against the frozen vocabulary:
+      position i is 1 in job_vec/cand_vec iff that vocabulary skill appears in
+      the corresponding normalised skill list; (1,1) implies membership of
+      matched_vocab and (1,0) implies membership of missing_vocab.
+
+    An empty list means the committed demo record and the reconstruction agree
+    on every comparable field.  Mismatches are reported, never patched.
     """
     problems: list[str] = []
     pair_id = stored.get("pair_id", "unknown")
@@ -206,12 +256,12 @@ def compare_demo_pair(stored: dict, rebuilt: dict, tol: float = 1e-9) -> list[st
             return a is None and b is None
         return abs(float(a) - float(b)) <= tol
 
-    # Scalar numeric fields: map stored key -> rebuilt key
+    # MODEL-FACING scalar trio (rebuilt keys carry the same semantics)
     scalar_map = {
-        "overlap_required": "overlap_ratio",
-        "n_matched":        "n_matched",
+        "overlap_required":   "overlap_ratio",
+        "n_matched":          "n_matched",
         "n_missing_required": "n_missing_required",
-        "exp_compat":       "exp_compat",
+        "exp_compat":         "exp_compat",
     }
     for stored_key, rebuilt_key in scalar_map.items():
         if not close(stored.get(stored_key), rebuilt.get(rebuilt_key)):
@@ -220,7 +270,24 @@ def compare_demo_pair(stored: dict, rebuilt: dict, tol: float = 1e-9) -> list[st
                 f"stored={stored.get(stored_key)!r} rebuilt={rebuilt.get(rebuilt_key)!r}"
             )
 
-    # List fields
+    # Explicit dual counters, compared only when the record carries them
+    dual_map = {
+        "overlap_required_full": "overlap_ratio_full",
+        "n_matched_full":        "n_matched_full",
+        "n_missing_full":        "n_missing_full",
+        "n_required_vocab":      "n_required",
+        "n_required_full":       "n_required_full",
+    }
+    for stored_key, rebuilt_key in dual_map.items():
+        if stored.get(stored_key) is None:
+            continue
+        if not close(stored.get(stored_key), rebuilt.get(rebuilt_key)):
+            problems.append(
+                f"{pair_id}: {stored_key} "
+                f"stored={stored.get(stored_key)!r} rebuilt={rebuilt.get(rebuilt_key)!r}"
+            )
+
+    # FULL list equality (rare required skills must remain visible)
     for name, stored_list, rebuilt_list in (
         ("matched_skills",   stored.get("matched_skills"),   rebuilt["matched"]),
         ("missing_skills",   stored.get("missing_skills"),   rebuilt["missing"]),
@@ -233,36 +300,30 @@ def compare_demo_pair(stored: dict, rebuilt: dict, tol: float = 1e-9) -> list[st
                 f"stored={stored_list!r} rebuilt={rebuilt_list!r}"
             )
 
-    # Vector length equality (both are derived from the same frozen vocabulary)
-    if len(rebuilt["job_vec"]) != len(rebuilt["cand_vec"]):
+    # Vector length equality and strict positional semantics
+    job_vec, cand_vec = rebuilt["job_vec"], rebuilt["cand_vec"]
+    vocab_skills = rebuilt.get("vocab_skills") or []
+    if len(job_vec) != len(cand_vec) or len(job_vec) != len(vocab_skills):
         problems.append(
             f"{pair_id}: vector length mismatch "
-            f"job_vec={len(rebuilt['job_vec'])} cand_vec={len(rebuilt['cand_vec'])}"
+            f"job_vec={len(job_vec)} cand_vec={len(cand_vec)} vocab={len(vocab_skills)}"
         )
-
-    # Element-wise vector check: job_vec and cand_vec are computed, not stored in
-    # the JSON.  We validate internal consistency: for each vocabulary position i,
-    #   job_vec[i]  == 1 iff vocab.vocabulary_[i] in job_skills (normalised)
-    #   cand_vec[i] == 1 iff vocab.vocabulary_[i] in candidate_skills (normalised)
-    # These properties are verified in test_reconstructed_vectors_use_frozen_vocabulary_indices.
-    # Here we cross-check the two vectors against each other: every position where
-    # job_vec[i]==1 and cand_vec[i]==1 should correspond to a matched skill, and
-    # every position where job_vec[i]==1 and cand_vec[i]==0 should correspond to
-    # a missing skill (excluding rare skills excluded from the vocabulary).
-    matched_set = set(rebuilt["matched"])
-    missing_set = set(rebuilt["missing"])
-    for i, skill in enumerate(rebuilt.get("vocab_skills", [])):
-        j = rebuilt["job_vec"][i]
-        c = rebuilt["cand_vec"][i]
-        if j == 1 and c == 1 and skill not in matched_set:
-            problems.append(
-                f"{pair_id}: vector position {i} ({skill}) is 1/1 but skill not in matched list"
-            )
-        if j == 1 and c == 0 and skill not in missing_set:
-            # skill is required but not in candidate; it should appear in missing UNLESS
-            # it is a rare skill (not in the vocabulary but resolved by normalise_skill_list)
-            problems.append(
-                f"{pair_id}: vector position {i} ({skill}) is 1/0 but skill not in missing list"
-            )
+    else:
+        job_set, cand_set = set(rebuilt["job_skills"]), set(rebuilt["candidate_skills"])
+        matched_vocab = set(rebuilt["matched_vocab"])
+        missing_vocab = set(rebuilt["missing_vocab"])
+        for i, skill in enumerate(vocab_skills):
+            j, c = job_vec[i], cand_vec[i]
+            if j not in (0, 1) or c not in (0, 1):
+                problems.append(f"{pair_id}: vector position {i} ({skill}) non-binary ({j},{c})")
+                continue
+            if j != (1 if skill in job_set else 0):
+                problems.append(f"{pair_id}: job_vec[{i}] ({skill}) expected {1 if skill in job_set else 0}, got {j}")
+            if c != (1 if skill in cand_set else 0):
+                problems.append(f"{pair_id}: cand_vec[{i}] ({skill}) expected {1 if skill in cand_set else 0}, got {c}")
+            if j == 1 and c == 1 and skill not in matched_vocab:
+                problems.append(f"{pair_id}: vector position {i} ({skill}) is 1/1 but not in matched_vocab")
+            if j == 1 and c == 0 and skill not in missing_vocab:
+                problems.append(f"{pair_id}: vector position {i} ({skill}) is 1/0 but not in missing_vocab")
 
     return problems

@@ -49,10 +49,10 @@ from `"interim_feature_formula"` to `"trained_model"`.
 
 | Feature | Type | Missing convention |
 |---|---|---|
-| `f_overlap_required` | float [0–1] | 0.0 when no required skills |
-| `f_n_missing_required` | float | 0.0 when none missing |
-| `f_n_job_skills` | float | 0.0 |
-| `f_n_candidate_skills` | float | 0.0 |
+| `f_overlap_required` | float [0–1] | MODEL-FACING fraction of **vocabulary-encodable** required skills matched; 0.0 when nothing encodable |
+| `f_n_missing_required` | float | MODEL-FACING count of encodable required skills not held |
+| `f_n_job_skills` | float | MODEL-FACING encodable required count (== `sum(job_vec)`) |
+| `f_n_candidate_skills` | float | MODEL-FACING encodable candidate count (== `sum(cand_vec)`) |
 | `f_exp_compat` | float [−10, +10] | NaN → `null` in API, neutral 0.5 fit term in score |
 | `f_candidate_exp_years` | float ≥ 0 | NaN → `null` |
 | `f_job_exp_years` | float ≥ 0 | NaN → `null` |
@@ -95,7 +95,7 @@ These fields will be populated when Person 3 delivers MLflow results.
 
 1. **No real candidate profiles or verified match labels exist.** All scores shown through this interface are demonstration values.
 2. The job side covers 300 postings, 62% of which list no extracted skills; that bounds what any explanation can state.
-3. Only 15 vocabulary skills are encoded. Rare skills (Docker, Linux, Pandas, Django, Problem Solving) produce warnings instead of being scored.
+3. Only 15 vocabulary skills are encoded. Rare required skills (Docker, Linux, Pandas, Django, Problem Solving) are **never counted in the model-facing overlap ratio**; they remain visible in FULL matched/missing lists, in the stored dual counters (`n_required_vocab`, `n_required_full`, `n_missing_full`), and as API warnings — nothing is silently dropped.
 4. All 300 postings are sourced from a narrow 2026 snapshot; generalisability is unknown.
 5. The compatibility score is not a hiring probability and must not be presented as one.
 6. The 15-skill vocabulary was fitted on training-split jobs only. Never refit it.

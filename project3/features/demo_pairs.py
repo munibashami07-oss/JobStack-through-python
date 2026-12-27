@@ -49,7 +49,10 @@ def _make_pair(
     cand_id  = f"SYNTHETIC_{pair_id}"
     job_norm, _ = normalise_skill_list(job_skills)
     cand_norm, _ = normalise_skill_list(candidate_skills)
-    overlap = vocab.skill_overlap(job_skills, candidate_skills)
+    # MODEL-FACING overlap drives the stored numeric trio; FULL overlap keeps
+    # rare required skills visible in matched/missing lists for explainability.
+    model_overlap = vocab.skill_overlap_model(job_skills, candidate_skills)
+    full_overlap  = vocab.skill_overlap(job_skills, candidate_skills)
     ec = exp_compat(candidate_exp_years, job_exp_years)
     return CandidatePairRecord(
         pair_id=pair_id,
@@ -62,11 +65,16 @@ def _make_pair(
         job_category="Software Development",
         candidate_skills=cand_norm,
         candidate_exp_years=candidate_exp_years,
-        overlap_required=overlap["overlap_ratio"],
-        n_missing_required=len(overlap["missing"]),
-        n_matched=overlap["n_matched"],
-        matched_skills=overlap["matched"],
-        missing_skills=overlap["missing"],
+        overlap_required=model_overlap["overlap_ratio"],
+        n_missing_required=len(model_overlap["missing"]),
+        n_matched=model_overlap["n_matched"],
+        matched_skills=full_overlap["matched"],
+        missing_skills=full_overlap["missing"],
+        overlap_required_full=full_overlap["overlap_ratio"],
+        n_matched_full=full_overlap["n_matched"],
+        n_missing_full=len(full_overlap["missing"]),
+        n_required_vocab=model_overlap["n_required"],
+        n_required_full=full_overlap["n_required"],
         exp_compat=ec,
         label=label,
         label_source="synthetic_demo",

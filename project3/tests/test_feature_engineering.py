@@ -3,6 +3,7 @@ import math
 import pytest
 import numpy as np
 
+from project3.features.skill_vocab import SkillVocabulary, normalise_skill_list
 from project3.features.feature_engineering import (
     exp_compat, experience_band, skill_overlap_features,
     build_numeric_feature_vector, parse_job_skills_column,
@@ -176,3 +177,52 @@ def test_parse_pipe_string():
 
 def test_parse_pipe_none():
     assert parse_pipe_skills_column(None) == []
+
+
+# ---------------------------------------------------------------------------
+# Model-facing (vocabulary-restricted) overlap feature consistency
+# ---------------------------------------------------------------------------
+
+def test_skill_overlap_features_model_and_full_agree_when_no_rare(vocab):
+    result = skill_overlap_features(["Python", "SQL"], ["Python", "SQL", "Git"], vocab)
+    assert result["overlap_required"] == pytest.approx(1.0)
+    assert result["n_matched"] == 2 and result["n_missing_required"] == 0
+    assert result["overlap_required_full"] == pytest.approx(result["overlap_required"])
+    assert result["n_matched_full"] == result["n_matched"]
+    assert result["required_outside_vocab"] == []
+    # Vector/count agreement by construction
+    assert sum(result["job_vec"]) == result["n_required"]
+    assert sum(result["cand_vec"]) == result["n_candidate"]
+
+
+def test_skill_overlap_features_model_excludes_rare_required():
+    v = SkillVocabulary(min_count=2)
+    # fit() de-duplicates each list before counting -> duplicates across lists.
+    v.fit([["Python"], ["Python"], ["React"], ["React"], ["SQL"], ["Pandas"], ["Django"]])
+    result = skill_overlap_features(
+        ["Python", "SQL", "Pandas"],        # encodable required: Python only
+        ["Python", "React"],
+        v,
+    )
+    assert result["overlap_required"] == pytest.approx(1.0)      # 1/1 encodable
+    assert result["n_missing_required"] == 0
+    assert result["required_outside_vocab"] == ["Pandas", "SQL"]
+    # FULL rule keeps the rare/unencodable required skill visible
+    assert result["overlap_required_full"] == pytest.approx(1 / 3)
+    assert sorted(result["missing_skills"]) == ["Pandas", "SQL"]
+    assert result["n_matched_full"] == 1
+    # Vectors encode only encodable skills
+    assert sum(result["job_vec"]) == 1 and sum(result["cand_vec"]) == 2
+
+
+def test_skill_overlap_features_empty_and_unknown_skills(vocab):
+    empty = skill_overlap_features([], [], vocab)
+    assert empty["overlap_required"] == 0.0 and empty["n_required"] == 0
+    assert empty["job_vec"] == [0] * vocab.size == empty["cand_vec"]
+    unknown = skill_overlap_features(["Haskell"], ["Haskell"], vocab)
+    assert unknown["overlap_required"] == 0.0
+    # An unresolved raw skill never reaches the canonical layer, so it appears
+    # neither in required_outside_vocab nor in the vectors; Person 4 surfaces
+    # it through encode-unmapped warnings instead.
+    assert unknown["required_outside_vocab"] == []
+    assert sum(unknown["job_vec"]) == 0

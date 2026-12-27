@@ -64,10 +64,29 @@ Consequence: the matching model cannot be trained or evaluated on real
 candidate-job interactions. The only labelled data currently available
 is the synthetic demonstration set (9 pairs). See `label_strategy.md`.
 
-## Recommended actions (team decision required)
+## Key limitations and open decisions
 
-1. Acquire or construct candidate profiles before model training begins.
-2. Choose a label strategy from `label_strategy.md` and get team/instructor
-   approval.
-3. Consider extending the Project 1 skill dictionary to increase the
-   40% zero-skills rate before feature engineering is finalised.
+1. **186 of 300 job postings (62%) have empty extracted skill lists.** For those
+   postings the encodable required-skill count is 0, `f_overlap_required` is 0.0
+   by convention, and no skill-based explanation can be produced — the model
+   cannot recover signal that was never extracted.
+2. **Salary and location fields are not model inputs in Project 3.** The current
+   matching feature vector uses only role/category/work-mode metadata,
+   experience, and skills. `salary_*` columns are deliberately excluded
+   (Project 2 owns salary modelling), and `city`/`country`/`candidate_location`
+   are not encoded into the pair features; adding them is an open decision for
+   Person 2, not a silent default.
+3. **Synthetic demo pairs are NOT real candidate-job data.** All nine pairs in
+   `project3/data/demo/demo_pairs_SYNTHETIC.json` carry
+   `is_synthetic=true`, `label_source="synthetic_demo"`, `SYNTHETIC_*`
+   candidate ids and `demo_job_*` job ids. No real candidate profiles and no
+   verified hiring outcomes exist anywhere in this repository; these records
+   exist purely to prove feature/vector consistency and model I/O.
+4. **Open decisions for Person 2 (blocking real inference):** artifact path and
+   serialization format (`torch.save` state_dict vs whole model vs ONNX), the
+   exact input tensor order/dtype for the seven numeric features plus the two
+   15-length multi-hots, the NaN-imputation rule at inference time, and the
+   output semantics (logit vs sigmoid). Nothing in Project 3 assumes these.
+5. **Person 3 metrics remain pending** and must never be backfilled with
+   synthetic numbers.
+

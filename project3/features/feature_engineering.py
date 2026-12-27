@@ -71,28 +71,50 @@ def skill_overlap_features(
 ) -> dict:
     """Compute skill-overlap features using a fitted SkillVocabulary.
 
+    Consistency rule (single, documented):
+
+    * MODEL-FACING numbers come from ``vocab.skill_overlap_model`` — they are
+      restricted to the frozen vocabulary and therefore agree exactly with the
+      ``job_vec``/``cand_vec`` multi-hots (``n_required == sum(job_vec)``,
+      ``n_candidate == sum(cand_vec)``).  These feed the numeric features
+      ``f_overlap_required`` and ``f_n_missing_required``.
+    * FULL canonical lists come from ``vocab.skill_overlap`` — they include
+      rare/unmapped required skills (e.g. Pandas, Django, Docker) so that
+      explainability surfaces them instead of silently dropping them.
+
     Returns
     -------
     dict with keys:
-        overlap_required  float  fraction of required skills candidate has
-        n_missing_required int   required skills the candidate is missing
-        n_matched          int   matched required skills
-        matched_skills     list  canonical matched names
-        missing_skills     list  canonical missing names
+        overlap_required  float  MODEL-FACING fraction of encodable required skills matched
+        n_missing_required int    MODEL-FACING count of encodable required skills not held
+        n_matched          int    MODEL-FACING matched count (== vocabulary-encoded matches)
+        matched_skills     list   FULL canonical matched names (may include rare matches)
+        missing_skills     list   FULL canonical missing names (includes rare required skills)
         job_vec            list[int]  multi-hot of job skills (vocab-indexed)
-        cand_vec           list[int]  multi-hot of candidate skills
+        cand_vec           list[int]  multi-hot of candidate skills (vocab-indexed)
+        overlap_required_full float FULL overlap ratio incl. rare required skills
+        n_matched_full      int
+        n_missing_full      int
+        required_outside_vocab list  canonical required skills the vocabulary cannot encode
     """
-    overlap = vocab.skill_overlap(job_skills, candidate_skills)
+    overlap_model = vocab.skill_overlap_model(job_skills, candidate_skills)
+    overlap_full  = vocab.skill_overlap(job_skills, candidate_skills)
     job_vec, _   = vocab.encode(job_skills)
     cand_vec, _  = vocab.encode(candidate_skills)
     return {
-        "overlap_required":  overlap["overlap_ratio"],
-        "n_missing_required": len(overlap["missing"]),
-        "n_matched":          overlap["n_matched"],
-        "matched_skills":     overlap["matched"],
-        "missing_skills":     overlap["missing"],
-        "job_vec":            job_vec,
-        "cand_vec":           cand_vec,
+        "overlap_required":       overlap_model["overlap_ratio"],
+        "n_missing_required":     len(overlap_model["missing"]),
+        "n_matched":              overlap_model["n_matched"],
+        "n_required":             overlap_model["n_required"],
+        "n_candidate":            overlap_model["n_candidate"],
+        "matched_skills":         overlap_full["matched"],
+        "missing_skills":         overlap_full["missing"],
+        "job_vec":                job_vec,
+        "cand_vec":               cand_vec,
+        "overlap_required_full":  overlap_full["overlap_ratio"],
+        "n_matched_full":         overlap_full["n_matched"],
+        "n_missing_full":         len(overlap_full["missing"]),
+        "required_outside_vocab": overlap_model["required_outside_vocab"],
     }
 
 

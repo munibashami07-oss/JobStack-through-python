@@ -44,8 +44,14 @@ SKILL_ALIASES: dict[str, str] = {
     "cplusplus":        "C++",
     "c sharp":          "C#",
     "csharp":           "C#",
-    "dotnet":           "C#",
-    ".net":             "C#",
+    # .NET family — Project 1's SKILL_DICTIONARY defines ".NET" as its own
+    # canonical skill with aliases ".net", "dotnet", "asp.net".  All spellings
+    # therefore resolve to ".NET" (NOT to "C#"), matching the Project 1
+    # extraction dictionary.  ".net" additionally hits the canonical_lower
+    # path first, which is consistent with these alias entries.
+    ".net":             ".NET",
+    "dotnet":           ".NET",
+    "asp.net":          ".NET",
     # React
     "reactjs":          "React",
     "react.js":         "React",
@@ -229,6 +235,55 @@ class SkillVocabulary:
             else:
                 unmapped.append(s)   # rare (below min_count) or unseen
         return vec, unmapped
+
+    # ------------------------------------------------------------------
+    def restrict_to_vocab(self, skills: Iterable[str]) -> tuple[list[str], list[str]]:
+        """Split a normalised skill list into (in_vocabulary, outside_vocabulary).
+
+        ``outside`` keeps canonical names that exist but are rare/unseen in the
+        frozen vocabulary (e.g. Django, Docker, Pandas, .NET).  Original raw
+        spellings are never lost: callers keep them via ``encode`` unmapped.
+        """
+        self._check_fitted()
+        normalised, _ = normalise_skill_list(skills)
+        in_vocab  = sorted(s for s in set(normalised) if s in self._index)
+        out_vocab = sorted(s for s in set(normalised) if s not in self._index)
+        return in_vocab, out_vocab
+
+    # ------------------------------------------------------------------
+    def skill_overlap_model(
+        self, job_skills: Iterable[str], candidate_skills: Iterable[str]
+    ) -> dict:
+        """MODEL-FACING overlap, restricted to the frozen vocabulary.
+
+        Consistent rule (documented in reports/project3/feature_specification.md):
+
+        * ``n_required`` counts only required skills the vocabulary can encode
+          (== sum(job_vec)), ``n_candidate`` only encodable candidate skills
+          (== sum(cand_vec)), and ``matched`` only vocabulary-encoded matches.
+        * ``overlap_ratio = matched / n_required`` (0.0 when nothing encodable).
+
+        Rare/unmapped required skills are therefore NOT counted here — they stay
+        visible through :meth:`skill_overlap` (full) and through ``encode``
+        unmapped reporting, so explainability never silently drops them.
+        """
+        self._check_fitted()
+        job_in_vocab, job_out = self.restrict_to_vocab(job_skills)
+        cand_in_vocab, _ = self.restrict_to_vocab(candidate_skills)
+        required_set = set(job_in_vocab)
+        candidate_set = set(cand_in_vocab)
+        matched = sorted(required_set & candidate_set)
+        missing = sorted(required_set - candidate_set)
+        n_req = len(required_set)
+        return {
+            "overlap_ratio": len(matched) / n_req if n_req > 0 else 0.0,
+            "n_matched":     len(matched),
+            "n_required":    n_req,
+            "n_candidate":   len(candidate_set),
+            "matched":       matched,
+            "missing":       missing,
+            "required_outside_vocab": job_out,
+        }
 
     # ------------------------------------------------------------------
     def skill_overlap(
