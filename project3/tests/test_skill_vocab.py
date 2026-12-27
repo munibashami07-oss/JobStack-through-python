@@ -144,3 +144,16 @@ def test_vocab_skill_overlap_zero(fitted_vocab):
 def test_vocab_skill_overlap_empty_job_skills(fitted_vocab):
     result = fitted_vocab.skill_overlap([], ["Python"])
     assert result["overlap_ratio"] == 0.0  # 0 required → 0 by convention
+
+
+@pytest.mark.parametrize("raw", ["Accounts", "Sports", "Happy", "Documents"])
+def test_alias_is_not_matched_inside_a_word(raw):
+    assert normalise_skill(raw) == (None, "unmapped")
+
+
+@pytest.mark.parametrize("raw, expected", [
+    ("AWS cloud services", "AWS"), ("React.js developer", "React"), (".NET Core", "C#"),
+    ("unix/linux", "Linux"), ("MS Excel (advanced)", "Excel"),
+])
+def test_alias_is_matched_as_a_whole_word_in_a_phrase(raw, expected):
+    assert normalise_skill(raw) == (expected, "alias")

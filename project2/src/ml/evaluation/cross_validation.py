@@ -181,3 +181,32 @@ def compare_all_models(
         .sort_values("mae")
         .reset_index(drop=True)
     )
+
+
+def main() -> pd.DataFrame:
+    """Compare baselines, untuned and tuned models on the TRAIN rows and save the table."""
+    from pathlib import Path
+
+    from project2.src.ml.evaluation.tune_models import PARAM_GRIDS
+    from project2.src.ml.salary_prediction.baseline import MedianBaseline
+    from project2.src.ml.salary_prediction.config import FEATURES, GROUP_COLUMN, TARGET
+    from project2.src.ml.salary_prediction.pipeline import candidate_models
+    from project2.src.ml.salary_prediction.train_models import load_train
+
+    train = load_train()
+    models = {
+        "baseline_global_median": MedianBaseline(),
+        "baseline_category_median": MedianBaseline(segment_col="category", min_count=5),
+        **candidate_models(),
+        **{f"{name}_tuned": model for name, model in candidate_models().items()},
+    }
+    grids = {f"{name}_tuned": grid for name, grid in PARAM_GRIDS.items()}
+    table = compare_all_models(models, grids, train[FEATURES], train[TARGET], train[GROUP_COLUMN])
+    path = Path(__file__).resolve().parents[3] / "reports" / "evaluation" / "model_comparison.csv"
+    table.to_csv(path, index=False)
+    print(f"Saved {path}")
+    return table
+
+
+if __name__ == "__main__":
+    main()

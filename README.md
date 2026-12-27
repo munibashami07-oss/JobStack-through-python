@@ -150,10 +150,11 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-**5. ▶️ Run the API** *(planned)*
+**5. ▶️ Run the API**
 
 ```bash
-uvicorn app.main:app --reload
+pip install -r backend/requirements.txt
+python -m uvicorn backend.app.main:app --reload
 ```
 
 ---
@@ -166,8 +167,11 @@ uvicorn app.main:app --reload
 
 | Variable | Description | Required |
 |---|---|---|
-| `DATABASE_URL` | Database connection string | ✅ Yes |
-| `JOB_DATA_API_KEY` | Key for an approved job-data API | Only if the source requires it |
+| `ARBEITNOW_URL`, `REMOTIVE_URL` | API endpoints | No, defaults are set |
+| `MAX_PAGES`, `REQUEST_TIMEOUT` | Pages to fetch and timeout in seconds | No, defaults are 10 and 30 |
+| `API_KEY` | Key for a job-data API | No, the current sources need no key |
+
+`src/config.py` reads these from `.env` with pydantic-settings.
 
 🔒 Never commit `.env` files or credentials.
 
@@ -200,15 +204,28 @@ python -m src.ingestion.fetch_remotive
 # 3. Validate raw data -> data/validated/jobs_valid.json
 python -m src.validation.run_all
 
-# 4. Load a flat table for the quality report (not the final database)
+# 4. Clean, extract skills, remove duplicates, export (run in this order)
+#    -> data/transformed/jobs_final.csv
+python -m src.transformation.clean_data
+python -m src.transformation.extract_skills
+python -m src.transformation.detect_duplicates
+python -m src.transformation.export_final
+
+# 5. Show rejected records (deliberately bad test records)
+python -m src.validation.validate_demo
+
+# 6. Load a flat table for the quality report (not the final database)
 python -m src.ingestion.load_db
 
-# 5. Generate the report -> reports/data_quality/data_quality_report.md
+# 7. Generate the report -> reports/data_quality/data_quality_report.md
 python -m src.validation.quality_report
 
 # Run the tests
 python -m pytest
 ```
+
+Steps 3 and 4 replace the committed sample in `data/`. Projects 2 and 3 and the EDA findings were built
+from that sample, so after a demo run restore it with `git restore data`.
 
 Sources, terms and limits: `reports/data_quality/source_notes.md`.
 Field definitions for the next pipeline step: `reports/data_quality/data_contract.md`.

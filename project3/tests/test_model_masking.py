@@ -19,7 +19,7 @@ def test_resolves_exact_lowercase_and_alias(raw, expected):
 
 @pytest.mark.parametrize("raw", ["Documents", "happy customers", "Spy", "JSON", "", "   ", None, 5, []])
 def test_ordinary_words_and_bad_values_do_not_resolve(raw):
-    # Person 1's normaliser maps "Documents" to TypeScript and "happy" to Python by substring; we do not.
+    # An alias inside another word ("ts" in "Documents", "py" in "happy") must not match.
     assert resolve_skill(raw) is None
 
 

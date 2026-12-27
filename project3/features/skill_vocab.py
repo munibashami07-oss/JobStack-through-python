@@ -135,18 +135,20 @@ def normalise_skill(raw: str) -> tuple[str | None, str]:
 
     lower = s.lower()
 
-    # 2. Lower-case match against canonical names
-    if lower in _CANONICAL_LOWER:
-        return _CANONICAL_LOWER[lower], "canonical_lower"
-
-    # 3. Alias table
+    # 2. Alias table. Checked before the canonical names so that extending
+    #    SKILL_DICTIONARY (which now has ".NET") cannot override an alias.
     if lower in SKILL_ALIASES:
         return SKILL_ALIASES[lower], "alias"
 
-    # 4. Partial alias: check if any alias key is a substring of the input
-    for alias, canonical in SKILL_ALIASES.items():
-        if alias in lower:
-            return canonical, "alias"
+    # 3. Lower-case match against canonical names
+    if lower in _CANONICAL_LOWER:
+        return _CANONICAL_LOWER[lower], "canonical_lower"
+
+    # 4. Alias inside a longer phrase ("AWS cloud services"). Whole words only, so that
+    #    "Accounts" does not match "ts"; longest alias first, so "react.js" beats "js".
+    for alias in sorted(SKILL_ALIASES, key=len, reverse=True):
+        if re.search(rf"(?<![a-z0-9]){re.escape(alias)}(?![a-z0-9])", lower):
+            return SKILL_ALIASES[alias], "alias"
 
     return None, "unmapped"
 

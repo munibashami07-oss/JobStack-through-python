@@ -28,6 +28,11 @@ def latest(pattern):
 # select raw file for each source
 
 def main(): #actual pipeline runs here 
+    # Without this check an empty data/raw would overwrite jobs_valid.json with an empty list.
+    if not any(latest(pattern) for _, pattern, *_ in SOURCES):
+        sys.exit("No raw files in data/raw. Run `python -m src.ingestion.fetch_arbeitnow` first. "
+                 "Existing files in data/validated were not changed.")
+
     valid, rejected = [], [] #valid and rejected variables stores the list of the valid and rejected 
     for name, pattern, loader, adapter, id_field in SOURCES: #
         path = latest(pattern)  #loads its records.
