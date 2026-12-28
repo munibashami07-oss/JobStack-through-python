@@ -19,6 +19,43 @@
 .employment-view .kpi:not(:hover){background:#fff;box-shadow:6px 6px 0 var(--black)}
 .employment-view .row{grid-template-columns:104px 1fr 78px}
 .employment-view .row span,.employment-view .row i{overflow-wrap:anywhere;font-size:.8rem}
+
+/* Project 2 (Salary Predictor) & Project 3 (Job Match) scoped styles */
+.ml-view{display:flex;flex-direction:column;gap:18px}
+.ml-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ml-field-full{grid-column:1 / -1}
+.ml-hint{font-family:var(--mono);font-size:.69rem;color:var(--text-secondary);line-height:1.45;margin-top:2px}
+.ml-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;border:1.5px solid var(--red);background:var(--red);color:#080808;font:700 .82rem var(--mono);text-transform:uppercase;letter-spacing:.05em;transition:background .15s ease,color .15s ease,transform .15s ease,box-shadow .15s ease;cursor:crosshair}
+.ml-btn:hover:not(:disabled){background:#ff4747;box-shadow:3px 3px 0 #fff;transform:translate(-1px,-1px)}
+.ml-btn:disabled{opacity:.5;cursor:not-allowed}
+.ml-btn-ghost{background:transparent;color:var(--bone);border-color:var(--border)}
+.ml-btn-ghost:hover:not(:disabled){background:var(--surface2);color:var(--bone);border-color:var(--red);box-shadow:none;transform:none}
+.ml-alert{border:1.5px solid var(--red);border-left:5px solid var(--red);background:rgba(255,45,45,.08);padding:14px 16px;font-family:var(--mono);font-size:.78rem;line-height:1.55}
+.ml-alert-warn{border-color:#f59e0b;border-left-color:#f59e0b;background:rgba(245,158,11,.08)}
+.ml-alert-title{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;color:var(--bone)}
+.ml-alert ul{margin:6px 0 0;padding-left:18px}
+.ml-alert li{margin:4px 0}
+.ml-result-num{font-family:var(--display);font-size:clamp(2.4rem,5vw,3.6rem);line-height:1;color:var(--red);letter-spacing:.01em}
+.ml-result-unit{font-family:var(--mono);font-size:.82rem;color:var(--text-secondary);margin-top:6px}
+.ml-skill-pool{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ml-pill-matched{border-color:#22c55e !important;background:rgba(34,197,94,.16) !important;color:#dcfce7 !important}
+.ml-pill-missing{border-color:var(--red) !important;background:rgba(255,45,45,.16) !important;color:#fee2e2 !important}
+.ml-pill-muted{border-color:rgba(255,255,255,.25) !important;background:rgba(255,255,255,.06) !important;color:var(--text-secondary) !important}
+.ml-badge-synth{display:inline-block;padding:2px 8px;border:1.5px solid #f59e0b;background:rgba(245,158,11,.15);color:#fde68a;font:700 .68rem var(--mono);text-transform:uppercase;letter-spacing:.06em}
+.ml-demo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.ml-demo-card{border:1px solid var(--border);background:var(--surface2);padding:14px;display:flex;flex-direction:column;gap:8px;text-align:left;transition:border-color .15s ease,transform .15s ease}
+.ml-demo-card:hover{border-color:var(--red);transform:translateY(-2px)}
+.ml-demo-card.active{border-color:var(--red);box-shadow:3px 3px 0 var(--red)}
+.ml-score-bar{position:relative;height:14px;background:rgba(255,255,255,.08);border:1px solid var(--border);margin:10px 0 4px}
+.ml-score-fill{height:100%;background:var(--red);transition:width .35s cubic-bezier(.16,1,.3,1)}
+.ml-score-axis{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.68rem;color:var(--text-secondary)}
+.ml-table-wrap{overflow-x:auto}
+.ml-table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:.76rem}
+.ml-table th,.ml-table td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.ml-table th{background:var(--surface2);text-transform:uppercase;font-size:.68rem;letter-spacing:.05em;color:var(--text-secondary)}
+.ml-list{margin:0;padding-left:18px;font-family:var(--mono);font-size:.76rem;line-height:1.6;color:var(--text-secondary)}
+.ml-list li{margin:4px 0}
+@media (max-width:768px){.ml-form-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -96,6 +133,84 @@ async function api(path) {
   const res = await fetch(API_URL + path);
   if (!res.ok) throw new Error(path + ' returned ' + res.status);
   return res.json();
+}
+
+function formatApiErrorDetail(payload, status) {
+  if (payload && payload.detail !== undefined && payload.detail !== null) {
+    if (typeof payload.detail === 'string') return payload.detail;
+    if (Array.isArray(payload.detail)) {
+      const parts = payload.detail.map(item => {
+        if (typeof item === 'string') return item;
+        if (item && typeof item === 'object') {
+          const loc = Array.isArray(item.loc) ? item.loc.filter(x => x !== 'body').join('.') : '';
+          const msg = item.msg || JSON.stringify(item);
+          return loc ? `${loc}: ${msg}` : msg;
+        }
+        return String(item);
+      });
+      return parts.join(' | ');
+    }
+    return String(payload.detail);
+  }
+  if (status === 422) return 'The request was rejected due to invalid input (HTTP 422).';
+  if (status === 503) return 'The prediction model or required artifact is currently unavailable (HTTP 503).';
+  if (status === 500) return 'The server encountered an internal error while processing the request (HTTP 500).';
+  return 'Request failed with HTTP ' + status + '.';
+}
+
+function buildApiError(message, status, detail, isNetwork = false) {
+  const err = new Error(message);
+  err.status = status;
+  err.detail = detail;
+  err.isNetwork = isNetwork;
+  return err;
+}
+
+async function apiRequest(path, options = {}) {
+  let res;
+  try {
+    res = await fetch(API_URL + path, options);
+  } catch (networkErr) {
+    throw buildApiError(
+      `Cannot reach the backend at ${API_URL}. Make sure the FastAPI server is running (uvicorn backend.app.main:app --reload).`,
+      0,
+      networkErr && networkErr.message ? networkErr.message : 'Network error',
+      true
+    );
+  }
+  let payload = null;
+  const contentType = (res.headers.get('content-type') || '').toLowerCase();
+  if (contentType.includes('application/json')) {
+    try {
+      payload = await res.json();
+    } catch (_) {
+      payload = null;
+    }
+  } else {
+    try {
+      const text = await res.text();
+      if (text) payload = { detail: text };
+    } catch (_) {
+      payload = null;
+    }
+  }
+  if (!res.ok) {
+    const detailText = formatApiErrorDetail(payload, res.status);
+    throw buildApiError(detailText, res.status, payload ? payload.detail : null, false);
+  }
+  return payload;
+}
+
+async function apiGet(path) {
+  return apiRequest(path, { method: 'GET' });
+}
+
+async function apiPost(path, body) {
+  return apiRequest(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
 }
 
 let JOBS = [];
@@ -1792,6 +1907,1001 @@ function EmploymentView() {
 }
 
 /* ============================================================================== */
+/* 7b. SHARED ML UI HELPERS (ERROR BOUNDARY & API ERROR BANNER)                   */
+/* ============================================================================== */
+class FeatureErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false, message: '' };
+  }
+  static getDerivedStateFromError(error) {
+    return { hasError: true, message: error && error.message ? error.message : 'Unexpected rendering error.' };
+  }
+  componentDidCatch(error) {
+    if (window.console && console.error) console.error('Feature view error:', error);
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="ml-view">
+          <div className="ml-alert" role="alert">
+            <div className="ml-alert-title">
+              <span>{this.props.title || 'Page'} failed to render</span>
+              <button
+                type="button"
+                className="ml-btn ml-btn-ghost"
+                style={{ padding: '4px 10px', fontSize: '.7rem' }}
+                onClick={() => this.setState({ hasError: false, message: '' })}
+              >
+                Retry
+              </button>
+            </div>
+            <p style={{ margin: 0 }}>{this.state.message}</p>
+            <p className="ml-hint" style={{ marginTop: 8 }}>
+              Other JobStack pages are unaffected and remain available from the navigation bar.
+            </p>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+function ApiErrorBanner({ error, title = 'Request failed', onRetry }) {
+  if (!error) return null;
+  const statusLabel = error.isNetwork
+    ? 'BACKEND NOT RUNNING'
+    : error.status === 422
+    ? 'HTTP 422 — VALIDATION ERROR'
+    : error.status === 503
+    ? 'HTTP 503 — UNAVAILABLE'
+    : error.status === 500
+    ? 'HTTP 500 — SERVER ERROR'
+    : error.status
+    ? `HTTP ${error.status}`
+    : 'ERROR';
+
+  const detailItems = Array.isArray(error.detail)
+    ? error.detail.map((item, idx) => {
+        if (typeof item === 'string') return item;
+        if (item && typeof item === 'object') {
+          const loc = Array.isArray(item.loc) ? item.loc.filter(x => x !== 'body').join('.') : '';
+          const msg = item.msg || JSON.stringify(item);
+          return loc ? `${loc}: ${msg}` : msg;
+        }
+        return String(item);
+      })
+    : null;
+
+  return (
+    <div className="ml-alert" role="alert">
+      <div className="ml-alert-title">
+        <span>{title} · {statusLabel}</span>
+        {onRetry && (
+          <button
+            type="button"
+            className="ml-btn ml-btn-ghost"
+            style={{ padding: '4px 10px', fontSize: '.7rem' }}
+            onClick={onRetry}
+          >
+            Retry
+          </button>
+        )}
+      </div>
+      {detailItems && detailItems.length > 0 ? (
+        <ul>
+          {detailItems.map((line, i) => <li key={i}>{line}</li>)}
+        </ul>
+      ) : (
+        <p style={{ margin: 0 }}>{error.message || 'An unexpected error occurred.'}</p>
+      )}
+    </div>
+  );
+}
+
+/* ============================================================================== */
+/* 7c. SALARY PREDICTOR (Project 2)                                               */
+/* ============================================================================== */
+function SalaryPredictor() {
+  const [modelInfo, setModelInfo] = useState(null);
+  const [infoLoading, setInfoLoading] = useState(true);
+  const [infoError, setInfoError] = useState(null);
+
+  const [role, setRole] = useState('');
+  const [category, setCategory] = useState('');
+  const [city, setCity] = useState('');
+  const [employmentType, setEmploymentType] = useState('');
+  const [experienceYears, setExperienceYears] = useState('');
+  const [selectedSkills, setSelectedSkills] = useState([]);
+
+  const [predictLoading, setPredictLoading] = useState(false);
+  const [predictError, setPredictError] = useState(null);
+  const [result, setResult] = useState(null);
+
+  const loadModelInfo = useCallback(async () => {
+    setInfoLoading(true);
+    setInfoError(null);
+    try {
+      const info = await apiGet('/api/salary/model-info');
+      setModelInfo(info);
+    } catch (err) {
+      setInfoError(err);
+    } finally {
+      setInfoLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadModelInfo();
+  }, [loadModelInfo]);
+
+  const acceptedValues = (modelInfo && modelInfo.input && modelInfo.input.values) || {};
+  const categoryOptions = acceptedValues.category || [];
+  const cityOptions = acceptedValues.city || [];
+  const empTypeOptions = acceptedValues.employment_type || [];
+  const skillOptions = acceptedValues.skills || [];
+  const expSpec = (modelInfo && modelInfo.input && modelInfo.input.experience_years) || { min: 0, max: 50 };
+
+  const toggleSkill = (skill) => {
+    setSelectedSkills(prev =>
+      prev.includes(skill) ? prev.filter(s => s !== skill) : [...prev, skill]
+    );
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setPredictError(null);
+
+    const trimmedRole = role.trim();
+    if (!trimmedRole) {
+      setPredictError(buildApiError('role is required (1–200 characters).', 422, 'role is required', false));
+      return;
+    }
+
+    const payload = {
+      role: trimmedRole,
+      skills: selectedSkills,
+    };
+    if (category) payload.category = category;
+    if (city) payload.city = city;
+    if (employmentType) payload.employment_type = employmentType;
+    if (experienceYears !== '') {
+      const parsed = Number(experienceYears);
+      if (!Number.isFinite(parsed) || parsed < 0 || parsed > 50) {
+        setPredictError(buildApiError('experience_years must be a number between 0 and 50.', 422, 'experience_years must be between 0 and 50', false));
+        return;
+      }
+      payload.experience_years = parsed;
+    }
+
+    setPredictLoading(true);
+    try {
+      const data = await apiPost('/api/salary/predict', payload);
+      setResult(data);
+    } catch (err) {
+      setResult(null);
+      setPredictError(err);
+    } finally {
+      setPredictLoading(false);
+    }
+  };
+
+  const handleReset = () => {
+    setRole('');
+    setCategory('');
+    setCity('');
+    setEmploymentType('');
+    setExperienceYears('');
+    setSelectedSkills([]);
+    setPredictError(null);
+    setResult(null);
+  };
+
+  const formatPkr = (val) => Number(val).toLocaleString('en-US', { maximumFractionDigits: 0 });
+
+  return (
+    <div className="ml-view">
+      <div className="skills-header">
+        <h2 className="page-title">Salary Predictor</h2>
+        <p className="skills-subtitle">
+          Project 2 — Advertised annual salary estimator in PKR per year, trained on Rozee.pk sales-type postings.
+        </p>
+      </div>
+
+      {infoLoading && (
+        <div className="card">
+          <p className="sub" style={{ margin: 0, opacity: 0.85 }}>Loading salary model info from /api/salary/model-info…</p>
+        </div>
+      )}
+
+      {infoError && (
+        <ApiErrorBanner error={infoError} title="Could not load salary model info" onRetry={loadModelInfo} />
+      )}
+
+      {modelInfo && modelInfo.evaluation && (
+        <div className="kpis">
+          <div className="card kpi">
+            <b>{modelInfo.evaluation.training_rows}</b>
+            <span>Training rows ({modelInfo.evaluation.test_rows} held-out test rows)</span>
+          </div>
+          <div className="card kpi">
+            <b>{formatPkr(modelInfo.evaluation.test_mae)}</b>
+            <span>Test MAE ({modelInfo.evaluation.unit})</span>
+          </div>
+          <div className="card kpi">
+            <b>{formatPkr(modelInfo.evaluation.cv_mae)}</b>
+            <span>Inner CV MAE ({modelInfo.evaluation.unit})</span>
+          </div>
+          <div className="card kpi">
+            <b>{modelInfo.model}</b>
+            <span>{modelInfo.algorithm}</span>
+          </div>
+        </div>
+      )}
+
+      <section className="card">
+        <div className="section-header">
+          <h3>Job Details</h3>
+          <span className="section-tag">POST /api/salary/predict</span>
+        </div>
+        <p className="sub">
+          Accepted dropdown and skill values are loaded directly from <code>GET /api/salary/model-info</code>.
+        </p>
+
+        <form onSubmit={handleSubmit} noValidate>
+          <div className="ml-form-grid">
+            <div className="field ml-field-full">
+              <label htmlFor="sal-role">Role (Required)</label>
+              <input
+                id="sal-role"
+                type="text"
+                maxLength={200}
+                required
+                value={role}
+                onChange={(e) => setRole(e.target.value)}
+                placeholder="e.g. Sales Executive"
+              />
+              <span className="ml-hint">
+                Required by the API contract. In the current model, job title does not affect the estimate (see limitations below).
+              </span>
+            </div>
+
+            <div className="field">
+              <label htmlFor="sal-category">Category</label>
+              <select id="sal-category" value={category} onChange={(e) => setCategory(e.target.value)}>
+                <option value="">— Not specified —</option>
+                {categoryOptions.map(val => <option key={val} value={val}>{val}</option>)}
+              </select>
+            </div>
+
+            <div className="field">
+              <label htmlFor="sal-city">City</label>
+              <select id="sal-city" value={city} onChange={(e) => setCity(e.target.value)}>
+                <option value="">— Not specified —</option>
+                {cityOptions.map(val => <option key={val} value={val}>{val}</option>)}
+              </select>
+            </div>
+
+            <div className="field">
+              <label htmlFor="sal-emp-type">Employment Type</label>
+              <select id="sal-emp-type" value={employmentType} onChange={(e) => setEmploymentType(e.target.value)}>
+                <option value="">— Not specified —</option>
+                {empTypeOptions.map(val => <option key={val} value={val}>{val}</option>)}
+              </select>
+              <span className="ml-hint">
+                Leaving this blank is treated like the rare Internship group and lowers the estimate.
+              </span>
+            </div>
+
+            <div className="field">
+              <label htmlFor="sal-exp">Experience (Years, 0–50)</label>
+              <input
+                id="sal-exp"
+                type="number"
+                min={0}
+                max={50}
+                step="any"
+                value={experienceYears}
+                onChange={(e) => setExperienceYears(e.target.value)}
+                placeholder="e.g. 2"
+              />
+              <span className="ml-hint">
+                Accepted range: {expSpec.min}–{expSpec.max} years
+                {expSpec.trained_up_to !== undefined ? ` (model trained on 0–${expSpec.trained_up_to} years).` : '.'}
+              </span>
+            </div>
+
+            <div className="field ml-field-full">
+              <label>
+                Skills ({selectedSkills.length} selected)
+                {selectedSkills.length > 0 && (
+                  <button
+                    type="button"
+                    className="chip"
+                    style={{ marginLeft: 10, padding: '2px 8px', fontSize: '.66rem' }}
+                    onClick={() => setSelectedSkills([])}
+                  >
+                    Clear skills
+                  </button>
+                )}
+              </label>
+              {skillOptions.length > 0 ? (
+                <div className="ml-skill-pool">
+                  {skillOptions.map(sk => {
+                    const active = selectedSkills.includes(sk);
+                    return (
+                      <button
+                        key={sk}
+                        type="button"
+                        className={`pill-btn ${active ? 'active' : ''}`}
+                        aria-pressed={active}
+                        onClick={() => toggleSkill(sk)}
+                      >
+                        {sk}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <span className="ml-hint">
+                  {infoLoading ? 'Loading accepted skills…' : 'Accepted skill list is unavailable until model-info loads.'}
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 18 }}>
+            <button type="submit" className="ml-btn" disabled={predictLoading}>
+              {predictLoading ? 'Predicting…' : 'Predict Salary'}
+            </button>
+            <button type="button" className="ml-btn ml-btn-ghost" onClick={handleReset} disabled={predictLoading}>
+              Reset
+            </button>
+          </div>
+        </form>
+      </section>
+
+      {predictError && (
+        <ApiErrorBanner error={predictError} title="Salary prediction failed" />
+      )}
+
+      {result && (
+        <section className="card" aria-live="polite">
+          <div className="section-header">
+            <h3>Predicted Salary Estimate</h3>
+            <span className="section-tag">Model: {result.model}</span>
+          </div>
+
+          <div className="facts" style={{ marginTop: 14 }}>
+            <div className="fact">
+              <span>Estimate ({result.currency} per {result.period})</span>
+              <div className="ml-result-num" style={{ marginTop: 6 }}>
+                {result.currency} {formatPkr(result.estimate)}
+              </div>
+              <div className="ml-result-unit">per {result.period} (rounded to nearest 10,000)</div>
+            </div>
+            <div className="fact">
+              <span>Typical Error (Held-out Test MAE)</span>
+              <div style={{ fontFamily: 'var(--display)', fontSize: '2rem', color: 'var(--bone)', marginTop: 6, lineHeight: 1.05 }}>
+                ± {result.currency} {formatPkr(result.typical_error)}
+              </div>
+              <div className="ml-result-unit">per {result.period}</div>
+            </div>
+          </div>
+
+          {result.note && (
+            <div style={{ marginTop: 14, padding: '12px 14px', border: '1px solid var(--border)', background: 'var(--surface2)' }}>
+              <span className="mini-heading">Note</span>
+              <p style={{ margin: 0, fontFamily: 'var(--mono)', fontSize: '.78rem', lineHeight: 1.55 }}>{result.note}</p>
+            </div>
+          )}
+
+          {Array.isArray(result.warnings) && result.warnings.length > 0 && (
+            <div className="ml-alert ml-alert-warn" style={{ marginTop: 14 }}>
+              <div className="ml-alert-title">
+                <span>Warnings ({result.warnings.length})</span>
+              </div>
+              <ul>
+                {result.warnings.map((w, i) => <li key={i}>{w}</li>)}
+              </ul>
+            </div>
+          )}
+        </section>
+      )}
+
+      {modelInfo && Array.isArray(modelInfo.limitations) && modelInfo.limitations.length > 0 && (
+        <section className="card">
+          <div className="section-header">
+            <h3>Model Limitations</h3>
+            <span className="section-tag">Important Scope</span>
+          </div>
+          {modelInfo.training_data && <p className="sub">{modelInfo.training_data}</p>}
+          <ul className="ml-list">
+            {modelInfo.limitations.map((lim, i) => <li key={i}>{lim}</li>)}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}
+
+/* ============================================================================== */
+/* 7d. JOB MATCH (Project 3)                                                      */
+/* ============================================================================== */
+function JobMatch() {
+  const [jobs, setJobs] = useState([]);
+  const [jobsNote, setJobsNote] = useState('');
+  const [jobsError, setJobsError] = useState(null);
+
+  const [catalog, setCatalog] = useState([]);
+  const [catalogNote, setCatalogNote] = useState('');
+  const [catalogError, setCatalogError] = useState(null);
+
+  const [modelInfo, setModelInfo] = useState(null);
+  const [modelInfoError, setModelInfoError] = useState(null);
+
+  const [loadingInit, setLoadingInit] = useState(true);
+
+  const [selectedJobId, setSelectedJobId] = useState('');
+  const [candidateSkillsText, setCandidateSkillsText] = useState('');
+  const [candidateExp, setCandidateExp] = useState('');
+  const [activeDemoPairId, setActiveDemoPairId] = useState(null);
+
+  const [predictLoading, setPredictLoading] = useState(false);
+  const [predictError, setPredictError] = useState(null);
+  const [result, setResult] = useState(null);
+
+  const loadInitialData = useCallback(async () => {
+    setLoadingInit(true);
+    setJobsError(null);
+    setCatalogError(null);
+    setModelInfoError(null);
+
+    const [jobsRes, catalogRes, infoRes] = await Promise.allSettled([
+      apiGet('/api/match/demo/jobs?limit=100'),
+      apiGet('/api/match/demo/catalog'),
+      apiGet('/api/match/model-info'),
+    ]);
+
+    if (jobsRes.status === 'fulfilled') {
+      const list = Array.isArray(jobsRes.value && jobsRes.value.jobs) ? jobsRes.value.jobs : [];
+      setJobs(list);
+      setJobsNote((jobsRes.value && jobsRes.value.note) || '');
+      setSelectedJobId(prev => (prev && list.some(j => j.job_id === prev) ? prev : (list[0] ? list[0].job_id : '')));
+    } else {
+      setJobsError(jobsRes.reason);
+    }
+
+    if (catalogRes.status === 'fulfilled') {
+      setCatalog(Array.isArray(catalogRes.value && catalogRes.value.pairs) ? catalogRes.value.pairs : []);
+      setCatalogNote((catalogRes.value && catalogRes.value.note) || '');
+    } else {
+      setCatalogError(catalogRes.reason);
+    }
+
+    if (infoRes.status === 'fulfilled') {
+      setModelInfo(infoRes.value);
+    } else {
+      setModelInfoError(infoRes.reason);
+    }
+
+    setLoadingInit(false);
+  }, []);
+
+  useEffect(() => {
+    loadInitialData();
+  }, [loadInitialData]);
+
+  const selectedJob = useMemo(
+    () => jobs.find(j => j.job_id === selectedJobId) || null,
+    [jobs, selectedJobId]
+  );
+
+  const parsedSkills = useMemo(() => {
+    const seen = new Set();
+    const out = [];
+    candidateSkillsText.split(/[,\n|]+/).forEach(raw => {
+      const s = raw.trim();
+      if (s && !seen.has(s.toLowerCase())) {
+        seen.add(s.toLowerCase());
+        out.push(s);
+      }
+    });
+    return out;
+  }, [candidateSkillsText]);
+
+  const toggleSkillFromJob = (skill) => {
+    const exists = parsedSkills.some(s => s.toLowerCase() === skill.toLowerCase());
+    const next = exists
+      ? parsedSkills.filter(s => s.toLowerCase() !== skill.toLowerCase())
+      : [...parsedSkills, skill];
+    setCandidateSkillsText(next.join(', '));
+  };
+
+  const handlePredictCustom = async (e) => {
+    e.preventDefault();
+    setPredictError(null);
+    setActiveDemoPairId(null);
+
+    if (!selectedJobId) {
+      setPredictError(buildApiError('Please select a job from the job picker.', 422, 'job_id is required', false));
+      return;
+    }
+
+    const payload = {
+      candidate_id: 'web_user',
+      job_id: selectedJobId,
+      candidate_skills: parsedSkills,
+    };
+
+    if (candidateExp !== '') {
+      const parsed = Number(candidateExp);
+      if (!Number.isFinite(parsed) || parsed < 0 || parsed > 50) {
+        setPredictError(buildApiError('candidate_experience_years must be a number between 0 and 50.', 422, 'candidate_experience_years must be between 0 and 50', false));
+        return;
+      }
+      payload.candidate_experience_years = parsed;
+    }
+
+    setPredictLoading(true);
+    try {
+      const data = await apiPost('/api/match/predict', payload);
+      setResult(data);
+    } catch (err) {
+      setResult(null);
+      setPredictError(err);
+    } finally {
+      setPredictLoading(false);
+    }
+  };
+
+  const handleRunDemoPair = async (pair) => {
+    setPredictError(null);
+    setActiveDemoPairId(pair.pair_id);
+    setPredictLoading(true);
+    try {
+      const data = await apiPost('/api/match/predict', {
+        candidate_id: pair.candidate_id,
+        job_id: pair.job_id,
+      });
+      setResult(data);
+    } catch (err) {
+      setResult(null);
+      setPredictError(err);
+    } finally {
+      setPredictLoading(false);
+    }
+  };
+
+  const limitationsList = (result && Array.isArray(result.limitations) && result.limitations.length > 0)
+    ? result.limitations
+    : (modelInfo && Array.isArray(modelInfo.limitations) ? modelInfo.limitations : []);
+
+  const formatVal = (val) => (val === null || val === undefined ? 'Unknown' : String(val));
+
+  return (
+    <div className="ml-view">
+      <div className="skills-header">
+        <h2 className="page-title">Job Match</h2>
+        <p className="skills-subtitle">
+          Project 3 — Skill overlap, experience alignment, and uncalibrated demonstration compatibility scoring.
+        </p>
+      </div>
+
+      {loadingInit && (
+        <div className="card">
+          <p className="sub" style={{ margin: 0, opacity: 0.85 }}>Loading jobs, synthetic demo profiles, and model info…</p>
+        </div>
+      )}
+
+      {jobsError && <ApiErrorBanner error={jobsError} title="Could not load match jobs" onRetry={loadInitialData} />}
+      {catalogError && <ApiErrorBanner error={catalogError} title="Could not load synthetic example profiles" onRetry={loadInitialData} />}
+      {modelInfoError && <ApiErrorBanner error={modelInfoError} title="Could not load match model info" onRetry={loadInitialData} />}
+
+      {/* Custom Candidate vs Real Job */}
+      <section className="card">
+        <div className="section-header">
+          <h3>Match Your Profile to a Job</h3>
+          <span className="section-tag">candidate_id: web_user</span>
+        </div>
+        <p className="sub">
+          Jobs loaded from <code>GET /api/match/demo/jobs?limit=100</code> using each posting&apos;s <code>job_id</code>.
+          {jobsNote ? ` ${jobsNote}` : ''}
+        </p>
+
+        <form onSubmit={handlePredictCustom} noValidate>
+          <div className="ml-form-grid">
+            <div className="field ml-field-full">
+              <label htmlFor="match-job">Job (job_id from /api/match/demo/jobs)</label>
+              <select
+                id="match-job"
+                value={selectedJobId}
+                onChange={(e) => setSelectedJobId(e.target.value)}
+                disabled={jobs.length === 0}
+              >
+                {jobs.length === 0 && <option value="">No jobs loaded</option>}
+                {jobs.map(j => (
+                  <option key={j.job_id} value={j.job_id}>
+                    {(j.job_title || 'Untitled')} — job_id: {j.job_id} ({(j.job_skills || []).length} skills)
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {selectedJob && (
+              <div className="ml-field-full" style={{ padding: '12px 14px', border: '1px solid var(--border)', background: 'var(--surface2)' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 8, marginBottom: 8 }}>
+                  <span className="mini-heading" style={{ margin: 0 }}>
+                    Selected Job · job_id: {selectedJob.job_id}
+                  </span>
+                  <span className="ml-hint" style={{ margin: 0 }}>
+                    Split: {selectedJob.split} · Min exp: {selectedJob.job_experience_years !== null && selectedJob.job_experience_years !== undefined ? `${selectedJob.job_experience_years} yrs` : 'Unknown'}
+                  </span>
+                </div>
+                <div className="ml-skill-pool">
+                  {(selectedJob.job_skills || []).map(sk => {
+                    const picked = parsedSkills.some(s => s.toLowerCase() === sk.toLowerCase());
+                    return (
+                      <button
+                        key={sk}
+                        type="button"
+                        className={`pill-btn ${picked ? 'active' : ''}`}
+                        onClick={() => toggleSkillFromJob(sk)}
+                        title="Click to toggle this skill in your candidate profile"
+                      >
+                        {picked ? '✓ ' : '+ '}{sk}
+                      </button>
+                    );
+                  })}
+                </div>
+                <span className="ml-hint" style={{ display: 'block', marginTop: 6 }}>
+                  Click any skill above to toggle it into your candidate skills input.
+                </span>
+              </div>
+            )}
+
+            <div className="field">
+              <label htmlFor="match-skills">Candidate Skills (comma-separated)</label>
+              <input
+                id="match-skills"
+                type="text"
+                value={candidateSkillsText}
+                onChange={(e) => setCandidateSkillsText(e.target.value)}
+                placeholder="e.g. Python, SQL, Git"
+              />
+              <span className="ml-hint">
+                {parsedSkills.length} skill{parsedSkills.length === 1 ? '' : 's'} entered. Rare or out-of-vocabulary skills are still listed as unmapped.
+              </span>
+            </div>
+
+            <div className="field">
+              <label htmlFor="match-exp">Candidate Experience (Years, 0–50, optional)</label>
+              <input
+                id="match-exp"
+                type="number"
+                min={0}
+                max={50}
+                step="any"
+                value={candidateExp}
+                onChange={(e) => setCandidateExp(e.target.value)}
+                placeholder="Leave blank if unknown"
+              />
+              <span className="ml-hint">
+                Omitted from the request when left empty so unknown stays unknown.
+              </span>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 18 }}>
+            <button type="submit" className="ml-btn" disabled={predictLoading || !selectedJobId}>
+              {predictLoading && !activeDemoPairId ? 'Scoring…' : 'Score Match'}
+            </button>
+            <button
+              type="button"
+              className="ml-btn ml-btn-ghost"
+              onClick={() => {
+                setCandidateSkillsText('');
+                setCandidateExp('');
+                setPredictError(null);
+                setResult(null);
+                setActiveDemoPairId(null);
+              }}
+              disabled={predictLoading}
+            >
+              Clear Inputs
+            </button>
+          </div>
+        </form>
+      </section>
+
+      {predictError && (
+        <ApiErrorBanner error={predictError} title="Match prediction failed" />
+      )}
+
+      {/* Results — REQUIRED ORDER:
+          1. Matched and missing skills FIRST
+          2. Experience details and warnings
+          3. Compatibility score SECOND (0-1 number, NOT percentage, labelled uncalibrated)
+          4. Feature descriptions (contributing_features) — labelled NOT reasons for the score
+          5. Limitations */}
+      {result && (
+        <div className="ml-view" aria-live="polite">
+          {/* 1. MATCHED & MISSING SKILLS FIRST */}
+          <section className="card">
+            <div className="section-header">
+              <h3>1. Matched &amp; Missing Skills</h3>
+              <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                {result.is_synthetic && <span className="ml-badge-synth">SYNTHETIC</span>}
+                <span className="section-tag">pair: {result.pair_id}</span>
+              </div>
+            </div>
+            <p className="sub">
+              Candidate: <code>{result.candidate_id}</code> · Job: <code>{result.job_id}</code>
+            </p>
+
+            <div className="grid">
+              <div style={{ border: '1px solid var(--border)', background: 'var(--surface2)', padding: 14 }}>
+                <span className="mini-heading" style={{ color: '#4ade80' }}>
+                  Matched Skills ({(result.matched_skills || []).length})
+                </span>
+                <div className="ml-skill-pool">
+                  {result.matched_skills && result.matched_skills.length > 0
+                    ? result.matched_skills.map((s, i) => <span key={i} className="pill ml-pill-matched">{s}</span>)
+                    : <span className="ml-hint">No matched skills.</span>}
+                </div>
+              </div>
+
+              <div style={{ border: '1px solid var(--border)', background: 'var(--surface2)', padding: 14 }}>
+                <span className="mini-heading">
+                  Missing Skills ({(result.missing_skills || []).length})
+                </span>
+                <div className="ml-skill-pool">
+                  {result.missing_skills && result.missing_skills.length > 0
+                    ? result.missing_skills.map((s, i) => <span key={i} className="pill ml-pill-missing">{s}</span>)
+                    : <span className="ml-hint">No missing skills.</span>}
+                </div>
+              </div>
+            </div>
+
+            {((result.candidate_unmapped_skills && result.candidate_unmapped_skills.length > 0) ||
+              (result.job_unmapped_skills && result.job_unmapped_skills.length > 0) ||
+              (result.candidate_excluded_skills && result.candidate_excluded_skills.length > 0) ||
+              (result.job_excluded_skills && result.job_excluded_skills.length > 0)) && (
+              <div className="grid" style={{ marginTop: 12 }}>
+                {result.candidate_unmapped_skills && result.candidate_unmapped_skills.length > 0 && (
+                  <div style={{ border: '1px solid var(--border)', padding: 12 }}>
+                    <span className="mini-heading" style={{ color: 'var(--text-secondary)' }}>Candidate Unmapped (Out-of-Vocabulary)</span>
+                    <div className="ml-skill-pool">
+                      {result.candidate_unmapped_skills.map((s, i) => <span key={i} className="pill ml-pill-muted">{s}</span>)}
+                    </div>
+                  </div>
+                )}
+                {result.job_unmapped_skills && result.job_unmapped_skills.length > 0 && (
+                  <div style={{ border: '1px solid var(--border)', padding: 12 }}>
+                    <span className="mini-heading" style={{ color: 'var(--text-secondary)' }}>Job Unmapped (Out-of-Vocabulary)</span>
+                    <div className="ml-skill-pool">
+                      {result.job_unmapped_skills.map((s, i) => <span key={i} className="pill ml-pill-muted">{s}</span>)}
+                    </div>
+                  </div>
+                )}
+                {result.candidate_excluded_skills && result.candidate_excluded_skills.length > 0 && (
+                  <div style={{ border: '1px solid var(--border)', padding: 12 }}>
+                    <span className="mini-heading" style={{ color: 'var(--text-secondary)' }}>Candidate Excluded Skills</span>
+                    <div className="ml-skill-pool">
+                      {result.candidate_excluded_skills.map((s, i) => <span key={i} className="pill ml-pill-muted">{s}</span>)}
+                    </div>
+                  </div>
+                )}
+                {result.job_excluded_skills && result.job_excluded_skills.length > 0 && (
+                  <div style={{ border: '1px solid var(--border)', padding: 12 }}>
+                    <span className="mini-heading" style={{ color: 'var(--text-secondary)' }}>Job Excluded Skills</span>
+                    <div className="ml-skill-pool">
+                      {result.job_excluded_skills.map((s, i) => <span key={i} className="pill ml-pill-muted">{s}</span>)}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </section>
+
+          {/* 2. EXPERIENCE DETAILS & WARNINGS */}
+          <section className="card">
+            <div className="section-header">
+              <h3>2. Experience Details &amp; Warnings</h3>
+              <span className="section-tag">Context</span>
+            </div>
+
+            {result.experience && (
+              <div className="facts" style={{ marginTop: 12 }}>
+                <div className="fact">
+                  <span>Candidate Experience</span>
+                  <b>{result.experience.candidate_years !== null && result.experience.candidate_years !== undefined ? `${result.experience.candidate_years} years` : 'Unknown (not provided)'}</b>
+                </div>
+                <div className="fact">
+                  <span>Job Minimum Experience</span>
+                  <b>{result.experience.job_minimum_years !== null && result.experience.job_minimum_years !== undefined ? `${result.experience.job_minimum_years} years` : 'Unknown'}</b>
+                </div>
+                <div className="fact">
+                  <span>Experience Band</span>
+                  <b>{formatVal(result.experience.band)}</b>
+                </div>
+                <div className="fact">
+                  <span>Difference (clamped ±10 yrs)</span>
+                  <b>{result.experience.compat_years !== null && result.experience.compat_years !== undefined ? `${result.experience.compat_years} years` : 'Unknown'}</b>
+                </div>
+              </div>
+            )}
+
+            {Array.isArray(result.warnings) && result.warnings.length > 0 && (
+              <div className="ml-alert ml-alert-warn" style={{ marginTop: 14 }}>
+                <div className="ml-alert-title">
+                  <span>Warnings ({result.warnings.length})</span>
+                </div>
+                <ul>
+                  {result.warnings.map((w, i) => <li key={i}>{w}</li>)}
+                </ul>
+              </div>
+            )}
+          </section>
+
+          {/* 3. COMPATIBILITY SCORE (0-1, NOT a percentage) */}
+          <section className="card">
+            <div className="section-header">
+              <h3>3. Compatibility Score</h3>
+              <span className="section-tag">0–1 Scale</span>
+            </div>
+            <p className="sub" style={{ opacity: 0.9, color: '#fde68a' }}>
+              uncalibrated, not a chance of being hired
+            </p>
+
+            <div className="ml-result-num">
+              {Number(result.compatibility_score).toFixed(4)}
+            </div>
+            <div className="ml-result-unit">
+              Scale 0.0000 to 1.0000 · uncalibrated, not a chance of being hired
+            </div>
+
+            <div className="ml-score-bar" aria-label={`Compatibility score ${Number(result.compatibility_score).toFixed(4)} out of 1`}>
+              <div className="ml-score-fill" style={{ width: `${Math.max(0, Math.min(1, Number(result.compatibility_score))) * 100}%` }} />
+            </div>
+            <div className="ml-score-axis">
+              <span>0.0</span>
+              <span>0.5</span>
+              <span>1.0</span>
+            </div>
+
+            {result.score_semantics && (
+              <p className="ml-hint" style={{ marginTop: 12, fontSize: '.76rem' }}>{result.score_semantics}</p>
+            )}
+
+            <div className="facts" style={{ marginTop: 14 }}>
+              <div className="fact">
+                <span>Model</span>
+                <b>{result.model ? `${formatVal(result.model.name)} (${formatVal(result.model.artifact_status)})` : 'Unknown'}</b>
+              </div>
+              <div className="fact">
+                <span>Raw Logit</span>
+                <b>{result.model_logit !== null && result.model_logit !== undefined ? Number(result.model_logit).toFixed(4) : 'Unknown'}</b>
+              </div>
+              <div className="fact">
+                <span>Score Source</span>
+                <b>{formatVal(result.score_source)}</b>
+              </div>
+              <div className="fact">
+                <span>Data Provenance</span>
+                <b>
+                  {result.data_provenance
+                    ? `${result.data_provenance.labels} · ${result.data_provenance.job_source}`
+                    : 'Unknown'}
+                </b>
+              </div>
+            </div>
+          </section>
+
+          {/* 4. FEATURE DESCRIPTIONS (NOT REASONS FOR MODEL SCORE) */}
+          {Array.isArray(result.contributing_features) && result.contributing_features.length > 0 && (
+            <section className="card">
+              <div className="section-header">
+                <h3>Feature Descriptions</h3>
+                <span className="section-tag">Not Reasons for the Model&apos;s Score</span>
+              </div>
+              <p className="sub" style={{ opacity: 0.85 }}>
+                These entries are feature descriptions showing the input values passed for this pair, not reasons for the model&apos;s score or model attribution.
+              </p>
+              <div className="ml-table-wrap">
+                <table className="ml-table">
+                  <thead>
+                    <tr>
+                      <th>Feature</th>
+                      <th>Value</th>
+                      <th>Direction</th>
+                      <th>Feature Description</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {result.contributing_features.map((f, i) => (
+                      <tr key={f.feature || i}>
+                        <td><code>{f.feature}</code></td>
+                        <td>{f.value === null || f.value === undefined ? 'Unknown' : String(f.value)}</td>
+                        <td>{f.direction}</td>
+                        <td>{f.explanation}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
+        </div>
+      )}
+
+      {/* Synthetic Demo Profiles Catalog */}
+      <section className="card">
+        <div className="section-header">
+          <h3>Example Profiles</h3>
+          <span className="ml-badge-synth">SYNTHETIC</span>
+        </div>
+        <p className="sub">
+          {catalogNote || 'All example profiles from GET /api/match/demo/catalog are SYNTHETIC demonstration profiles, not real candidates.'}
+        </p>
+
+        {catalog.length > 0 ? (
+          <div className="ml-demo-grid">
+            {catalog.map(pair => {
+              const isActive = activeDemoPairId === pair.pair_id;
+              return (
+                <div key={pair.pair_id} className={`ml-demo-card ${isActive ? 'active' : ''}`}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                    <span className="ml-badge-synth">SYNTHETIC</span>
+                    <span className="ml-hint" style={{ margin: 0 }}>{pair.pair_id}</span>
+                  </div>
+                  <div style={{ fontFamily: 'var(--display)', fontSize: '1.1rem', textTransform: 'uppercase' }}>
+                    {pair.job_title || pair.job_id}
+                  </div>
+                  <div className="ml-hint" style={{ margin: 0 }}>
+                    candidate_id: <code>{pair.candidate_id}</code><br />
+                    job_id: <code>{pair.job_id}</code><br />
+                    cand exp: {formatVal(pair.candidate_experience_years)} yrs · job exp: {formatVal(pair.job_experience_years)} yrs
+                  </div>
+                  <button
+                    type="button"
+                    className="ml-btn ml-btn-ghost"
+                    style={{ marginTop: 'auto', padding: '7px 12px', fontSize: '.72rem' }}
+                    disabled={predictLoading}
+                    onClick={() => handleRunDemoPair(pair)}
+                  >
+                    {predictLoading && isActive ? 'Scoring…' : 'Score Synthetic Example'}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <p className="ml-hint" style={{ margin: 0 }}>
+            {loadingInit ? 'Loading synthetic profiles…' : 'No synthetic example profiles available.'}
+          </p>
+        )}
+      </section>
+
+      {/* Limitations */}
+      {limitationsList.length > 0 && (
+        <section className="card">
+          <div className="section-header">
+            <h3>Model Limitations</h3>
+            <span className="section-tag">Important Scope</span>
+          </div>
+          {modelInfo && modelInfo.training_data && <p className="sub">{modelInfo.training_data}</p>}
+          <ul className="ml-list">
+            {limitationsList.map((lim, i) => <li key={i}>{lim}</li>)}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}
+
+/* ============================================================================== */
 /* 8. SIDEBAR → HORIZONTAL TOPNAV                                                 */
 /* ============================================================================== */
 function Sidebar({ currentView, onViewChange }) {
@@ -1802,6 +2912,8 @@ function Sidebar({ currentView, onViewChange }) {
     { id: 'skills', label: 'Skills Intelligence', icon: <svg className="i" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6" /><path d="m8 6-6 6 6 6" /></svg> },
     { id: 'location', label: 'Location Analysis', icon: <svg className="i" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></svg> },
     { id: 'employment', label: 'Employment Analysis', icon: <svg className="i" viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83" /><path d="M22 12A10 10 0 0 0 12 2v10z" /></svg> },
+    { id: 'salary', label: 'Salary Predictor', icon: <svg className="i" viewBox="0 0 24 24"><path d="M12 2v20" /><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" /></svg> },
+    { id: 'match', label: 'Job Match', icon: <svg className="i" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="m16 11 2 2 4-4" /></svg> },
     { id: 'quality', label: 'Data Quality', icon: <svg className="i" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3" /><path d="M3 5v14a9 3 0 0 0 18 0V5" /><path d="M3 12a9 3 0 0 0 18 0" /></svg> },
     { id: 'about', label: 'About Project', icon: <svg className="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></svg> }
   ];
@@ -1853,6 +2965,16 @@ function AppShell() {
           {currentView === 'skills' && <SkillsIntelligence onSelectJob={(j) => setSelectedJob(j)} />}
           {currentView === 'location' && <LocationAnalysis />}
           {currentView === 'employment' && <EmploymentView />}
+          {currentView === 'salary' && (
+            <FeatureErrorBoundary title="Salary Predictor">
+              <SalaryPredictor />
+            </FeatureErrorBoundary>
+          )}
+          {currentView === 'match' && (
+            <FeatureErrorBoundary title="Job Match">
+              <JobMatch />
+            </FeatureErrorBoundary>
+          )}
           {currentView === 'quality' && window.QualityView && <window.QualityView />}
           {currentView === 'about' && window.AboutView && <window.AboutView />}
         </section>
