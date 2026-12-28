@@ -12,51 +12,6 @@
 <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
 <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
 <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-<style>.seg-entry{background:#efede6;color:#0b0b0c}.seg-mid{background:#88867f;color:#fff}.seg-notstated{background:#d0cec5;color:#0b0b0c}</style>
-<style>
-/* Employment page: white cards with hard shadow, same look as the Skills deep-dive card */
-.employment-view .card:not(.kpi),.employment-view .card:not(.kpi):has(.row:hover){background:#fff;box-shadow:6px 6px 0 var(--black)}
-.employment-view .kpi:not(:hover){background:#fff;box-shadow:6px 6px 0 var(--black)}
-.employment-view .row{grid-template-columns:104px 1fr 78px}
-.employment-view .row span,.employment-view .row i{overflow-wrap:anywhere;font-size:.8rem}
-
-/* Project 2 (Salary Predictor) & Project 3 (Job Match) scoped styles */
-.ml-view{display:flex;flex-direction:column;gap:18px}
-.ml-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.ml-field-full{grid-column:1 / -1}
-.ml-hint{font-family:var(--mono);font-size:.69rem;color:var(--text-secondary);line-height:1.45;margin-top:2px}
-.ml-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;border:1.5px solid var(--red);background:var(--red);color:#080808;font:700 .82rem var(--mono);text-transform:uppercase;letter-spacing:.05em;transition:background .15s ease,color .15s ease,transform .15s ease,box-shadow .15s ease;cursor:crosshair}
-.ml-btn:hover:not(:disabled){background:#ff4747;box-shadow:3px 3px 0 #fff;transform:translate(-1px,-1px)}
-.ml-btn:disabled{opacity:.5;cursor:not-allowed}
-.ml-btn-ghost{background:transparent;color:var(--bone);border-color:var(--border)}
-.ml-btn-ghost:hover:not(:disabled){background:var(--surface2);color:var(--bone);border-color:var(--red);box-shadow:none;transform:none}
-.ml-alert{border:1.5px solid var(--red);border-left:5px solid var(--red);background:rgba(255,45,45,.08);padding:14px 16px;font-family:var(--mono);font-size:.78rem;line-height:1.55}
-.ml-alert-warn{border-color:#f59e0b;border-left-color:#f59e0b;background:rgba(245,158,11,.08)}
-.ml-alert-title{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;color:var(--bone)}
-.ml-alert ul{margin:6px 0 0;padding-left:18px}
-.ml-alert li{margin:4px 0}
-.ml-result-num{font-family:var(--display);font-size:clamp(2.4rem,5vw,3.6rem);line-height:1;color:var(--red);letter-spacing:.01em}
-.ml-result-unit{font-family:var(--mono);font-size:.82rem;color:var(--text-secondary);margin-top:6px}
-.ml-skill-pool{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.ml-pill-matched{border-color:#22c55e !important;background:rgba(34,197,94,.16) !important;color:#dcfce7 !important}
-.ml-pill-missing{border-color:var(--red) !important;background:rgba(255,45,45,.16) !important;color:#fee2e2 !important}
-.ml-pill-muted{border-color:rgba(255,255,255,.25) !important;background:rgba(255,255,255,.06) !important;color:var(--text-secondary) !important}
-.ml-badge-synth{display:inline-block;padding:2px 8px;border:1.5px solid #f59e0b;background:rgba(245,158,11,.15);color:#fde68a;font:700 .68rem var(--mono);text-transform:uppercase;letter-spacing:.06em}
-.ml-demo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
-.ml-demo-card{border:1px solid var(--border);background:var(--surface2);padding:14px;display:flex;flex-direction:column;gap:8px;text-align:left;transition:border-color .15s ease,transform .15s ease}
-.ml-demo-card:hover{border-color:var(--red);transform:translateY(-2px)}
-.ml-demo-card.active{border-color:var(--red);box-shadow:3px 3px 0 var(--red)}
-.ml-score-bar{position:relative;height:14px;background:rgba(255,255,255,.08);border:1px solid var(--border);margin:10px 0 4px}
-.ml-score-fill{height:100%;background:var(--red);transition:width .35s cubic-bezier(.16,1,.3,1)}
-.ml-score-axis{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.68rem;color:var(--text-secondary)}
-.ml-table-wrap{overflow-x:auto}
-.ml-table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:.76rem}
-.ml-table th,.ml-table td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-.ml-table th{background:var(--surface2);text-transform:uppercase;font-size:.68rem;letter-spacing:.05em;color:var(--text-secondary)}
-.ml-list{margin:0;padding-left:18px;font-family:var(--mono);font-size:.76rem;line-height:1.6;color:var(--text-secondary)}
-.ml-list li{margin:4px 0}
-@media (max-width:768px){.ml-form-grid{grid-template-columns:1fr}}
-</style>
 </head>
 <body>
 
@@ -524,21 +479,19 @@ function useScrollReveal() {
     const container = containerRef.current;
     if (!container) return;
 
+    const targets = container.querySelectorAll('.reveal-card, .reveal-section, .reveal');
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReducedMotion) {
-      container.querySelectorAll('.reveal-card, .reveal-section, .reveal').forEach(el => {
-        el.classList.add('visible');
-      });
+      targets.forEach(el => el.classList.add('visible'));
       return;
     }
 
+    const timers = [];
     const scrollContainer = container.closest('.content') || document.getElementById('content') || window;
-    let kpisTriggered = false;
-
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting && kpisTriggered) {
+          if (entry.isIntersecting) {
             entry.target.classList.add('visible');
             observer.unobserve(entry.target);
           }
@@ -546,60 +499,29 @@ function useScrollReveal() {
       },
       {
         root: scrollContainer instanceof HTMLElement ? scrollContainer : null,
-        threshold: 0.08,
-        rootMargin: '0px 0px -25px 0px',
+        threshold: 0.05,
       }
     );
 
-    const sectionElements = container.querySelectorAll('.reveal-section');
-    sectionElements.forEach(el => observer.observe(el));
-
-    const triggerCardsSequence = () => {
-      if (kpisTriggered) return;
-      kpisTriggered = true;
-
-      const cards = container.querySelectorAll('.reveal-card');
-      cards.forEach((card, i) => {
-        setTimeout(() => {
-          card.classList.add('visible');
-        }, i * 130);
-      });
-
-      sectionElements.forEach((sec) => {
-        const rect = sec.getBoundingClientRect();
-        const rootBottom = scrollContainer instanceof HTMLElement
-          ? scrollContainer.getBoundingClientRect().bottom
-          : window.innerHeight;
-        if (rect.top < rootBottom - 20) {
-          setTimeout(() => {
-            sec.classList.add('visible');
-            observer.unobserve(sec);
-          }, 350);
-        }
-      });
-    };
-
-    const handleScroll = () => {
-      const st = scrollContainer instanceof HTMLElement
-        ? scrollContainer.scrollTop
-        : (window.pageYOffset || document.documentElement.scrollTop);
-      if (st > 10 && !kpisTriggered) {
-        triggerCardsSequence();
+    container.querySelectorAll('.reveal-card').forEach((card, i) => {
+      timers.push(setTimeout(() => card.classList.add('visible'), i * 65));
+    });
+    container.querySelectorAll('.reveal-section').forEach((sec, i) => {
+      observer.observe(sec);
+      const rect = sec.getBoundingClientRect();
+      const rootBottom = scrollContainer instanceof HTMLElement
+        ? scrollContainer.getBoundingClientRect().bottom
+        : window.innerHeight;
+      if (rect.top < rootBottom + 80) {
+        timers.push(setTimeout(() => {
+          sec.classList.add('visible');
+          observer.unobserve(sec);
+        }, 140 + i * 50));
       }
-    };
-
-    const handleWheel = (e) => {
-      if (e.deltaY > 0 && !kpisTriggered) {
-        triggerCardsSequence();
-      }
-    };
-
-    scrollContainer.addEventListener('scroll', handleScroll, { passive: true });
-    scrollContainer.addEventListener('wheel', handleWheel, { passive: true });
+    });
 
     return () => {
-      scrollContainer.removeEventListener('scroll', handleScroll);
-      scrollContainer.removeEventListener('wheel', handleWheel);
+      timers.forEach(clearTimeout);
       observer.disconnect();
     };
   }, []);
@@ -627,7 +549,7 @@ function Dashboard() {
     const dy = (Math.sin(midAngle) * 9).toFixed(1);
     const largeArcFlag = nextAngle - angle > Math.PI ? 1 : 0;
     const pathD = `M${c} ${c}L${x1} ${y1}A${r} ${r} 0 ${largeArcFlag} 1 ${x2} ${y2}Z`;
-    const sliceColor = i === 0 ? '#ff2d2d' : `hsl(0,0%,${7 + (i - 1) * 6}%)`;
+    const sliceColor = `var(--chart-${(i % 12) + 1})`;
     angle = nextAngle;
 
     return {
@@ -669,14 +591,13 @@ function Dashboard() {
                       className={`slice ${isHovered ? 'on' : ''}`}
                       d={sl.d}
                       fill={sl.color}
-                      stroke={isHovered ? '#ffffff' : '#1a1a1e'}
+                      stroke="var(--white)"
                       strokeWidth={isHovered ? '2.5' : '1.5'}
                       style={{
                         transform: isHovered ? `translate(${sl.dx * 1.3}px, ${sl.dy * 1.3}px) scale(1.05)` : 'none',
                         opacity: activeSlice !== null && activeSlice !== sl.index ? 0.35 : 1,
-                        filter: isHovered ? 'drop-shadow(0 0 10px rgba(255, 45, 45, 0.75))' : 'none',
-                        transition: 'transform .22s cubic-bezier(0.16, 1, 0.3, 1), opacity .2s ease, filter .2s ease',
-                        cursor: 'crosshair'
+                        transition: 'transform .22s cubic-bezier(0.16, 1, 0.3, 1), opacity .2s ease',
+                        cursor: 'pointer'
                       }}
                       onMouseEnter={() => setActiveSlice(sl.index)}
                       onMouseLeave={() => setActiveSlice(null)}
@@ -752,8 +673,8 @@ function Dashboard() {
           <h3>Jobs posted per week</h3>
           <p className="sub">{D.weeklyCovered} of {D.jobs} jobs have a posting date inside the latest 12 weeks.</p>
           <svg viewBox="0 0 320 150" role="img" aria-label="Jobs posted per week">
-            <line x1="14" y1="120" x2="306" y2="120" stroke="currentColor" opacity=".3" />
-            <polyline points={polylineStr} fill="none" stroke="var(--bone)" strokeWidth="2.5" strokeLinejoin="miter" />
+            <line x1="14" y1="120" x2="306" y2="120" stroke="var(--black)" opacity=".28" />
+            <polyline points={polylineStr} fill="none" stroke="var(--black)" strokeWidth="2.5" strokeLinejoin="miter" />
             {linePoints.map(([x, y], idx) => (
               <g key={idx} className="pt">
                 <circle cx={x.toFixed(1)} cy={y.toFixed(1)} r="14" fill="transparent" />
@@ -763,22 +684,22 @@ function Dashboard() {
                   y1={y.toFixed(1)}
                   x2={x.toFixed(1)}
                   y2="120"
-                  stroke="#ff2d2d"
+                  stroke="var(--red)"
                   strokeWidth="1"
                   strokeDasharray="2 2"
                   opacity="0"
                 />
-                <circle className="dt" cx={x.toFixed(1)} cy={y.toFixed(1)} r="4" fill="#ff2d2d" />
+                <circle className="dt" cx={x.toFixed(1)} cy={y.toFixed(1)} r="4" fill="var(--red)" />
                 <g className="tip-badge">
                   <rect
                     x={(x - 26).toFixed(1)}
                     y={(y - 24).toFixed(1)}
                     width="52"
                     height="18"
-                    rx="2"
-                    fill="#111113"
-                    stroke="#ff2d2d"
-                    strokeWidth="1"
+                    rx="0"
+                    fill="var(--black)"
+                    stroke="var(--red)"
+                    strokeWidth="1.5"
                   />
                   <text
                     x={x.toFixed(1)}
@@ -787,15 +708,15 @@ function Dashboard() {
                     fontSize="10"
                     fontWeight="700"
                     fontFamily="JetBrains Mono, monospace"
-                    fill="#ffffff"
+                    fill="var(--white)"
                   >
                     {D.weekly[idx]} jobs
                   </text>
                 </g>
               </g>
             ))}
-            <text x="14" y="140" fontSize="10" fontFamily="JetBrains Mono, monospace" fill="currentColor">Week 1</text>
-            <text x="306" y="140" fontSize="10" textAnchor="end" fontFamily="JetBrains Mono, monospace" fill="currentColor">Week 12</text>
+            <text x="14" y="140" fontSize="10" fontFamily="JetBrains Mono, monospace" fill="var(--black)">Week 1</text>
+            <text x="306" y="140" fontSize="10" textAnchor="end" fontFamily="JetBrains Mono, monospace" fill="var(--black)">Week 12</text>
           </svg>
         </div>
 
@@ -820,131 +741,138 @@ function Dashboard() {
 }
 
 /* ============================================================================== */
-/* 5. JOB EXPLORER — Cinematic Entrance & Sequential One-at-a-Time Card Stream    */
+/* 5. JOB EXPLORER — 2-Column Responsive Grid with Infinite Scroll                */
 /* ============================================================================== */
-const PER_PAGE = 12;
+const EXPLORER_BATCH_SIZE = 12;
 
 function JobExplorer({ onSelectJob }) {
   const [query, setQuery] = useState('');
   const [location, setLocation] = useState('');
   const [jobType, setJobType] = useState('');
-  const [currentPage, setCurrentPage] = useState(1);
-  const [revealedCount, setRevealedCount] = useState(0);
+  const [visibleCount, setVisibleCount] = useState(EXPLORER_BATCH_SIZE);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+
+  const sentinelRef = useRef(null);
+  const loadingRef = useRef(false);
+  const timerRef = useRef(null);
+
+  // Deduplicate source jobs by posting id so duplicate cards can never appear
+  const uniqueJobs = useMemo(() => {
+    const seen = new Set();
+    const out = [];
+    JOBS.forEach(j => {
+      const key = String(j.id);
+      if (!seen.has(key)) {
+        seen.add(key);
+        out.push(j);
+      }
+    });
+    return out;
+  }, []);
 
   const filteredJobs = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return JOBS.filter(j => {
+    return uniqueJobs.filter(j => {
       const matchLoc = !location || j.loc === location;
       const matchType = !jobType || j.type === jobType;
-      const matchText = !q || j.title.toLowerCase().includes(q) || j.company.toLowerCase().includes(q) || j.skills.some(s => s.toLowerCase().includes(q));
+      const matchText = !q
+        || j.title.toLowerCase().includes(q)
+        || j.company.toLowerCase().includes(q)
+        || j.loc.toLowerCase().includes(q)
+        || j.skills.some(s => s.toLowerCase().includes(q));
       return matchLoc && matchType && matchText;
     });
-  }, [query, location, jobType]);
+  }, [uniqueJobs, query, location, jobType]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredJobs.length / PER_PAGE));
-  const activePage = Math.min(currentPage, totalPages);
-
-  const paginatedJobs = useMemo(() => {
-    const start = (activePage - 1) * PER_PAGE;
-    return filteredJobs.slice(start, start + PER_PAGE);
-  }, [filteredJobs, activePage]);
-
-  const pageNumbers = useMemo(() => {
-    const pages = new Set();
-    [1, totalPages, activePage - 1, activePage, activePage + 1].forEach(page => {
-      if (page >= 1 && page <= totalPages) pages.add(page);
-    });
-    const sorted = Array.from(pages).sort((a, b) => a - b);
-    const result = [];
-    let previous = 0;
-    sorted.forEach(page => {
-      if (page - previous > 1) result.push('…');
-      result.push(page);
-      previous = page;
-    });
-    return result;
-  }, [activePage, totalPages]);
-
+  // Reset pagination/infinite scroll cleanly whenever filters change
   useEffect(() => {
-    setCurrentPage(1);
-    setRevealedCount(0);
-  }, [query, location, jobType]);
-
-  useEffect(() => {
-    setRevealedCount(0);
-  }, [activePage]);
-
-  const isStepLockedRef = useRef(false);
-
-  const stepNextCard = useCallback(() => {
-    if (isStepLockedRef.current) return;
-    if (paginatedJobs.length === 0) return;
-
-    isStepLockedRef.current = true;
-    setTimeout(() => {
-      isStepLockedRef.current = false;
-    }, 320);
-
-    setRevealedCount(prev => {
-      if (prev >= paginatedJobs.length) return prev;
-      return prev + 1;
-    });
-  }, [paginatedJobs.length]);
-
-  useEffect(() => {
-    const handleWheel = (e) => {
-      if (e.deltaY > 0) {
-        stepNextCard();
-      }
-    };
-
-    const handleKeyDown = (e) => {
-      if (e.key === 'ArrowDown' || e.key === 'PageDown') {
-        if (document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'SELECT') {
-          e.preventDefault();
-        }
-        stepNextCard();
-      }
-    };
-
-    const scrollContainer = document.getElementById('content') || window;
-    scrollContainer.addEventListener('wheel', handleWheel, { passive: true });
-    window.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      scrollContainer.removeEventListener('wheel', handleWheel);
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [stepNextCard]);
-
-  useEffect(() => {
-    if (revealedCount > 0) {
-      const cards = document.querySelectorAll('.sequential-card');
-      const latest = cards[cards.length - 1];
-      if (latest) {
-        latest.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
     }
-  }, [revealedCount]);
+    loadingRef.current = false;
+    setIsLoadingMore(false);
+    setVisibleCount(EXPLORER_BATCH_SIZE);
+  }, [query, location, jobType]);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const hasMore = visibleCount < filteredJobs.length;
+  const displayedJobs = useMemo(
+    () => filteredJobs.slice(0, visibleCount),
+    [filteredJobs, visibleCount]
+  );
+
+  const loadMore = useCallback(() => {
+    if (loadingRef.current || visibleCount >= filteredJobs.length) return;
+    loadingRef.current = true;
+    setIsLoadingMore(true);
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const delay = prefersReducedMotion ? 0 : 220;
+
+    timerRef.current = setTimeout(() => {
+      setVisibleCount(prev => Math.min(prev + EXPLORER_BATCH_SIZE, filteredJobs.length));
+      loadingRef.current = false;
+      setIsLoadingMore(false);
+      timerRef.current = null;
+    }, delay);
+  }, [visibleCount, filteredJobs.length]);
+
+  // Infinite scroll using IntersectionObserver + scroll listener fallback
+  useEffect(() => {
+    if (!hasMore) return undefined;
+    const sentinel = sentinelRef.current;
+    const scrollContainer = document.getElementById('content') || window;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some(e => e.isIntersecting)) {
+          loadMore();
+        }
+      },
+      {
+        root: scrollContainer instanceof HTMLElement ? scrollContainer : null,
+        rootMargin: '220px 0px',
+        threshold: 0,
+      }
+    );
+
+    if (sentinel) observer.observe(sentinel);
+
+    const handleScroll = () => {
+      if (scrollContainer instanceof HTMLElement) {
+        const remaining = scrollContainer.scrollHeight - scrollContainer.scrollTop - scrollContainer.clientHeight;
+        if (remaining < 260) loadMore();
+      } else {
+        const remaining = document.documentElement.scrollHeight - window.scrollY - window.innerHeight;
+        if (remaining < 260) loadMore();
+      }
+    };
+
+    scrollContainer.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      observer.disconnect();
+      scrollContainer.removeEventListener('scroll', handleScroll);
+    };
+  }, [hasMore, loadMore, visibleCount]);
 
   const handleReset = () => {
     setQuery('');
     setLocation('');
     setJobType('');
-    setCurrentPage(1);
-    setRevealedCount(0);
   };
-
-  const displayedJobs = useMemo(() => {
-    return paginatedJobs.slice(0, revealedCount);
-  }, [paginatedJobs, revealedCount]);
 
   return (
     <div className="explorer-view">
       <section className="explorer-hero">
-        <h2 className="explorer-hero-title">Job Explorer</h2>
+        <h2 className="page-title">Job Explorer</h2>
         <p className="explorer-hero-sub">
-          Targeted technology discovery across 300 Pakistan verified market positions
+          Browse {uniqueJobs.length} verified postings in a two-column feed with infinite scroll.
         </p>
 
         <div className="card explorer-search-console" role="search" aria-label="Job Explorer Search">
@@ -958,12 +886,12 @@ function JobExplorer({ onSelectJob }) {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search title, tech stack, or employer..."
+              placeholder="Search title, skill, city, or company..."
               autoComplete="off"
-              autoFocus
             />
             {query && (
               <button
+                type="button"
                 className="search-clear-btn"
                 onClick={() => setQuery('')}
                 aria-label="Clear query"
@@ -991,24 +919,26 @@ function JobExplorer({ onSelectJob }) {
 
             <div className="chips chips-row" role="group" aria-label="Employment type">
               <button
+                type="button"
                 className="chip"
                 aria-pressed={jobType === ''}
-                onClick={() => { setJobType(''); setCurrentPage(1); }}
+                onClick={() => setJobType('')}
               >
                 All<em>{BASE_DATA.jobs}</em>
               </button>
               {BASE_DATA.types.map(([t, count]) => (
                 <button
                   key={t}
+                  type="button"
                   className="chip"
                   aria-pressed={jobType === t}
-                  onClick={() => { setJobType(t); setCurrentPage(1); }}
+                  onClick={() => setJobType(t)}
                 >
                   {t}<em>{count}</em>
                 </button>
               ))}
               {(query || location || jobType) && (
-                <button className="chip reset" onClick={handleReset}>
+                <button type="button" className="chip reset" onClick={handleReset}>
                   Reset
                 </button>
               )}
@@ -1017,109 +947,97 @@ function JobExplorer({ onSelectJob }) {
 
           <div className="console-status-bar">
             <span>
-              Matches:{' '}
-              <span className="status-highlight">{filteredJobs.length}</span>{' '}
-              positions · Showing{' '}
-              <span className="status-highlight">
-                {filteredJobs.length ? (activePage - 1) * PER_PAGE + 1 : 0}–{(activePage - 1) * PER_PAGE + paginatedJobs.length}
-              </span>{' '}
-              · Page <span className="status-highlight">{activePage}/{totalPages}</span> · Revealed:{' '}
-              <span className="status-highlight">{revealedCount}</span>
+              Showing <span className="status-highlight">{displayedJobs.length}</span> of{' '}
+              <span className="status-highlight">{filteredJobs.length}</span> matching postings
             </span>
-
-            {revealedCount < paginatedJobs.length && (
+            {hasMore && (
               <button
-                className="scroll-hint-btn"
-                onClick={stepNextCard}
-                title="Click or scroll down to reveal next job card"
+                type="button"
+                className="chip"
+                onClick={loadMore}
+                disabled={isLoadingMore}
               >
-                <span>Scroll or press ↓ to reveal next</span>
-                <span>▼</span>
+                {isLoadingMore ? 'Loading…' : `Load more (${Math.min(EXPLORER_BATCH_SIZE, filteredJobs.length - displayedJobs.length)})`}
               </button>
             )}
           </div>
         </div>
-
-        {paginatedJobs.length > 0 && revealedCount === 0 && (
-          <div className="scroll-prompt-indicator" onClick={stepNextCard}>
-            <span>Scroll down or press ↓ to reveal jobs</span>
-            <svg viewBox="0 0 24 24">
-              <path d="M6 9l6 6 6-6" />
-            </svg>
-          </div>
-        )}
       </section>
 
-      <section className="sequential-jobs-container" aria-label="Job Postings Feed">
+      <section className="jobs-grid-2col" aria-label="Job Postings Feed">
         {displayedJobs.map((j, index) => (
           <button
             key={j.id}
-            className="card job sequential-card"
+            type="button"
+            className="card job explorer-card-enter"
+            style={{ '--stagger-delay': `${(index % EXPLORER_BATCH_SIZE) * 55}ms` }}
             onClick={() => onSelectJob(j)}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
               <div>
                 <span className="card-step-badge">
-                  POSITION #{(activePage - 1) * PER_PAGE + index + 1} OF {filteredJobs.length} · ID #{('000' + j.id).slice(-3)}
+                  #{index + 1} · ID #{('000' + j.id).slice(-3)}
                 </span>
                 <h3>{j.title}</h3>
-                <p className="co" style={{ margin: '2px 0 10px 0' }}>
+                <p className="co">
                   {j.company} · {j.loc}
                 </p>
               </div>
-              <span className="pill hot" style={{ margin: 0 }}>
+              <span className="pill hot" style={{ margin: 0, flexShrink: 0 }}>
                 {j.type}
               </span>
             </div>
 
             <div>
-              <span className="pill" style={{ opacity: 0.9 }}>
-                {j.loc}
-              </span>
-              <span className="pill" style={{ opacity: 0.9 }}>
-                {j.exp}
-              </span>
+              <span className="pill">{j.loc}</span>
+              <span className="pill">{j.exp}</span>
+              {j.workMode && j.workMode !== 'unspecified' && (
+                <span className="pill">{j.workMode}</span>
+              )}
             </div>
 
-            <p className="skl" style={{ margin: '12px 0 8px 0' }}>
-              {j.skills.join(' · ')}
+            <p className="skl">
+              {j.skills.length ? j.skills.join(' · ') : 'No skills extracted'}
             </p>
 
             <div className="foot">
-              <span style={{ color: 'var(--red)', fontWeight: 700 }}>{j.salary}</span>
+              <span style={{ color: 'var(--red)', fontWeight: 700 }}>
+                {j.category || 'View details →'}
+              </span>
               <span>{j.posted}</span>
             </div>
           </button>
         ))}
 
         {filteredJobs.length === 0 && (
-          <div className="card empty" style={{ maxWidth: '660px', margin: '0 auto', textAlign: 'center' }}>
+          <div className="card empty" style={{ textAlign: 'center' }}>
             <h3>No jobs found</h3>
-            <p className="sub">Try another search keyword, city, or reset your filters.</p>
-          </div>
-        )}
-
-        {revealedCount > 0 && revealedCount >= paginatedJobs.length && paginatedJobs.length > 0 && (
-          <div className="end-of-stream-card">
-            <span>✓ All {paginatedJobs.length} jobs on this page revealed. Scroll up to review.</span>
+            <p className="sub" style={{ marginBottom: 0 }}>Try another search keyword, city, or reset your filters.</p>
           </div>
         )}
       </section>
 
-      {totalPages > 1 && (
-        <nav className="pager" aria-label="Pagination">
-          <button disabled={activePage === 1} onClick={() => setCurrentPage(activePage - 1)} aria-label="Previous page">←</button>
-          {pageNumbers.map((page, index) => (
-            page === '…' ? (
-              <span key={index} className="gap">…</span>
-            ) : (
-              <button key={index} aria-current={page === activePage ? 'page' : undefined} onClick={() => setCurrentPage(page)}>
-                {page}
+      {hasMore && (
+        <div ref={sentinelRef} className="explorer-sentinel" aria-live="polite">
+          {isLoadingMore ? (
+            <div className="explorer-loading-state">
+              <span className="explorer-spinner" aria-hidden="true" />
+              <span>Loading more jobs…</span>
+            </div>
+          ) : (
+            <div style={{ textAlign: 'center' }}>
+              <button type="button" className="ml-btn ml-btn-ghost" onClick={loadMore}>
+                Scroll down or click to load more ({filteredJobs.length - displayedJobs.length} remaining)
               </button>
-            )
-          ))}
-          <button disabled={activePage === totalPages} onClick={() => setCurrentPage(activePage + 1)} aria-label="Next page">→</button>
-        </nav>
+            </div>
+          )}
+        </div>
+      )}
+
+      {!hasMore && filteredJobs.length > 0 && (
+        <div className="end-of-stream-card" role="status">
+          End of list — showing all {filteredJobs.length} matching job{filteredJobs.length === 1 ? '' : 's'}.
+        </div>
       )}
     </div>
   );
@@ -1432,7 +1350,7 @@ function SkillsIntelligence({ onSelectJob }) {
                 <div key={lang.name} className="row" style={{ margin: '6px -6px' }}>
                   <span style={{ fontWeight: 'bold' }}>{lang.name}</span>
                   <div className="track">
-                    <div className="fill" style={{ width: `${(lang.count / maxLangCount) * 100}%`, backgroundColor: '#ff2d2d' }}></div>
+                    <div className="fill" style={{ width: `${(lang.count / maxLangCount) * 100}%`, backgroundColor: 'var(--red)' }}></div>
                   </div>
                   <i>{lang.count}</i>
                 </div>
@@ -1591,18 +1509,18 @@ function SkillsIntelligence({ onSelectJob }) {
                         const isHovered = matrixHoverCell && ((matrixHoverCell.s1 === s1 && matrixHoverCell.s2 === s2) || (matrixHoverCell.s1 === s2 && matrixHoverCell.s2 === s1));
 
                         const cellBg = isSelf
-                          ? 'rgba(255,255,255,.04)'
+                          ? 'var(--surface2)'
                           : intensity > 0.6
-                          ? '#ff2d2d'
+                          ? 'var(--red)'
                           : intensity > 0.3
-                          ? 'rgba(255, 45, 45, 0.55)'
+                          ? 'var(--red-mid)'
                           : intensity > 0.1
-                          ? 'rgba(255, 45, 45, 0.25)'
+                          ? 'var(--red-tint)'
                           : intensity > 0
-                          ? 'rgba(255, 45, 45, 0.1)'
+                          ? 'var(--red-soft)'
                           : 'transparent';
 
-                        const cellColor = intensity > 0.6 && !isSelf ? '#080808' : 'var(--bone)';
+                        const cellColor = intensity > 0.6 && !isSelf ? 'var(--white)' : 'var(--ink)';
 
                         return (
                           <td
@@ -2642,7 +2560,7 @@ function JobMatch() {
 
             <div className="grid">
               <div style={{ border: '1px solid var(--border)', background: 'var(--surface2)', padding: 14 }}>
-                <span className="mini-heading" style={{ color: '#4ade80' }}>
+                <span className="mini-heading" style={{ color: 'var(--ink)' }}>
                   Matched Skills ({(result.matched_skills || []).length})
                 </span>
                 <div className="ml-skill-pool">
@@ -2716,11 +2634,11 @@ function JobMatch() {
               <div className="facts" style={{ marginTop: 12 }}>
                 <div className="fact">
                   <span>Candidate Experience</span>
-                  <b>{result.experience.candidate_years !== null && result.experience.candidate_years !== undefined ? `${result.experience.candidate_years} years` : 'Unknown (not provided)'}</b>
+                  <b>{result.experience.candidate_years !== null && result.experience.candidate_years !== undefined ? `${result.experience.candidate_years} ${Number(result.experience.candidate_years) === 1 ? 'year' : 'years'}` : 'Unknown (not provided)'}</b>
                 </div>
                 <div className="fact">
                   <span>Job Minimum Experience</span>
-                  <b>{result.experience.job_minimum_years !== null && result.experience.job_minimum_years !== undefined ? `${result.experience.job_minimum_years} years` : 'Unknown'}</b>
+                  <b>{result.experience.job_minimum_years !== null && result.experience.job_minimum_years !== undefined ? `${result.experience.job_minimum_years} ${Number(result.experience.job_minimum_years) === 1 ? 'year' : 'years'}` : 'Unknown'}</b>
                 </div>
                 <div className="fact">
                   <span>Experience Band</span>
@@ -2728,7 +2646,7 @@ function JobMatch() {
                 </div>
                 <div className="fact">
                   <span>Difference (clamped ±10 yrs)</span>
-                  <b>{result.experience.compat_years !== null && result.experience.compat_years !== undefined ? `${result.experience.compat_years} years` : 'Unknown'}</b>
+                  <b>{result.experience.compat_years !== null && result.experience.compat_years !== undefined ? `${result.experience.compat_years} ${Math.abs(Number(result.experience.compat_years)) === 1 ? 'year' : 'years'}` : 'Unknown'}</b>
                 </div>
               </div>
             )}
@@ -2751,7 +2669,7 @@ function JobMatch() {
               <h3>3. Compatibility Score</h3>
               <span className="section-tag">0–1 Scale</span>
             </div>
-            <p className="sub" style={{ opacity: 0.9, color: '#fde68a' }}>
+            <p className="sub" style={{ color: 'var(--red)', fontWeight: 700 }}>
               uncalibrated, not a chance of being hired
             </p>
 
@@ -2902,10 +2820,17 @@ function JobMatch() {
 }
 
 /* ============================================================================== */
-/* 8. SIDEBAR → HORIZONTAL TOPNAV                                                 */
+/* 8. SIDEBAR — Fixed Left Vertical Sidebar (Mobile Drawer)                       */
 /* ============================================================================== */
 function Sidebar({ currentView, onViewChange }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    const onKeyDown = (e) => { if (e.key === 'Escape') setMobileOpen(false); };
+    if (mobileOpen) window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileOpen]);
+
   const navItems = [
     { id: 'overview', label: 'Overview', icon: <svg className="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1" /><rect x="14" y="3" width="7" height="5" rx="1" /><rect x="14" y="12" width="7" height="9" rx="1" /><rect x="3" y="16" width="7" height="5" rx="1" /></svg> },
     { id: 'explorer', label: 'Job Explorer', icon: <svg className="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg> },
@@ -2919,28 +2844,75 @@ function Sidebar({ currentView, onViewChange }) {
   ];
 
   return (
-    <header className={`topnav ${mobileOpen ? 'open' : ''}`}>
-      <div className="brand">
-        <svg className="i" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2" /><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /><path d="M2 13h20" /></svg>
-        <span>JobStack</span>
+    <>
+      <div className="mobile-topbar">
+        <div className="brand">
+          <svg className="i" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2" /><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /><path d="M2 13h20" /></svg>
+          <span>JobStack</span>
+        </div>
+        <button
+          type="button"
+          className="hamburger"
+          onClick={() => setMobileOpen(!mobileOpen)}
+          aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-expanded={mobileOpen}
+          aria-controls="main-sidebar"
+        >
+          <svg viewBox="0 0 24 24">
+            {mobileOpen
+              ? <><path d="M18 6 6 18" /><path d="m6 6 12 12" /></>
+              : <><path d="M4 6h16" /><path d="M4 12h16" /><path d="M4 18h16" /></>}
+          </svg>
+        </button>
       </div>
-      <nav aria-label="Dashboard">
-        {navItems.map(item => (
+
+      <div
+        className={`sidebar-backdrop ${mobileOpen ? 'open' : ''}`}
+        onClick={() => setMobileOpen(false)}
+        aria-hidden="true"
+      />
+
+      <aside id="main-sidebar" className={`sidebar ${mobileOpen ? 'open' : ''}`} aria-label="Primary navigation">
+        <div className="sidebar-head">
+          <div className="brand">
+            <svg className="i" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2" /><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /><path d="M2 13h20" /></svg>
+            <span>JobStack</span>
+          </div>
           <button
-            key={item.id}
-            className="nav-item"
-            aria-current={currentView === item.id ? 'page' : undefined}
-            onClick={() => { onViewChange(item.id); setMobileOpen(false); }}
+            type="button"
+            className="hamburger sidebar-close-btn"
+            onClick={() => setMobileOpen(false)}
+            aria-label="Close navigation menu"
           >
-            {item.icon}
-            <span>{item.label}</span>
+            <svg viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
           </button>
-        ))}
-      </nav>
-      <button className="hamburger" onClick={() => setMobileOpen(!mobileOpen)} aria-label="Toggle navigation" aria-expanded={mobileOpen}>
-        <svg viewBox="0 0 24 24">{mobileOpen ? <><path d="M18 6 6 18" /><path d="m6 6 12 12" /></> : <><path d="M4 6h16" /><path d="M4 12h16" /><path d="M4 18h16" /></>}</svg>
-      </button>
-    </header>
+        </div>
+
+        <nav aria-label="Dashboard">
+          {navItems.map(item => (
+            <button
+              key={item.id}
+              type="button"
+              className="nav-item"
+              aria-current={currentView === item.id ? 'page' : undefined}
+              onClick={() => {
+                onViewChange(item.id);
+                setMobileOpen(false);
+                const el = document.getElementById('content');
+                if (el) el.scrollTo({ top: 0, behavior: 'auto' });
+              }}
+            >
+              {item.icon}
+              <span>{item.label}</span>
+            </button>
+          ))}
+        </nav>
+
+        <div className="sidebar-footer">
+          Market &amp; Skills Intelligence
+        </div>
+      </aside>
+    </>
   );
 }
 

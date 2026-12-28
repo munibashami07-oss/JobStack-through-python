@@ -19,7 +19,7 @@
   }
   function note(t) { return h('p', { className: 'sub', style: { marginTop: 12 } }, t); }
   function table(head, rows) {
-    var c = { padding: '6px 10px', textAlign: 'left', borderBottom: '1px solid rgba(11,11,12,.16)' };
+    var c = { padding: '6px 10px', textAlign: 'left', borderBottom: '1px solid var(--line)' };
     return h('div', { style: { overflowX: 'auto' } }, h('table', { style: { width: '100%', borderCollapse: 'collapse', fontSize: '.85rem' } },
       h('thead', null, h('tr', null, head.map(function (x) { return h('th', { key: x, style: c }, x); }))),
       h('tbody', null, rows.map(function (r, i) {

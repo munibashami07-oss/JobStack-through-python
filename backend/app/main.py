@@ -22,7 +22,11 @@ app = FastAPI(title="JobStack API", version="0.1.0")
 
 # Frontend origins allowed to call the API. On the host, set CORS_ORIGINS to the
 # deployed frontend URL (comma separated), e.g. "https://jobstack.onrender.com".
-_default_origins = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000"
+_default_origins = (
+    "http://localhost:5173,http://127.0.0.1:5173,"
+    "http://localhost:3000,http://127.0.0.1:3000,"
+    "https://jobsstack.netlify.app"
+)
 origins = [o.strip() for o in os.environ.get("CORS_ORIGINS", _default_origins).split(",") if o.strip()]
 
 app.add_middleware(

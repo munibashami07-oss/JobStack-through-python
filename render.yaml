@@ -4,7 +4,7 @@ services:
     name: jobstack-api
     runtime: python
     plan: free
-    buildCommand: pip install -r deploy/requirements-deploy.txt && python deploy/build_database.py
+    buildCommand: pip install --no-cache-dir -r deploy/requirements-deploy.txt && python deploy/build_database.py
     startCommand: uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
     envVars:

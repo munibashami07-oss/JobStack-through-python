@@ -14,7 +14,7 @@ The database is a SQLite file that is **rebuilt during the build** from `data/tr
 | Env `CORS_ORIGINS` | `https://jobsstack.netlify.app` (exact origin: https, no trailing slash, comma-separate more) |
 | Env `PYTHON_VERSION` | `3.12.8` (any 3.11+ works) |
 
-`deploy/requirements-deploy.txt` is a lean list (pandas, pydantic, fastapi, uvicorn). The longer command `pip install -r requirements.txt -r backend/requirements.txt` also works, but it installs Jupyter, matplotlib and scipy, which only slows the build.
+`deploy/requirements-deploy.txt` is a lean list (pandas, numpy, pydantic, fastapi, uvicorn, python-dotenv, scikit-learn==1.8.0, scipy, joblib, and CPU-only torch for Project 3). The longer command `pip install -r requirements.txt -r backend/requirements.txt -r project3/requirements-project3.txt` also works, but it installs Jupyter, matplotlib, and CUDA PyTorch wheels, which slows the build and can exceed free-tier memory.
 
 ## 2. Deploy on Render (about 5 minutes)
 
@@ -30,10 +30,16 @@ Open these in a browser (replace the host):
 | URL | Expect |
 |---|---|
 | `/health` | `{"status":"ok"}` |
-| `/docs` | Swagger page listing jobs, locations, skills, analytics |
+| `/docs` | Swagger page listing jobs, locations, skills, analytics, salary, match |
 | `/analytics/summary` | `total_postings` 300 (current dataset) |
 | `/skills` | 20 skills, Communication first |
 | `/skills/Python` | rank, co-occurring skills, top cities |
+| `/api/salary/health` | `{"status":"ok","available":true,...}` |
+| `/api/salary/model-info` | model metadata, accepted values, limitations |
+| `/api/match/health` | `{"status":"ok","available":true,...}` |
+| `/api/match/model-info` | matching model metadata, limitations |
+| `/api/match/demo/jobs?limit=100` | real train-split jobs with `job_id` |
+| `/api/match/demo/catalog` | 9 `SYNTHETIC` demo profiles |
 
 ## 4. Connect the frontend
 
