@@ -11,7 +11,7 @@
 <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
 <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
 <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-ChgHir_5.css">
+  <link rel="stylesheet" crossorigin href="/assets/index-XniamdD4.css">
 </head>
 <body>
 
@@ -549,7 +549,7 @@ function Dashboard() {
     const dy = (Math.sin(midAngle) * 9).toFixed(1);
     const largeArcFlag = nextAngle - angle > Math.PI ? 1 : 0;
     const pathD = `M${c} ${c}L${x1} ${y1}A${r} ${r} 0 ${largeArcFlag} 1 ${x2} ${y2}Z`;
-    const sliceColor = `var(--chart-${(i % 12) + 1})`;
+    const sliceColor = i === 0 ? '#ff2d2d' : `hsl(0,0%,${7 + (i - 1) * 6}%)`;
     angle = nextAngle;
 
     return {
@@ -591,13 +591,12 @@ function Dashboard() {
                       className={`slice ${isHovered ? 'on' : ''}`}
                       d={sl.d}
                       fill={sl.color}
-                      stroke="var(--white)"
-                      strokeWidth={isHovered ? '2.5' : '1.5'}
+                      stroke="var(--bone)"
+                      strokeWidth="1.5"
                       style={{
-                        transform: isHovered ? `translate(${sl.dx * 1.3}px, ${sl.dy * 1.3}px) scale(1.05)` : 'none',
-                        opacity: activeSlice !== null && activeSlice !== sl.index ? 0.35 : 1,
-                        transition: 'transform .22s cubic-bezier(0.16, 1, 0.3, 1), opacity .2s ease',
-                        cursor: 'pointer'
+                        '--dx': sl.dx,
+                        '--dy': sl.dy,
+                        cursor: 'crosshair'
                       }}
                       onMouseEnter={() => setActiveSlice(sl.index)}
                       onMouseLeave={() => setActiveSlice(null)}
@@ -673,50 +672,28 @@ function Dashboard() {
           <h3>Jobs posted per week</h3>
           <p className="sub">{D.weeklyCovered} of {D.jobs} jobs have a posting date inside the latest 12 weeks.</p>
           <svg viewBox="0 0 320 150" role="img" aria-label="Jobs posted per week">
-            <line x1="14" y1="120" x2="306" y2="120" stroke="var(--black)" opacity=".28" />
+            <line x1="14" y1="120" x2="306" y2="120" stroke="currentColor" opacity=".3" />
             <polyline points={polylineStr} fill="none" stroke="var(--black)" strokeWidth="2.5" strokeLinejoin="miter" />
             {linePoints.map(([x, y], idx) => (
               <g key={idx} className="pt">
-                <circle cx={x.toFixed(1)} cy={y.toFixed(1)} r="14" fill="transparent" />
-                <line
-                  className="pt-guide"
-                  x1={x.toFixed(1)}
-                  y1={y.toFixed(1)}
-                  x2={x.toFixed(1)}
-                  y2="120"
-                  stroke="var(--red)"
-                  strokeWidth="1"
-                  strokeDasharray="2 2"
-                  opacity="0"
-                />
-                <circle className="dt" cx={x.toFixed(1)} cy={y.toFixed(1)} r="4" fill="var(--red)" />
-                <g className="tip-badge">
-                  <rect
-                    x={(x - 26).toFixed(1)}
-                    y={(y - 24).toFixed(1)}
-                    width="52"
-                    height="18"
-                    rx="0"
-                    fill="var(--black)"
-                    stroke="var(--red)"
-                    strokeWidth="1.5"
-                  />
-                  <text
-                    x={x.toFixed(1)}
-                    y={(y - 12).toFixed(1)}
-                    textAnchor="middle"
-                    fontSize="10"
-                    fontWeight="700"
-                    fontFamily="JetBrains Mono, monospace"
-                    fill="var(--white)"
-                  >
-                    {D.weekly[idx]} jobs
-                  </text>
-                </g>
+                <circle cx={x.toFixed(1)} cy={y.toFixed(1)} r="10" fill="transparent" />
+                <circle className="dt" cx={x.toFixed(1)} cy={y.toFixed(1)} r="3.5" fill="var(--red)" />
+                <text
+                  className="tip"
+                  x={x.toFixed(1)}
+                  y={(y - 11).toFixed(1)}
+                  textAnchor="middle"
+                  fontSize="11"
+                  fontWeight="700"
+                  fontFamily="JetBrains Mono, monospace"
+                  fill="currentColor"
+                >
+                  {D.weekly[idx]}
+                </text>
               </g>
             ))}
-            <text x="14" y="140" fontSize="10" fontFamily="JetBrains Mono, monospace" fill="var(--black)">Week 1</text>
-            <text x="306" y="140" fontSize="10" textAnchor="end" fontFamily="JetBrains Mono, monospace" fill="var(--black)">Week 12</text>
+            <text x="14" y="140" fontSize="10" fontFamily="JetBrains Mono, monospace" fill="currentColor">Week 1</text>
+            <text x="306" y="140" fontSize="10" textAnchor="end" fontFamily="JetBrains Mono, monospace" fill="currentColor">Week 12</text>
           </svg>
         </div>
 
@@ -1520,7 +1497,7 @@ function SkillsIntelligence({ onSelectJob }) {
                           ? 'var(--red-soft)'
                           : 'transparent';
 
-                        const cellColor = intensity > 0.6 && !isSelf ? 'var(--white)' : 'var(--ink)';
+                        const cellColor = intensity > 0.6 && !isSelf ? 'var(--bone)' : 'var(--black)';
 
                         return (
                           <td
@@ -2560,7 +2537,7 @@ function JobMatch() {
 
             <div className="grid">
               <div style={{ border: '1px solid var(--border)', background: 'var(--surface2)', padding: 14 }}>
-                <span className="mini-heading" style={{ color: 'var(--ink)' }}>
+                <span className="mini-heading" style={{ color: 'var(--black)' }}>
                   Matched Skills ({(result.matched_skills || []).length})
                 </span>
                 <div className="ml-skill-pool">
@@ -2820,118 +2797,136 @@ function JobMatch() {
 }
 
 /* ============================================================================== */
-/* 8. SIDEBAR — Fixed Left Vertical Sidebar (Mobile Drawer)                       */
+/* 8. SIDEBAR — Fixed Left Vertical Sidebar (Icons-only rail on mobile)           */
 /* ============================================================================== */
+const ROUTES = [
+  { id: 'overview', path: '#/overview', label: 'Overview' },
+  { id: 'explorer', path: '#/explorer', label: 'Job Explorer' },
+  { id: 'skills', path: '#/skills', label: 'Skills Intelligence' },
+  { id: 'location', path: '#/location', label: 'Location Analysis' },
+  { id: 'employment', path: '#/employment', label: 'Employment Analysis' },
+  { id: 'salary', path: '#/salary', label: 'Salary Predictor' },
+  { id: 'match', path: '#/match', label: 'Job Match' },
+  { id: 'quality', path: '#/quality', label: 'Data Quality' },
+  { id: 'about', path: '#/about', label: 'About Project' }
+];
+const VALID_ROUTE_IDS = new Set(ROUTES.map(r => r.id));
+
+function readViewFromHash() {
+  try {
+    const raw = (window.location.hash || '').replace(/^#\/?/, '').split('?')[0].toLowerCase().trim();
+    return VALID_ROUTE_IDS.has(raw) ? raw : 'overview';
+  } catch (_) {
+    return 'overview';
+  }
+}
+
 function Sidebar({ currentView, onViewChange }) {
-  const [mobileOpen, setMobileOpen] = useState(false);
-
-  useEffect(() => {
-    const onKeyDown = (e) => { if (e.key === 'Escape') setMobileOpen(false); };
-    if (mobileOpen) window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [mobileOpen]);
-
-  const navItems = [
-    { id: 'overview', label: 'Overview', icon: <svg className="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1" /><rect x="14" y="3" width="7" height="5" rx="1" /><rect x="14" y="12" width="7" height="9" rx="1" /><rect x="3" y="16" width="7" height="5" rx="1" /></svg> },
-    { id: 'explorer', label: 'Job Explorer', icon: <svg className="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg> },
-    { id: 'skills', label: 'Skills Intelligence', icon: <svg className="i" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6" /><path d="m8 6-6 6 6 6" /></svg> },
-    { id: 'location', label: 'Location Analysis', icon: <svg className="i" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></svg> },
-    { id: 'employment', label: 'Employment Analysis', icon: <svg className="i" viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83" /><path d="M22 12A10 10 0 0 0 12 2v10z" /></svg> },
-    { id: 'salary', label: 'Salary Predictor', icon: <svg className="i" viewBox="0 0 24 24"><path d="M12 2v20" /><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" /></svg> },
-    { id: 'match', label: 'Job Match', icon: <svg className="i" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="m16 11 2 2 4-4" /></svg> },
-    { id: 'quality', label: 'Data Quality', icon: <svg className="i" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3" /><path d="M3 5v14a9 3 0 0 0 18 0V5" /><path d="M3 12a9 3 0 0 0 18 0" /></svg> },
-    { id: 'about', label: 'About Project', icon: <svg className="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></svg> }
-  ];
+  const icons = {
+    overview: <svg className="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1" /><rect x="14" y="3" width="7" height="5" rx="1" /><rect x="14" y="12" width="7" height="9" rx="1" /><rect x="3" y="16" width="7" height="5" rx="1" /></svg>,
+    explorer: <svg className="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>,
+    skills: <svg className="i" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6" /><path d="m8 6-6 6 6 6" /></svg>,
+    location: <svg className="i" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></svg>,
+    employment: <svg className="i" viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83" /><path d="M22 12A10 10 0 0 0 12 2v10z" /></svg>,
+    salary: <svg className="i" viewBox="0 0 24 24"><path d="M12 2v20" /><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" /></svg>,
+    match: <svg className="i" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="m16 11 2 2 4-4" /></svg>,
+    quality: <svg className="i" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3" /><path d="M3 5v14a9 3 0 0 0 18 0V5" /><path d="M3 12a9 3 0 0 0 18 0" /></svg>,
+    about: <svg className="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></svg>
+  };
 
   return (
-    <>
-      <div className="mobile-topbar">
-        <div className="brand">
-          <svg className="i" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2" /><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /><path d="M2 13h20" /></svg>
-          <span>JobStack</span>
-        </div>
-        <button
-          type="button"
-          className="hamburger"
-          onClick={() => setMobileOpen(!mobileOpen)}
-          aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          aria-expanded={mobileOpen}
-          aria-controls="main-sidebar"
-        >
-          <svg viewBox="0 0 24 24">
-            {mobileOpen
-              ? <><path d="M18 6 6 18" /><path d="m6 6 12 12" /></>
-              : <><path d="M4 6h16" /><path d="M4 12h16" /><path d="M4 18h16" /></>}
-          </svg>
-        </button>
+    <aside className="sidebar" aria-label="Primary navigation">
+      <div className="brand">
+        <svg className="i" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2" /><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /><path d="M2 13h20" /></svg>
+        <span>JobStack</span>
       </div>
-
-      <div
-        className={`sidebar-backdrop ${mobileOpen ? 'open' : ''}`}
-        onClick={() => setMobileOpen(false)}
-        aria-hidden="true"
-      />
-
-      <aside id="main-sidebar" className={`sidebar ${mobileOpen ? 'open' : ''}`} aria-label="Primary navigation">
-        <div className="sidebar-head">
-          <div className="brand">
-            <svg className="i" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2" /><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /><path d="M2 13h20" /></svg>
-            <span>JobStack</span>
-          </div>
-          <button
-            type="button"
-            className="hamburger sidebar-close-btn"
-            onClick={() => setMobileOpen(false)}
-            aria-label="Close navigation menu"
+      <nav aria-label="Dashboard">
+        {ROUTES.map(item => (
+          <a
+            key={item.id}
+            href={item.path}
+            className="nav-item"
+            aria-current={currentView === item.id ? 'page' : undefined}
+            aria-label={item.label}
+            title={item.label}
+            onClick={(e) => {
+              e.preventDefault();
+              onViewChange(item.id);
+              const el = document.getElementById('content');
+              if (el) el.scrollTo({ top: 0, behavior: 'auto' });
+            }}
           >
-            <svg viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
-          </button>
-        </div>
-
-        <nav aria-label="Dashboard">
-          {navItems.map(item => (
-            <button
-              key={item.id}
-              type="button"
-              className="nav-item"
-              aria-current={currentView === item.id ? 'page' : undefined}
-              onClick={() => {
-                onViewChange(item.id);
-                setMobileOpen(false);
-                const el = document.getElementById('content');
-                if (el) el.scrollTo({ top: 0, behavior: 'auto' });
-              }}
-            >
-              {item.icon}
-              <span>{item.label}</span>
-            </button>
-          ))}
-        </nav>
-
-        <div className="sidebar-footer">
-          Market &amp; Skills Intelligence
-        </div>
-      </aside>
-    </>
+            {icons[item.id]}
+            <span>{item.label}</span>
+          </a>
+        ))}
+      </nav>
+    </aside>
   );
 }
 
 /* ============================================================================== */
 /* 9. ROOT APP                                                                    */
 /* ============================================================================== */
+const INTRO_SESSION_KEY = 'jobstack_intro_seen_v1';
+
+function hasSeenIntro() {
+  try {
+    return window.sessionStorage.getItem(INTRO_SESSION_KEY) === '1';
+  } catch (_) {
+    return false;
+  }
+}
+
+function markIntroSeen() {
+  try {
+    window.sessionStorage.setItem(INTRO_SESSION_KEY, '1');
+  } catch (_) {
+    /* ignore storage errors */
+  }
+}
+
 function AppShell() {
-  const [hasEntered, setHasEntered] = useState(false);
-  const [currentView, setCurrentView] = useState('overview');
+  const [hasEntered, setHasEntered] = useState(() => hasSeenIntro());
+  const [currentView, setCurrentView] = useState(() => readViewFromHash());
   const [selectedJob, setSelectedJob] = useState(null);
+
+  useEffect(() => {
+    const syncFromHash = () => {
+      setCurrentView(readViewFromHash());
+      setSelectedJob(null);
+    };
+    if (!window.location.hash) {
+      window.history.replaceState(null, '', '#/overview');
+    }
+    window.addEventListener('hashchange', syncFromHash);
+    return () => window.removeEventListener('hashchange', syncFromHash);
+  }, []);
+
+  const handleEnter = useCallback(() => {
+    markIntroSeen();
+    setHasEntered(true);
+  }, []);
+
+  const handleViewChange = useCallback((viewId) => {
+    const target = VALID_ROUTE_IDS.has(viewId) ? viewId : 'overview';
+    if (window.location.hash !== `#/${target}`) {
+      window.location.hash = `#/${target}`;
+    }
+    setCurrentView(target);
+    setSelectedJob(null);
+  }, []);
+
+  const activeLabel = (ROUTES.find(r => r.id === currentView) || ROUTES[0]).label;
 
   return (
     <div className={`jobstack-app ${hasEntered ? 'in' : ''}`}>
       <OrbitBackground isLanding={!hasEntered} />
-      {!hasEntered && <LandingPage onEnter={() => setHasEntered(true)} />}
+      {!hasEntered && <LandingPage onEnter={handleEnter} />}
 
       <div id="dashboard" className="view" style={{ opacity: hasEntered ? 1 : 0 }}>
-        <Sidebar currentView={currentView} onViewChange={(viewId) => { setCurrentView(viewId); setSelectedJob(null); }} />
-        <section className="content" id="content" aria-label={currentView}>
+        <Sidebar currentView={currentView} onViewChange={handleViewChange} />
+        <section className="content" id="content" aria-label={activeLabel}>
           {currentView === 'overview' && <Dashboard />}
           {currentView === 'explorer' && <JobExplorer onSelectJob={(j) => setSelectedJob(j)} />}
           {currentView === 'skills' && <SkillsIntelligence onSelectJob={(j) => setSelectedJob(j)} />}
