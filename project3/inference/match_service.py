@@ -46,9 +46,21 @@ def _resolve_pair(request) -> dict:
 
     demo_record = get_demo_pair(request.job_id, request.candidate_id)
     if demo_record is None and request.job_id.startswith("demo_job_"):
-        raise InvalidMatchInput(
-            f"unknown demo job_id: {request.job_id}; expected one of the "
-            f"demo_job_* ids in project3/data/demo/demo_pairs_SYNTHETIC.json")
+        job_demo = get_demo_pair(request.job_id)
+        if job_demo is None:
+            raise InvalidMatchInput(
+                f"unknown demo job_id: {request.job_id}; expected one of the "
+                f"demo_job_* ids in project3/data/demo/demo_pairs_SYNTHETIC.json")
+        job_exp = job_demo.get("job_exp_years")
+        return {
+            "job_skills": list(job_demo.get("job_skills") or []),
+            "job_exp_years": float(job_exp) if job_exp is not None else None,
+            "candidate_skills": list(candidate_skills or []),
+            "candidate_exp_years": candidate_exp,
+            "pair_id": f"{request.candidate_id}__{request.job_id}",
+            "is_synthetic": request.candidate_id.startswith("SYNTHETIC_"),
+            "demo_record": None,
+        }
 
     if demo_record is not None:
         job_skills = list(demo_record.get("job_skills") or [])
