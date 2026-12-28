@@ -27,7 +27,7 @@
       }))));
   }
   function list(items) {
-    return h('ul', { style: { margin: 0, paddingLeft: 18, lineHeight: 1.7 } }, items.map(function (t, i) { return h('li', { key: i }, t); }));
+    return h('ul', { key: 'list', style: { margin: 0, paddingLeft: 18, lineHeight: 1.7 } }, items.map(function (t, i) { return h('li', { key: i }, t); }));
   }
 
   window.EmploymentView = function () {
@@ -67,15 +67,25 @@
   };
 
   window.AboutView = function () {
+    var text = function (t) { return h('p', { key: 'text', className: 'sub', style: { fontSize: '.9rem', lineHeight: 1.6, margin: '0 0 12px' } }, t); };
     return h('div', { className: 'about-view' },
       h('h2', { className: 'page-title' }, 'About Project'),
-      h('div', { className: 'card' }, h('h3', null, 'JobStack: ETL and EDA on job postings'),
+      h('div', { className: 'card' }, h('h3', null, 'JobStack: job data, salary prediction and job matching'),
         h('p', { className: 'sub', style: { fontSize: '.9rem', lineHeight: 1.6, marginTop: 12 } },
-          'JobStack extracts job postings from two APIs and a Pakistan dataset, validates them with Pydantic, cleans and deduplicates them with pandas, extracts skills, loads the result into a SQL database and analyses it. This dashboard shows ' + D.total + ' validated postings.')),
+          'JobStack is built in three connected projects: a data pipeline that collects and analyses job postings, a machine learning model that estimates salaries, and a neural network that scores how well a candidate fits a job.')),
       h('div', { className: 'grid' },
-        card('Data sources', null, list(['Kaggle Pakistan jobs CSV: Dec 2019 to Mar 2021', 'Arbeitnow API: Oct 2026, Europe-wide, some postings in German', 'Remotive API: Sept to Oct 2026, remote jobs only'])),
-        card('Known limitations', null, list(['Sources cover different periods, so compare them separately', 'Salary is almost entirely missing', 'On-site and hybrid are not recorded', 'About 60 of the 300 jobs are in European cities'])),
-        card('Tech stack', null, list(['Python, pandas, Pydantic, pytest', 'SQLite and SQL views', 'React dashboard'])),
+        card('Project 1: Data pipeline and analysis', 'Dashboard, jobs, skills, employment and data quality pages', [
+          text('Extracts job postings from two APIs and a Pakistan dataset, validates, cleans and deduplicates them, extracts skills, and loads the result into a SQL database.'),
+          list([D.total + ' validated postings in this dashboard', D.skills + ' distinct skills found', 'Python, pandas, Pydantic, SQLite'])]),
+        card('Project 2: Salary prediction', 'Salary Predictor page', [
+          text('Estimates the advertised annual salary in PKR from details such as experience and skills, using a tuned Ridge regression model.'),
+          list(['110 Rozee.pk sales-type postings: 89 for training, 21 for testing', 'Average test error (MAE): about 361,000 PKR per year', 'scikit-learn, FastAPI'])]),
+        card('Project 3: Candidate-job matching', 'Job Match page', [
+          text('Compares a candidate\'s skills and experience with a job posting using a PyTorch neural network, and shows matched and missing skills with a compatibility score from 0 to 1.'),
+          list(['Uses the job postings from Project 1', 'Trained on synthetic candidate-job pairs', 'PyTorch, FastAPI'])]),
+        card('Data sources', null, list(['Kaggle Pakistan jobs CSV: Dec 2019 to Mar 2021', 'Arbeitnow API: Oct 2026, Europe-wide, some postings in German', 'Remotive API: Sept to Oct 2026, remote jobs only', 'Rozee.pk postings: Aug to Dec 2026, used for Project 2 salaries'])),
+        card('Known limitations', null, list(['Project 1: sources cover different periods, salary is almost entirely missing, and on-site and hybrid are not recorded', 'Project 2: small dataset of sales-type roles, so estimates do not carry over to other occupations', 'Project 3: a demonstration only; the score is not a probability of being hired'])),
+        card('Tech stack', null, list(['Python, pandas, Pydantic, pytest', 'SQLite and SQL views', 'scikit-learn and PyTorch', 'FastAPI backend, React dashboard'])),
         card('Team', null, list(['Muniba', 'Imama', 'Wajiha Saleem', 'Ali Anns']))));
   };
 })();
